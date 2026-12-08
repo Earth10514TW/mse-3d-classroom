@@ -52,6 +52,23 @@
     return s + x.toFixed(3);
   }
   const fracTxt = x => fracStr(x); // for sprite labels (unicode fractions render fine)
+  /* formulas: KaTeX renders \( … \) in static text, and TeX`…` / TeXd`…` in generated text */
+  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
+  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
+  const sciT = (x, d = 2) => {
+    if (!x) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d);
+    if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); }
+    return e === 0 ? m : `${m}\\times10^{${e}}`;
+  };
+  const renderTeX = (root = document.body) => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false
+      });
+    }
+  };
 
   function seg(el, onPick) {
     el.addEventListener('click', e => {
@@ -558,16 +575,16 @@
   const HC = Math.sqrt(8 / 3); // ideal c/a
   let METAL; dataset(() => { METAL = {
     SC: { R: 0.5, N: '8 × ⅛ = 1', CN: 6, aR: 'a = 2R', apf: 'π/6 ≈ 0.52',
-      deriv: tx(`Atoms touch along the <b>cube edge</b>: a = 2R<br>APF = 1 × (4/3)πR³ ÷ (2R)³<br>&nbsp;&nbsp;&nbsp;&nbsp;= 4.19R³ ÷ 8R³ ≈ <b>0.52</b>`, `原子沿<b>立方體的邊</b>互相接觸：a = 2R<br>APF = 1 × (4/3)πR³ ÷ (2R)³<br>　　= 4.19R³ ÷ 8R³ ≈ <b>0.52</b>`),
+      deriv: tx(`Atoms touch along the <b>cube edge</b>: ${TeX`a = 2R`}<br>${TeXd`\text{APF} = \frac{1\times\frac{4}{3}\pi R^3}{(2R)^3} = \frac{4.19R^3}{8R^3} \approx 0.52`}`, `原子沿<b>立方體的邊</b>互相接觸：${TeX`a = 2R`}<br>${TeXd`\text{APF} = \frac{1\times\frac{4}{3}\pi R^3}{(2R)^3} = \frac{4.19R^3}{8R^3} \approx 0.52`}`),
       ex: tx('α-polonium Po (a = 0.335 nm) is the only element that is simple cubic at room temperature. The packing is too loose, so almost no metal chooses it.', 'α-釙 Po（a = 0.335 nm）是唯一在室溫採簡單立方的元素。排得太鬆，金屬幾乎都不選它。') },
     BCC: { R: S3 / 4, N: '8 × ⅛ + 1 = 2', CN: 8, aR: 'a = 4R/√3', apf: '√3π/8 ≈ 0.68',
-      deriv: tx(`Atoms touch along the <b>body diagonal</b>: √3 a = 4R → a = 4R/√3<br>V<sub>atoms</sub> = 2 × (4/3)πR³ = 8.378R³<br>V<sub>cell</sub> = a³ = (4R/√3)³ = 12.32R³<br>APF = 8.378 ÷ 12.32 ≈ <b>0.68</b>`, `原子沿<b>體對角線</b>接觸：√3 a = 4R → a = 4R/√3<br>V<sub>原子</sub> = 2 × (4/3)πR³ = 8.378R³<br>V<sub>晶胞</sub> = a³ = (4R/√3)³ = 12.32R³<br>APF = 8.378 ÷ 12.32 ≈ <b>0.68</b>`),
+      deriv: tx(`Atoms touch along the <b>body diagonal</b>: ${TeX`\sqrt{3}\,a = 4R \Rightarrow a = \frac{4R}{\sqrt{3}}`}<br>${TeXd`V_\text{atoms} = 2\times\frac{4}{3}\pi R^3 = 8.378R^3`}<br>${TeXd`V_\text{cell} = a^3 = \left(\frac{4R}{\sqrt{3}}\right)^3 = 12.32R^3`}<br>${TeXd`\text{APF} = \frac{8.378}{12.32} \approx 0.68`}`, `原子沿<b>體對角線</b>接觸：${TeX`\sqrt{3}\,a = 4R \Rightarrow a = \frac{4R}{\sqrt{3}}`}<br>${TeXd`V_\text{原子} = 2\times\frac{4}{3}\pi R^3 = 8.378R^3`}<br>${TeXd`V_\text{晶胞} = a^3 = \left(\frac{4R}{\sqrt{3}}\right)^3 = 12.32R^3`}<br>${TeXd`\text{APF} = \frac{8.378}{12.32} \approx 0.68`}`),
       ex: tx('Fe (a = 0.287 nm), Cr (0.289 nm), W (0.3165 nm), Na (0.429 nm)', 'Fe（a = 0.287 nm）、Cr（0.289 nm）、W（0.3165 nm）、Na（0.429 nm）') },
     FCC: { R: S2 / 4, N: '8 × ⅛ + 6 × ½ = 4', CN: 12, aR: 'a = 4R/√2 = 2√2 R', apf: 'π/(3√2) ≈ 0.74',
-      deriv: tx(`Atoms touch along the <b>face diagonal</b>: √2 a = 4R → a = 2√2 R<br>V<sub>atoms</sub> = 4 × (4/3)πR³ = 16.76R³<br>V<sub>cell</sub> = (2√2 R)³ = 22.63R³<br>APF = 16.76 ÷ 22.63 ≈ <b>0.74</b>`, `原子沿<b>面對角線</b>接觸：√2 a = 4R → a = 2√2 R<br>V<sub>原子</sub> = 4 × (4/3)πR³ = 16.76R³<br>V<sub>晶胞</sub> = (2√2 R)³ = 22.63R³<br>APF = 16.76 ÷ 22.63 ≈ <b>0.74</b>`),
+      deriv: tx(`Atoms touch along the <b>face diagonal</b>: ${TeX`\sqrt{2}\,a = 4R \Rightarrow a = 2\sqrt{2}\,R`}<br>${TeXd`V_\text{atoms} = 4\times\frac{4}{3}\pi R^3 = 16.76R^3`}<br>${TeXd`V_\text{cell} = (2\sqrt{2}\,R)^3 = 22.63R^3`}<br>${TeXd`\text{APF} = \frac{16.76}{22.63} \approx 0.74`}`, `原子沿<b>面對角線</b>接觸：${TeX`\sqrt{2}\,a = 4R \Rightarrow a = 2\sqrt{2}\,R`}<br>${TeXd`V_\text{原子} = 4\times\frac{4}{3}\pi R^3 = 16.76R^3`}<br>${TeXd`V_\text{晶胞} = (2\sqrt{2}\,R)^3 = 22.63R^3`}<br>${TeXd`\text{APF} = \frac{16.76}{22.63} \approx 0.74`}`),
       ex: tx('Al (a = 0.405 nm), Au (0.408 nm), Cu (0.361 nm)', 'Al（a = 0.405 nm）、Au（0.408 nm）、Cu（0.361 nm）') },
     HCP: { R: 0.5, N: '12 × ⅙ + 2 × ½ + 3 = 6', CN: 12, aR: tx('a = 2R, c/a = √(8/3) ≈ 1.633', 'a = 2R，c/a = √(8/3) ≈ 1.633'), apf: 'π/(3√2) ≈ 0.74',
-      deriv: tx(`In the base, atoms touch along the <b>hexagon edge</b>: a = 2R<br>A middle-layer atom sits in the hollow of three atoms below, and the four spheres form a regular tetrahedron:<br>a² = (c/2)² + (a/√3)² → c/a = √(8/3) ≈ 1.633<br>V<sub>prism</sub> = (3√3/2)a² × c = 33.94R³<br>APF = 6 × (4/3)πR³ ÷ 33.94R³ ≈ <b>0.74</b>`, `底面上原子沿<b>六角形的邊</b>接觸：a = 2R<br>中間層原子落在下層三顆原子的凹洞，四顆球圍成正四面體：<br>a² = (c/2)² + (a/√3)² → c/a = √(8/3) ≈ 1.633<br>V<sub>六角柱</sub> = (3√3/2)a² × c = 33.94R³<br>APF = 6 × (4/3)πR³ ÷ 33.94R³ ≈ <b>0.74</b>`),
+      deriv: tx(`In the base, atoms touch along the <b>hexagon edge</b>: ${TeX`a = 2R`}<br>A middle-layer atom sits in the hollow of three atoms below, and the four spheres form a regular tetrahedron:<br>${TeXd`a^2 = \left(\frac{c}{2}\right)^2 + \left(\frac{a}{\sqrt{3}}\right)^2 \Rightarrow \frac{c}{a} = \sqrt{\frac{8}{3}} \approx 1.633`}<br>${TeXd`V_\text{prism} = \frac{3\sqrt{3}}{2}a^2 c = 33.94R^3`}<br>${TeXd`\text{APF} = \frac{6\times\frac{4}{3}\pi R^3}{33.94R^3} \approx 0.74`}`, `底面上原子沿<b>六角形的邊</b>接觸：${TeX`a = 2R`}<br>中間層原子落在下層三顆原子的凹洞，四顆球圍成正四面體：<br>${TeXd`a^2 = \left(\frac{c}{2}\right)^2 + \left(\frac{a}{\sqrt{3}}\right)^2 \Rightarrow \frac{c}{a} = \sqrt{\frac{8}{3}} \approx 1.633`}<br>${TeXd`V_\text{六角柱} = \frac{3\sqrt{3}}{2}a^2 c = 33.94R^3`}<br>${TeXd`\text{APF} = \frac{6\times\frac{4}{3}\pi R^3}{33.94R^3} \approx 0.74`}`),
       ex: tx('Zn (a = 0.2665 nm, c/a = 1.856), Co (a = 0.2507 nm, c/a = 1.623), Mg (c/a = 1.624). In real metals c/a differs from the ideal value.', 'Zn（a = 0.2665 nm，c/a = 1.856）、Co（a = 0.2507 nm，c/a = 1.623）、Mg（c/a = 1.624）。真實金屬的 c/a 會偏離理想值。') }
   }; });
   function secMetal() {
@@ -777,7 +794,7 @@
         ${st.cn ? `<p class="note">Inside its own cell the red atom touches only <b>${st.cnIn}</b> of them. The other <b>${st.cnOut}</b> sit in the neighboring cells. Drag the slider to bring those cells in.</p>` : ''}
         ${!st.cn && st.mode === 'cut' ? `<p>The number on each atom is the <b>fraction of it inside the cell</b>. The fractions add up to exactly N. ${st.s === 'HCP' ? (nbOn() ? 'The pale cap of each orange atom sticks out into the prism next door. On the opposite side, the same atom of the prism behind pushes an identical cap in (the solid piece marked “in”). One cap out, one cap in, so each still counts as 1.' : 'The 3 atoms in the middle layer stick out a little through the sides of the prism. Atoms from the neighboring prisms fill in exactly what sticks out, so each still counts as 1.') : ''}</p>` : ''}
         ${!st.cn && st.mode === 'hard' && st.s === 'HCP' ? `<p>Where c/a comes from: the <b style="color:var(--hi)">red line</b> joins a middle-layer atom to a base atom it touches, so its length is a = 2R. The middle-layer atom sits straight above the centroid of the triangle made by three base atoms. In an equilateral triangle of side a, the centroid is a/√3 from each corner, and the atom is c/2 above it. These three segments form a right triangle:</p>
-        <div class="eq">a² = (a/√3)² + (c/2)²<br>c²/4 = a² − a²/3 = 2a²/3<br>c² = 8a²/3 → c/a = √(8/3) ≈ <b>1.633</b></div>` : ''}
+        <div class="eq">${TeXd`a^2 = \left(\frac{a}{\sqrt{3}}\right)^2 + \left(\frac{c}{2}\right)^2`}<br>${TeXd`\frac{c^2}{4} = a^2 - \frac{a^2}{3} = \frac{2a^2}{3}`}<br>${TeXd`c^2 = \frac{8a^2}{3} \Rightarrow \frac{c}{a} = \sqrt{\frac{8}{3}} \approx 1.633`}</div>` : ''}
         <div class="eq">${M.deriv}</div><p class="note">${M.ex}</p>`, `<h4>${{ SC: '簡單立方 SC', BCC: '體心立方 BCC', FCC: '面心立方 FCC', HCP: '六方最密堆積 HCP' }[st.s]}</h4>
         <dl class="stats"><dt>每晶胞原子數 N</dt><dd>${M.N}${st.s === 'HCP' ? '<br><span class="note">（六角柱；紅色虛線的基本晶胞只有 2 個）</span>' : ''}${nbBtn}</dd>
         <dt>配位數 CN</dt><dd>${M.CN}</dd><dt>a 與原子半徑 R</dt><dd>${M.aR}</dd><dt>堆積因子 APF</dt><dd>${M.apf}</dd></dl>
@@ -785,7 +802,7 @@
         ${st.cn ? `<p class="note">在自己的晶胞裡，紅色原子只碰得到其中 <b>${st.cnIn}</b> 個；另外 <b>${st.cnOut}</b> 個在相鄰的晶胞裡。拖動滑桿，把相鄰晶胞加進來。</p>` : ''}
         ${!st.cn && st.mode === 'cut' ? `<p>每顆原子上的數字是它<b>留在晶胞裡的比例</b>，加起來正好是 N。${st.s === 'HCP' ? (nbOn() ? '每顆橘色原子凸出去的那一塊（淡色）落在隔壁的六角柱裡。對面那一側，後面那個六角柱的同一顆原子也凸進來一塊一模一樣的（標「補回」的實心部分）。一塊出去、一塊進來，所以仍算 1 顆。' : '中間層的 3 顆原子會稍微凸出六角柱的側面，凸出去的部分剛好由相鄰六角柱的原子補回來，所以仍算 1 顆。') : ''}</p>` : ''}
         ${!st.cn && st.mode === 'hard' && st.s === 'HCP' ? `<p>c/a 是這樣算出來的：<b style="color:var(--hi)">紅線</b>連著一顆中間層原子和它碰到的一顆底層原子，兩顆球相切，所以長度是 a = 2R。中間層原子落在底層三顆原子圍成的三角形重心的正上方。邊長 a 的正三角形，重心到每個頂點的距離是 a/√3；原子離底面的高度是 c/2。這三段圍成一個直角三角形：</p>
-        <div class="eq">a² = (a/√3)² + (c/2)²<br>c²/4 = a² − a²/3 = 2a²/3<br>c² = 8a²/3 → c/a = √(8/3) ≈ <b>1.633</b></div>` : ''}
+        <div class="eq">${TeXd`a^2 = \left(\frac{a}{\sqrt{3}}\right)^2 + \left(\frac{c}{2}\right)^2`}<br>${TeXd`\frac{c^2}{4} = a^2 - \frac{a^2}{3} = \frac{2a^2}{3}`}<br>${TeXd`c^2 = \frac{8a^2}{3} \Rightarrow \frac{c}{a} = \sqrt{\frac{8}{3}} \approx 1.633`}</div>` : ''}
         <div class="eq">${M.deriv}</div><p class="note">${M.ex}</p>`);
     }
     seg($('#mt-s'), x => { st.s = x; if (st.cn) playCN(); else { v.rebuild(); refresh(); } });
@@ -1227,8 +1244,8 @@
       const h = st.hkl; if (!h.some(x => x)) { info.innerHTML = tx('<p class="warn">The three indices cannot all be 0.</p>', '<p class="warn">三個指數不能同時為 0。</p>'); return; }
       const O = h.map(x => x < 0 ? 1 : 0), N = h[0] ** 2 + h[1] ** 2 + h[2] ** 2;
       let html = tx(`<h4>Plane ${idxHTML(h, '()')}</h4><div class="eq">${O.some(x => x) ? `Origin moved to O'(${O.join(', ')}) (negative index)<br>` : ''}Intercepts: x = ${fracStr(1 / h[0])}, y = ${fracStr(1 / h[1])}, z = ${fracStr(1 / h[2])}<br>Reciprocals → (${h.join(' ')})${h.some(x => x === 0) ? ' (the reciprocal of ∞ is 0)' : ''}</div>
-        <dl class="stats"><dt>Normal direction</dt><dd>${idxHTML(h, '[]')}</dd><dt>Interplanar spacing</dt><dd>d = a/√${N} = ${fmt(1 / Math.sqrt(N), 3)} a${X ? ` = ${fmt(X.a / Math.sqrt(N), 4)} nm` : ''}</dd>`, `<h4>平面 ${idxHTML(h, '()')}</h4><div class="eq">${O.some(x => x) ? `原點移到 O'(${O.join(', ')})（指數有負號）<br>` : ''}截距：x = ${fracStr(1 / h[0])}，y = ${fracStr(1 / h[1])}，z = ${fracStr(1 / h[2])}<br>取倒數 → (${h.join(' ')})${h.some(x => x === 0) ? '　∞ 的倒數是 0' : ''}</div>
-        <dl class="stats"><dt>法線方向</dt><dd>${idxHTML(h, '[]')}</dd><dt>面間距</dt><dd>d = a/√${N} = ${fmt(1 / Math.sqrt(N), 3)} a${X ? ` = ${fmt(X.a / Math.sqrt(N), 4)} nm` : ''}</dd>`);
+        <dl class="stats"><dt>Normal direction</dt><dd>${idxHTML(h, '[]')}</dd><dt>Interplanar spacing</dt><dd>${TeX`d = \frac{a}{\sqrt{${N}}} = ${fmt(1 / Math.sqrt(N), 3)}\,a`}${X ? ` = ${fmt(X.a / Math.sqrt(N), 4)} nm` : ''}</dd>`, `<h4>平面 ${idxHTML(h, '()')}</h4><div class="eq">${O.some(x => x) ? `原點移到 O'(${O.join(', ')})（指數有負號）<br>` : ''}截距：x = ${fracStr(1 / h[0])}，y = ${fracStr(1 / h[1])}，z = ${fracStr(1 / h[2])}<br>取倒數 → (${h.join(' ')})${h.some(x => x === 0) ? '　∞ 的倒數是 0' : ''}</div>
+        <dl class="stats"><dt>法線方向</dt><dd>${idxHTML(h, '[]')}</dd><dt>面間距</dt><dd>${TeX`d = \frac{a}{\sqrt{${N}}} = ${fmt(1 / Math.sqrt(N), 3)}\,a`}${X ? ` = ${fmt(X.a / Math.sqrt(N), 4)} nm` : ''}</dd>`);
       if (X) {
         const P = planeData(BASIS[X.s], h, X.a), vd = (1 + h[0] * O[0] + h[1] * O[1] + h[2] * O[2]) / P.g;
         const has = P.vals.some(x => Math.abs(frac(vd) - x) < EPS || Math.abs(frac(vd) - x) > 1 - EPS);
@@ -1263,6 +1280,8 @@
     const dims = () => (st.cell === 'cub' ? [1, 1, 1] : [1.25, 1, 0.8]);
     const over = (s, n) => (n === 1 ? s : `${s}/${n}`);   // a/h with the index filled in
     const under = (n, s) => `${n}/${s}`;                   // h/a with the index filled in
+    const overT = (s, n) => (n === 1 ? s : `\\frac{${s}}{${n}}`);
+    const underT = (n, s) => `\\frac{${n}}{${s}}`;
 
     v.rebuild = () => {
       v.clear(); const g = v.root, [a, b, c] = dims(), [h, k, l] = st.hkl, O = V3(0, 0, 0), s = st.step;
@@ -1302,27 +1321,27 @@
     };
     function refresh() {
       const [h, k, l] = st.hkl, [a, b, c] = dims(), cub = st.cell === 'cub', ix = idxHTML(st.hkl, '()');
-      const sum = `(${under(h, 'a')})² + (${under(k, 'b')})² + (${under(l, 'c')})²`;
+      const sumT = `\\left(${underT(h, 'a')}\\right)^2 + \\left(${underT(k, 'b')}\\right)^2 + \\left(${underT(l, 'c')}\\right)^2`;
       const ratio = cub ? '' : tx('<p class="note">The model is drawn with a : b : c = 1.25 : 1 : 0.8.</p>', '<p class="note">模型以 a : b : c = 1.25 : 1 : 0.8 繪製。</p>');
       if (st.step === 1) {
         info.innerHTML = tx(`<h4>Step 1: where ${ix} cuts the axes</h4><p>The intercepts are the cell edges divided by the indices. Write each one as a vector from the origin.</p>`, `<h4>第 1 步：${ix} 和三個軸交在哪裡</h4><p>截距等於晶胞邊長除以指數。把三個截點各寫成從原點出發的向量。</p>`) +
-          `<div class="eq"><b>OA</b> = (${over('a', h)}, 0, 0)<br><b>OB</b> = (0, ${over('b', k)}, 0)<br><b>OC</b> = (0, 0, ${over('c', l)})</div>` + ratio;
+          `<div class="eq">${TeXd`\mathbf{OA} = \left(${overT('a', h)},\ 0,\ 0\right)`}<br>${TeXd`\mathbf{OB} = \left(0,\ ${overT('b', k)},\ 0\right)`}<br>${TeXd`\mathbf{OC} = \left(0,\ 0,\ ${overT('c', l)}\right)`}</div>` + ratio;
       } else if (st.step === 2) {
         info.innerHTML = tx('<h4>Step 2: two vectors that lie in the plane</h4><p>Go from A to B and from A to C. Both arrows stay inside the plane.</p>', '<h4>第 2 步：找兩個躺在平面上的向量</h4><p>從 A 走到 B，再從 A 走到 C。這兩支箭頭都貼在平面上。</p>') +
-          `<div class="eq"><b>AB</b> = <b>OB</b> − <b>OA</b> = (−${over('a', h)}, ${over('b', k)}, 0)<br><b>AC</b> = <b>OC</b> − <b>OA</b> = (−${over('a', h)}, 0, ${over('c', l)})</div>`;
+          `<div class="eq">${TeXd`\mathbf{AB} = \mathbf{OB} - \mathbf{OA} = \left(-${overT('a', h)},\ ${overT('b', k)},\ 0\right)`}<br>${TeXd`\mathbf{AC} = \mathbf{OC} - \mathbf{OA} = \left(-${overT('a', h)},\ 0,\ ${overT('c', l)}\right)`}</div>`;
       } else if (st.step === 3) {
         info.innerHTML = tx('<h4>Step 3: the cross product gives the normal</h4><p>The cross product of two vectors is perpendicular to both of them, so it is perpendicular to the plane.</p>', '<h4>第 3 步：外積得到法向量</h4><p>兩個向量的外積同時垂直於這兩個向量，所以它垂直於整個平面。</p>') +
-          `<div class="eq"><b>AB</b> × <b>AC</b> = (${over('bc', k * l)}, ${over('ac', h * l)}, ${over('ab', h * k)})</div>` +
-          tx(`<p>Multiply all three components by ${h * k * l === 1 ? '1' : h * k * l}/abc. The arrow changes length but keeps its direction.</p>`, `<p>三個分量同乘 ${h * k * l === 1 ? '1' : h * k * l}/abc。箭頭的長度變了，方向不變。</p>`) +
-          `<div class="eq"><b>n</b> = (${under(h, 'a')}, ${under(k, 'b')}, ${under(l, 'c')})</div>` +
+          `<div class="eq">${TeXd`\mathbf{AB} \times \mathbf{AC} = \left(${overT('bc', k * l)},\ ${overT('ac', h * l)},\ ${overT('ab', h * k)}\right)`}</div>` +
+          tx(`<p>Multiply all three components by ${TeX`${h * k * l === 1 ? '1' : h * k * l}/abc`}. The arrow changes length but keeps its direction.</p>`, `<p>三個分量同乘 ${TeX`${h * k * l === 1 ? '1' : h * k * l}/abc`}。箭頭的長度變了，方向不變。</p>`) +
+          `<div class="eq">${TeXd`\mathbf{n} = \left(${underT(h, 'a')},\ ${underT(k, 'b')},\ ${underT(l, 'c')}\right)`}</div>` +
           (cub ? tx(`<p class="note">In a cubic cell a = b = c, so <b>n</b> points along ${idxHTML(st.hkl, '[]')}. This is why the normal of ${ix} is ${idxHTML(st.hkl, '[]')}.</p>`, `<p class="note">立方晶胞 a = b = c，所以 <b>n</b> 指向 ${idxHTML(st.hkl, '[]')}。${ix} 的法線是 ${idxHTML(st.hkl, '[]')}，原因就在這裡。</p>`)
             : tx(`<p class="note">Here a, b and c differ, so <b>n</b> is no longer parallel to ${idxHTML(st.hkl, '[]')}.</p>`, `<p class="note">這裡 a、b、c 不相等，<b>n</b> 不再平行於 ${idxHTML(st.hkl, '[]')}。</p>`));
       } else {
         const N = h * h + k * k + l * l, d = 1 / Math.sqrt((h / a) ** 2 + (k / b) ** 2 + (l / c) ** 2);
         info.innerHTML = tx('<h4>Step 4: project OA onto the normal</h4><p>d is the part of <b>OA</b> that points along <b>n</b>. Take the dot product of <b>OA</b> with the unit vector <b>n</b>/|<b>n</b>|.</p>', '<h4>第 4 步：把 OA 投影到法線上</h4><p>d 是 <b>OA</b> 沿著 <b>n</b> 方向的分量。把 <b>OA</b> 和單位向量 <b>n</b>/|<b>n</b>| 做內積。</p>') +
-          `<div class="eq">d = <b>OA</b> · <b>n</b>/|<b>n</b>|<br>&nbsp;&nbsp;= (${over('a', h)})(${under(h, 'a')}) / √[${sum}]<br>&nbsp;&nbsp;= 1 / √[${sum}]</div>` +
-          (cub ? tx('<p>Set a = b = c and take a out of the square root:</p>', '<p>代入 a = b = c，把 a 提到根號外：</p>') + `<p class="eq big">d<sub>hkl</sub> = a / √(h² + k² + l²) = a/√${N} = ${fmt(1 / Math.sqrt(N), 3)} a</p>`
-            : tx('<p>With three different edges the result stays in this form:</p>', '<p>三個邊長不同時，結果維持這個形式：</p>') + `<p class="eq big">1/d² = h²/a² + k²/b² + l²/c²</p>` + tx(`<p class="note">With a : b : c = 1.25 : 1 : 0.8 this plane has d = ${fmt(d, 3)} b.</p>`, `<p class="note">以 a : b : c = 1.25 : 1 : 0.8 計算，這個平面的 d = ${fmt(d, 3)} b。</p>`)) +
+          `<div class="eq">${TeXd`d = \mathbf{OA}\cdot\frac{\mathbf{n}}{|\mathbf{n}|} = \frac{\left(${overT('a', h)}\right)\left(${underT(h, 'a')}\right)}{\sqrt{${sumT}}} = \frac{1}{\sqrt{${sumT}}}`}</div>` +
+          (cub ? tx('<p>Set a = b = c and take a out of the square root:</p>', '<p>代入 a = b = c，把 a 提到根號外：</p>') + `<p class="eq big">${TeXd`d_{hkl} = \frac{a}{\sqrt{h^2 + k^2 + l^2}} = \frac{a}{\sqrt{${N}}} = ${fmt(1 / Math.sqrt(N), 3)}\,a`}</p>`
+            : tx('<p>With three different edges the result stays in this form:</p>', '<p>三個邊長不同時，結果維持這個形式：</p>') + `<p class="eq big">${TeXd`\frac{1}{d^2} = \frac{h^2}{a^2} + \frac{k^2}{b^2} + \frac{l^2}{c^2}`}</p>` + tx(`<p class="note">With a : b : c = 1.25 : 1 : 0.8 this plane has d = ${fmt(d, 3)} b.</p>`, `<p class="note">以 a : b : c = 1.25 : 1 : 0.8 計算，這個平面的 d = ${fmt(d, 3)} b。</p>`)) +
           tx('<p class="note">The pale plane passes through O and is parallel to ABC. The red segment between them is d. Projecting <b>OB</b> or <b>OC</b> gives the same value. When an index is 0 the plane never meets that axis and there is no triangle to draw, yet the formula still holds with that term equal to 0.</p>', '<p class="note">淡色平面通過 O，與 ABC 平行，兩者之間的紅色線段就是 d。改用 <b>OB</b> 或 <b>OC</b> 投影會得到相同的值。指數為 0 時平面碰不到那個軸，畫不出三角形，但公式照樣成立，那一項就是 0。</p>');
       }
     }
@@ -1560,7 +1579,7 @@
       if (st.mode === 'vol') {
         const N = BASIS[M.s].length, m = N * M.M / NA, V = (M.a * 1e-7) ** 3;
         info.innerHTML = tx(`<h4>Volume density: ${M.n}</h4><p>The model cuts every atom at the cell walls. Add up the pieces left inside, then divide their mass by the volume of the cell.</p>`, `<h4>體密度：${M.n}</h4><p>模型把每顆原子沿晶胞的面切開。把留在晶胞裡的部分加起來，再用它們的質量除以晶胞體積。</p>`) +
-          `<div class="eq">${tx('Atoms in the cell', '晶胞內的原子')} N = ${N}<br>m = ${N} × ${M.M} ÷ (6.022 × 10²³) = ${(m * 1e22).toFixed(2)} × 10⁻²² g<br>V = a³ = (${M.a} × 10⁻⁷ cm)³ = ${(V * 1e23).toFixed(2)} × 10⁻²³ cm³<br>ρ<sub>v</sub> = m ÷ V = <b>${(m / V).toFixed(2)} g/cm³</b></div>`;
+          `<div class="eq">${tx('Atoms in the cell', '晶胞內的原子')} ${TeX`N = ${N}`}<br>${TeXd`m = \frac{${N}\times ${M.M}}{6.022\times 10^{23}} = ${sciT(m, 2)}\ \text{g}`}<br>${TeXd`V = a^3 = (${M.a}\times 10^{-7}\ \text{cm})^3 = ${sciT(V, 2)}\ \text{cm}^3`}<br>${TeXd`\rho_v = \frac{m}{V} = ${(m / V).toFixed(2)}\ \text{g/cm}^3`}</div>`;
         return;
       }
       if (st.mode === 'lin') {
@@ -1568,8 +1587,8 @@
         const L = lineGeom(), D = linDensity(BASIS[M.s], u, M.a), N = L.on.reduce((s, o) => s + o.w, 0), lenNm = L.len * M.a, ix = idxHTML(u, '[]');
         const whole = N > 0 && Math.abs(N / lenNm - D.rho) < 1e-6 * D.rho;
         let html = tx(`<h4>Linear density: ${M.n} ${ix}</h4><p>The solid atoms are the ones whose centers sit on the red line. An atom at an end of the line is cut in half: only that half lies on this stretch of the line, so it counts as ½.</p>`, `<h4>線密度：${M.n} ${ix}</h4><p>實心的原子是中心落在紅線上的那幾顆。線段兩端的原子被切成一半：只有這一半落在這段線上，各算 ½ 顆。</p>`);
-        if (whole) html += `<div class="eq">N = ${eqN(L.on.map(o => o.w), N)}<br>${tx('Length', '長度')} = ${unitTxt(L.len, 'a')} = ${fmt(lenNm, 4)} nm<br>ρ<sub>l</sub> = ${fracStr(N)} ÷ ${fmt(lenNm, 4)} nm = <b>${fmt(D.rho, 2)} ${tx('atoms/nm', '個/nm')}</b></div>`;
-        else html += `<div class="eq">${tx('One atom every', '每隔')} ${fmt(D.rep, 4)} nm${tx('', ' 一顆原子')}<br>ρ<sub>l</sub> = 1 ÷ ${fmt(D.rep, 4)} nm = <b>${fmt(D.rho, 2)} ${tx('atoms/nm', '個/nm')}</b></div>` + tx('<p class="note">The piece of this line inside one cell is not a whole repeat, so the count uses the distance from one atom to the next along the line.</p>', '<p class="note">這條線在一個晶胞內的那一段不是完整的重複單位，所以改用沿線相鄰兩顆原子的距離來算。</p>');
+        if (whole) html += `<div class="eq">${TeX`N = ${eqN(L.on.map(o => o.w), N)}`}<br>${tx('Length', '長度')} = ${unitTxt(L.len, 'a')} = ${fmt(lenNm, 4)} nm<br>${TeXd`\rho_l = \frac{${fracStr(N)}}{${fmt(lenNm, 4)}\ \text{nm}} = ${fmt(D.rho, 2)}\ \text{${tx('atoms/nm', '個/nm')}}`}</div>`;
+        else html += `<div class="eq">${tx('One atom every', '每隔')} ${fmt(D.rep, 4)} nm${tx('', ' 一顆原子')}<br>${TeXd`\rho_l = \frac{1}{${fmt(D.rep, 4)}\ \text{nm}} = ${fmt(D.rho, 2)}\ \text{${tx('atoms/nm', '個/nm')}}`}</div>` + tx('<p class="note">The piece of this line inside one cell is not a whole repeat, so the count uses the distance from one atom to the next along the line.</p>', '<p class="note">這條線在一個晶胞內的那一段不是完整的重複單位，所以改用沿線相鄰兩顆原子的距離來算。</p>');
         if (Math.abs(D.rep / M.a - 2 * R) < 1e-6) html += tx('<p class="note">The atoms touch along this line. No direction in this crystal is packed more tightly.</p>', '<p class="note">原子沿這條線互相接觸。這種晶體裡沒有比它更密的方向。</p>');
         else html += tx('<p class="note">There are gaps between the atoms along this line, so it is not the densest direction.</p>', '<p class="note">沿這條線原子之間有空隙，所以它不是最密的方向。</p>');
         info.innerHTML = html; return;
@@ -1578,8 +1597,8 @@
       const P = planeGeom(), D = planeData(BASIS[M.s], h, M.a), N = P.on.reduce((s, o) => s + o.w, 0), A = P.area * M.a * M.a, ix = idxHTML(h, '()');
       let html = tx(`<h4>Planar density: ${M.n} ${ix}</h4><p>The model cuts the crystal open along the purple plane. Each atom whose center lies on the plane shows a full-size circle on the cut face, and only the part of the circle inside the cell counts.</p>`, `<h4>面密度：${M.n} ${ix}</h4><p>模型沿紫色平面把晶體切開。中心落在平面上的原子，在切面上露出一個完整大小的圓，只算圓落在晶胞內的部分。</p>`);
       if (N < EPS) html += tx('<p><span class="pill bad">0</span> This plane passes between two layers of atoms, so no atom center lies on it.</p>', '<p><span class="pill bad">0</span>　這個平面剛好夾在兩層原子之間，沒有原子的中心落在上面。</p>');
-      else if (Math.abs(N / A - D.rho) < 1e-6 * D.rho) html += `<div class="eq">N = ${eqN(P.on.filter(o => o.w > 0).map(o => o.w), N)}<br>${tx('Area', '面積')} = ${unitTxt(P.area, 'a²')} = ${fmt(A, 4)} nm²<br>ρ<sub>p</sub> = ${fracStr(N)} ÷ ${fmt(A, 4)} nm² = <b>${fmt(D.rho, 2)} ${tx('atoms/nm²', '個/nm²')}</b></div>`;
-      else html += `<div class="eq">ρ<sub>p</sub> = <b>${fmt(D.rho, 2)} ${tx('atoms/nm²', '個/nm²')}</b></div>` + tx('<p class="note">The piece of this plane inside one cell is not a whole repeating unit, so the value is worked out from the repeating pattern of the plane.</p>', '<p class="note">這個平面在一個晶胞內的那一塊不是完整的重複單位，所以數值是用平面上的重複圖案算出來的。</p>');
+      else if (Math.abs(N / A - D.rho) < 1e-6 * D.rho) html += `<div class="eq">${TeX`N = ${eqN(P.on.filter(o => o.w > 0).map(o => o.w), N)}`}<br>${tx('Area', '面積')} = ${unitTxt(P.area, 'a²')} = ${fmt(A, 4)} nm²<br>${TeXd`\rho_p = \frac{${fracStr(N)}}{${fmt(A, 4)}\ \text{nm}^2} = ${fmt(D.rho, 2)}\ \text{${tx('atoms/nm', '個/nm')}}^2`}</div>`;
+      else html += `<div class="eq">${TeXd`\rho_p = ${fmt(D.rho, 2)}\ \text{${tx('atoms/nm', '個/nm')}}^2`}</div>` + tx('<p class="note">The piece of this plane inside one cell is not a whole repeating unit, so the value is worked out from the repeating pattern of the plane.</p>', '<p class="note">這個平面在一個晶胞內的那一塊不是完整的重複單位，所以數值是用平面上的重複圖案算出來的。</p>');
       info.innerHTML = html;
     }
     const upd = () => { st.aim = true; v.rebuild(); refresh(); };
@@ -1608,7 +1627,8 @@
       const m = nAt * e.M / NA;
       const Vnm = e.s === 'HCP' ? (S3 / 2) * e.a * e.a * e.c : e.a ** 3;
       const V = Vnm * 1e-21, rho = m / V;
-      out.innerHTML = tx(`<h4>${e.n}</h4><div class="eq">Atoms per cell = ${nAt}${e.s === 'HCP' ? ' (using the primitive cell of 2 atoms)' : ''}<br>Cell mass m = ${nAt} × ${e.M} ÷ (6.022 × 10²³) = ${(m * 1e22).toFixed(3)} × 10⁻²² g<br>Cell volume V = ${e.s === 'HCP' ? `(√3/2) a² c = (√3/2) × ${e.a}² × ${e.c}` : `a³ = ${e.a}³`} nm³ = ${(V * 1e23).toFixed(3)} × 10⁻²³ cm³<br>Density ρ = m ÷ V = <b>${rho.toFixed(2)} g/cm³</b></div><p>The measured density is about <b>${e.meas} g/cm³</b>. The unit cell and the atomic mass alone give almost the same value.</p><p class="note">Conversion: 1 nm = 10⁻⁷ cm, so 1 nm³ = 10⁻²¹ cm³.</p>`, `<h4>${e.n}</h4><div class="eq">每個晶胞的原子數 = ${nAt}${e.s === 'HCP' ? '（用 2 個原子的基本晶胞）' : ''}<br>晶胞質量 m = ${nAt} × ${e.M} ÷ (6.022 × 10²³) = ${(m * 1e22).toFixed(3)} × 10⁻²² g<br>晶胞體積 V = ${e.s === 'HCP' ? `(√3/2) a² c = (√3/2) × ${e.a}² × ${e.c}` : `a³ = ${e.a}³`} nm³ = ${(V * 1e23).toFixed(3)} × 10⁻²³ cm³<br>密度 ρ = m ÷ V = <b>${rho.toFixed(2)} g/cm³</b></div><p>實際量到的密度約 <b>${e.meas} g/cm³</b>。只靠晶胞和原子量，就能算得幾乎一樣準。</p><p class="note">換算：1 nm = 10⁻⁷ cm，所以 1 nm³ = 10⁻²¹ cm³。</p>`);
+      const volT = e.s === 'HCP' ? `\\frac{\\sqrt{3}}{2}a^2 c = \\frac{\\sqrt{3}}{2}\\times ${e.a}^2\\times ${e.c}` : `a^3 = ${e.a}^3`;
+      out.innerHTML = tx(`<h4>${e.n}</h4><div class="eq">Atoms per cell = ${nAt}${e.s === 'HCP' ? ' (using the primitive cell of 2 atoms)' : ''}<br>${TeXd`m = \frac{${nAt}\times ${e.M}}{6.022\times 10^{23}} = ${sciT(m, 3)}\ \text{g}`}<br>${TeXd`V = ${volT}\ \text{nm}^3 = ${sciT(V, 3)}\ \text{cm}^3`}<br>${TeXd`\rho = \frac{m}{V} = ${rho.toFixed(2)}\ \text{g/cm}^3`}</div><p>The measured density is about <b>${e.meas} g/cm³</b>. The unit cell and the atomic mass alone give almost the same value.</p><p class="note">Conversion: 1 nm = 10⁻⁷ cm, so 1 nm³ = 10⁻²¹ cm³.</p>`, `<h4>${e.n}</h4><div class="eq">每個晶胞的原子數 = ${nAt}${e.s === 'HCP' ? '（用 2 個原子的基本晶胞）' : ''}<br>${TeXd`m = \frac{${nAt}\times ${e.M}}{6.022\times 10^{23}} = ${sciT(m, 3)}\ \text{g}`}<br>${TeXd`V = ${volT}\ \text{nm}^3 = ${sciT(V, 3)}\ \text{cm}^3`}<br>${TeXd`\rho = \frac{m}{V} = ${rho.toFixed(2)}\ \text{g/cm}^3`}</div><p>實際量到的密度約 <b>${e.meas} g/cm³</b>。只靠晶胞和原子量，就能算得幾乎一樣準。</p><p class="note">換算：1 nm = 10⁻⁷ cm，所以 1 nm³ = 10⁻²¹ cm³。</p>`);
     }
     sel.addEventListener('change', calc); calc();
   }
@@ -1680,7 +1700,7 @@
       x.lineWidth = 1; x.font = MFONT(400, 11); x.textAlign = 'center';
       for (let i = 0; i <= 4; i++) { const l = i * 0.05; x.strokeStyle = T.grid; x.beginPath(); x.moveTo(X(l), mt); x.lineTo(X(l), H - mb); x.stroke(); x.fillStyle = T.muted; x.fillText(l.toFixed(2), X(l), H - mb + 16); }
       x.fillStyle = T.muted; x.font = FONT(500, 12); x.fillText(tx('Wavelength λ (nm)', '波長 λ（nm）'), (ml + W - mr) / 2, H - 7);
-      x.save(); x.translate(14, (mt + H - mb) / 2); x.rotate(-Math.PI / 2); x.fillText(tx('Intensity (schematic)', '強度（示意）'), 0, 0); x.restore();
+      x.save(); x.translate(14, (mt + H - mb) / 2); x.rotate(-Math.PI / 2); x.fillText(tx('Relative intensity', '相對強度'), 0, 0); x.restore();
       x.strokeStyle = T.edge3d; x.beginPath(); x.moveTo(ml, mt); x.lineTo(ml, H - mb); x.lineTo(W - mr, H - mb); x.stroke();
       // continuous X-rays follow Kramers' law; scaled so the hump at 80 kV fills 60% of the height
       const K = 0.6 * 4 * (1.24 / 80) ** 2, cont = l => (l <= lm ? 0 : K * (l / lm - 1) / (l * l));
@@ -1855,8 +1875,8 @@
       // sample: its surface is tilted by θ, its body lies on the side away from the tube and the detector
       const ux = Math.cos(th), uy = -Math.sin(th), nx = Math.sin(th), ny = Math.cos(th), hl = 38, tk = 13;
       x.beginPath(); x.moveTo(cx - ux * hl, cy - uy * hl); x.lineTo(cx + ux * hl, cy + uy * hl); x.lineTo(cx + ux * hl + nx * tk, cy + uy * hl + ny * tk); x.lineTo(cx - ux * hl + nx * tk, cy - uy * hl + ny * tk); x.closePath();
-      x.fillStyle = T.surface; x.fill(); x.strokeStyle = T.ink; x.lineWidth = 1.4; x.stroke();
-      x.strokeStyle = T.muted; x.lineWidth = 1; [4.5, 9].forEach(o => { x.beginPath(); x.moveTo(cx - ux * hl + nx * o, cy - uy * hl + ny * o); x.lineTo(cx + ux * hl + nx * o, cy + uy * hl + ny * o); x.stroke(); });
+      x.fillStyle = '#8E98A4'; x.fill(); x.strokeStyle = T.ink; x.lineWidth = 1.4; x.stroke();
+      x.save(); x.strokeStyle = T.ink; x.globalAlpha = 0.45; x.lineWidth = 1; [4.5, 9].forEach(o => { x.beginPath(); x.moveTo(cx - ux * hl + nx * o, cy - uy * hl + ny * o); x.lineTo(cx + ux * hl + nx * o, cy + uy * hl + ny * o); x.stroke(); }); x.restore();
       // diffracted ray and detector
       const dx = cx + R * Math.cos(t2), dy = cy - R * Math.sin(t2);
       x.save(); if (lit) { x.strokeStyle = T.ok; x.lineWidth = 1.5 + I / 100 * 3.5; } else { x.strokeStyle = T.muted; x.lineWidth = 1; x.setLineDash([2, 5]); }
@@ -2067,10 +2087,10 @@
         x.fillText(p.ok.map(idxS).join('/'), 0, 0); x.restore();
       });
       const s1 = allowed[0] ? allowed[0].s2 : 1;
-      tbl.innerHTML = tx(`<table><thead><tr><th>#</th><th>(hkl)</th><th>h²+k²+l²</th><th>d (nm)</th><th>2θ (°)</th><th>sin²θ ÷ 1st peak</th><th>Intensity (schematic)</th></tr></thead><tbody>${allowed.map((p, i) => `<tr><td class="num">${i + 1}</td><td class="num">${p.ok.map(f => '(' + idxS(f) + ')').join(' ')}</td><td class="num">${p.N}</td><td class="num">${p.d.toFixed(4)}</td><td class="num">${p.tt.toFixed(2)}</td><td class="num">${(p.s2 / s1).toFixed(3)}</td><td class="num">${p.I.toFixed(0)}</td></tr>`).join('')}</tbody></table>`, `<table><thead><tr><th>#</th><th>(hkl)</th><th>h²+k²+l²</th><th>d（nm）</th><th>2θ（°）</th><th>sin²θ ÷ 第 1 峰</th><th>示意強度</th></tr></thead><tbody>${allowed.map((p, i) => `<tr><td class="num">${i + 1}</td><td class="num">${p.ok.map(f => '(' + idxS(f) + ')').join(' ')}</td><td class="num">${p.N}</td><td class="num">${p.d.toFixed(4)}</td><td class="num">${p.tt.toFixed(2)}</td><td class="num">${(p.s2 / s1).toFixed(3)}</td><td class="num">${p.I.toFixed(0)}</td></tr>`).join('')}</tbody></table>`);
+      tbl.innerHTML = tx(`<table><thead><tr><th>#</th><th>(hkl)</th><th>h²+k²+l²</th><th>d (nm)</th><th>2θ (°)</th><th>sin²θ ÷ 1st peak</th><th>Relative intensity</th></tr></thead><tbody>${allowed.map((p, i) => `<tr><td class="num">${i + 1}</td><td class="num">${p.ok.map(f => '(' + idxS(f) + ')').join(' ')}</td><td class="num">${p.N}</td><td class="num">${p.d.toFixed(4)}</td><td class="num">${p.tt.toFixed(2)}</td><td class="num">${(p.s2 / s1).toFixed(3)}</td><td class="num">${p.I.toFixed(0)}</td></tr>`).join('')}</tbody></table>`, `<table><thead><tr><th>#</th><th>(hkl)</th><th>h²+k²+l²</th><th>d（nm）</th><th>2θ（°）</th><th>sin²θ ÷ 第 1 峰</th><th>相對強度</th></tr></thead><tbody>${allowed.map((p, i) => `<tr><td class="num">${i + 1}</td><td class="num">${p.ok.map(f => '(' + idxS(f) + ')').join(' ')}</td><td class="num">${p.N}</td><td class="num">${p.d.toFixed(4)}</td><td class="num">${p.tt.toFixed(2)}</td><td class="num">${(p.s2 / s1).toFixed(3)}</td><td class="num">${p.I.toFixed(0)}</td></tr>`).join('')}</tbody></table>`);
       const rat = allowed.slice(0, 7).map(p => (p.s2 / s1).toFixed(2)).join(' : ');
       const guess = { SC: tx('The ratios are 1 : 2 : 3 : 4 : 5 : 6 : 8 and skip 7 (no three squares of integers add up to 7) → simple cubic', '比值是 1 : 2 : 3 : 4 : 5 : 6 : 8，跳過 7（沒有整數能寫成三個平方和等於 7）→ 簡單立方'), BCC: tx('The ratios are 1 : 2 : 3 : 4 : 5 : 6 : 7, with 7 included → BCC (the real h²+k²+l² = 2, 4, 6…, all divided by 2)', '比值是 1 : 2 : 3 : 4 : 5 : 6 : 7，連 7 都有 → BCC（實際 h²+k²+l² = 2, 4, 6…，全部除以 2）'), FCC: tx('The ratios are 1 : 1.33 : 2.67 : 3.67 : 4 → FCC (h²+k²+l² = 3, 4, 8, 11, 12)', '比值是 1 : 1.33 : 2.67 : 3.67 : 4 → FCC（h²+k²+l² = 3, 4, 8, 11, 12）'), DIA: tx('The ratios are 1 : 2.67 : 3.67 : 5.33 → diamond structure (FCC peaks such as 4 and 12 are missing as well)', '比值是 1 : 2.67 : 3.67 : 5.33 → 鑽石結構（FCC 的 4、12 等峰也消失了）') }[M.s];
-      tip.innerHTML = tx(`<h4>Reading the structure from the peaks</h4><div class="eq">sin²θ ratios: ${rat}</div><p>${guess}</p><p class="note">A different X-ray tube shifts every peak, but the sequence of ratios stays the same.</p>`, `<h4>怎麼從峰判斷結構？</h4><div class="eq">sin²θ 比值：${rat}</div><p>${guess}</p><p class="note">換一支 X 光管，峰的位置會整體移動，但比值序列不變。</p>`);
+      tip.innerHTML = tx(`<h4>Reading the structure from the peaks</h4><div class="eq">${TeX`\sin^2\theta`} ratios: ${rat}</div><p>${guess}</p><p class="note">A different X-ray tube shifts every peak, but the sequence of ratios stays the same.</p>`, `<h4>怎麼從峰判斷結構？</h4><div class="eq">${TeX`\sin^2\theta`} 比值：${rat}</div><p>${guess}</p><p class="note">換一支 X 光管，峰的位置會整體移動，但比值序列不變。</p>`);
     }
     draw = canvas2d($('#xr-cv'), paint);
     [mat, tube, ghost].forEach(e => e.addEventListener('change', draw));
@@ -2102,7 +2122,7 @@
       x.strokeStyle = T.ink; x.lineWidth = 1.3; x.beginPath(); x.moveTo(a, yh); x.lineTo(b, yh); x.moveTo(a, yh - 4); x.lineTo(a, yh + 4); x.moveTo(b, yh - 4); x.lineTo(b, yh + 4); x.stroke();
       x.fillStyle = T.ink; x.font = MFONT(600, 12); x.fillText('B', b + 6, yh + 4);
       const few = L < 20;
-      out.innerHTML = tx(`<dl class="stats"><dt>Crystal size L</dt><dd>${L} nm</dd><dt>(111) layers in one crystal</dt><dd>about ${Math.round(L / D)}</dd><dt>Peak width B</dt><dd>0.9 λ ÷ (L cosθ) = ${B.toFixed(2)}°</dd></dl><p>${few ? 'Few layers. Off the Bragg angle the waves cannot cancel completely, so the peak spreads out.' : 'Many layers. Off the Bragg angle the waves cancel almost completely, so the peak is sharp.'}</p><p class="note">The width here follows the Scherrer formula, which goes beyond the lecture. A real instrument adds some width of its own. A shift of the peak is a separate effect: it means the spacing d, and so the lattice constant, has changed.</p>`, `<dl class="stats"><dt>晶粒大小 L</dt><dd>${L} nm</dd><dt>一顆晶粒裡的 (111) 層數</dt><dd>約 ${Math.round(L / D)} 層</dd><dt>峰寬 B</dt><dd>0.9 λ ÷ (L cosθ) = ${B.toFixed(2)}°</dd></dl><p>${few ? '層數少。偏離布拉格角時，散射波抵銷不完全，峰就攤開了。' : '層數多。偏離布拉格角時，散射波幾乎完全抵銷，峰很尖。'}</p><p class="note">這裡的峰寬用謝樂公式（Scherrer formula）計算，已經超出講義範圍。真實儀器本身也會貢獻一些寬度。峰的位置偏移是另一回事：代表面間距 d 變了，也就是晶格常數變了。</p>`);
+      out.innerHTML = tx(`<dl class="stats"><dt>Crystal size L</dt><dd>${L} nm</dd><dt>(111) layers in one crystal</dt><dd>about ${Math.round(L / D)}</dd><dt>Peak width B</dt><dd>${TeX`\frac{0.9\lambda}{L\cos\theta}`} = ${B.toFixed(2)}°</dd></dl><p>${few ? 'Few layers. Off the Bragg angle the waves cannot cancel completely, so the peak spreads out.' : 'Many layers. Off the Bragg angle the waves cancel almost completely, so the peak is sharp.'}</p><p class="note">The width here follows the Scherrer formula, which goes beyond the lecture. A real instrument adds some width of its own. A shift of the peak is a separate effect: it means the spacing d, and so the lattice constant, has changed.</p>`, `<dl class="stats"><dt>晶粒大小 L</dt><dd>${L} nm</dd><dt>一顆晶粒裡的 (111) 層數</dt><dd>約 ${Math.round(L / D)} 層</dd><dt>峰寬 B</dt><dd>${TeX`\frac{0.9\lambda}{L\cos\theta}`} = ${B.toFixed(2)}°</dd></dl><p>${few ? '層數少。偏離布拉格角時，散射波抵銷不完全，峰就攤開了。' : '層數多。偏離布拉格角時，散射波幾乎完全抵銷，峰很尖。'}</p><p class="note">這裡的峰寬用謝樂公式（Scherrer formula）計算，已經超出講義範圍。真實儀器本身也會貢獻一些寬度。峰的位置偏移是另一回事：代表面間距 d 變了，也就是晶格常數變了。</p>`);
       $('#sz-v').textContent = L + ' nm';
     }
     draw = canvas2d($('#sz-cv'), paint);
@@ -2116,34 +2136,35 @@
   let QUIZ; dataset(() => { QUIZ = [
     { q: tx('How many atoms are there in one body-centered cubic (BCC) unit cell?', '體心立方（BCC）的一個單位晶胞裡，總共有幾個原子？'), o: [tx('1 atom', '1 個'), tx('2 atoms', '2 個'), tx('4 atoms', '4 個'), tx('9 atoms', '9 個')], a: 1, e: tx('Each of the 8 corners counts 1/8, which makes 1. Add the 1 atom at the body center and there are 2 in all. You see 9 spheres because the corner atoms are shared with the neighboring cells.', '8 個角落各算 1/8，合計 1 個；加上體心 1 個，共 2 個。看到 9 顆球是因為角落原子和隔壁晶胞共用。') },
     { q: tx('Which two structures have the highest atomic packing factor (APF)?', '下列哪兩種結構的原子堆積因子（APF）最高？'), o: [tx('SC and BCC', 'SC 與 BCC'), tx('BCC and FCC', 'BCC 與 FCC'), tx('FCC and HCP', 'FCC 與 HCP'), tx('SC and HCP', 'SC 與 HCP')], a: 2, e: tx('FCC and HCP are both 0.74. They differ only in the stacking, ABCABC or ABAB.', 'FCC 與 HCP 都是 0.74，差別只在 ABCABC 和 ABAB 的疊法。') },
-    { q: tx('In an FCC unit cell, along which line do the atoms touch?', 'FCC 晶胞中，原子沿著哪條線互相接觸？'), o: [tx('The cube edge', '立方體的邊'), tx('The face diagonal', '面對角線'), tx('The body diagonal', '體對角線'), tx('They do not touch', '不會互相接觸')], a: 1, e: tx('A face-center atom touches the four corner atoms of the same face, so √2 a = 4R. Touching along the body diagonal is BCC.', '面心原子和同一面的四個角落原子接觸，所以 √2 a = 4R。BCC 才是沿體對角線。') },
+    { q: tx('In an FCC unit cell, along which line do the atoms touch?', 'FCC 晶胞中，原子沿著哪條線互相接觸？'), o: [tx('The cube edge', '立方體的邊'), tx('The face diagonal', '面對角線'), tx('The body diagonal', '體對角線'), tx('They do not touch', '不會互相接觸')], a: 1, e: tx('A face-center atom touches the four corner atoms of the same face, so \\(\\sqrt{2}\\,a = 4R\\). Touching along the body diagonal is BCC.', '面心原子和同一面的四個角落原子接觸，所以 \\(\\sqrt{2}\\,a = 4R\\)。BCC 才是沿體對角線。') },
     { q: tx('A plane cuts the x axis at 1 and the y axis at 1/2, and is parallel to the z axis. What are its Miller indices?', '某平面和 x 軸交於 1、y 軸交於 1/2、與 z 軸平行。它的米勒指數是？'), o: ['(1 ½ 0)', '(1 2 0)', '(2 1 0)', '(1 2 ∞)'], a: 1, e: tx('The reciprocals of the intercepts 1, ½, ∞ are 1, 2, 0, so the plane is (120).', '截距 1、½、∞ 取倒數得 1、2、0，所以是 (120)。') },
     { q: tx('In the cubic system, what is the normal direction of the (111) plane?', '立方晶系中，(111) 平面的法線方向是？'), o: ['[100]', '[110]', '[111]', tx('[1̄1̄1̄], unrelated to (111)', '[1̄1̄1̄]，和 (111) 無關')], a: 2, e: tx('In the cubic system the normal to (hkl) is [hkl].', '立方晶系裡 (hkl) 的法線就是 [hkl]。') },
-    { q: tx('A cubic crystal has a lattice constant a = 0.40 nm. What is the interplanar spacing of its (200) planes?', '晶格常數 a = 0.40 nm 的立方晶體，(200) 面的面間距是多少？'), o: ['0.40 nm', '0.28 nm', '0.20 nm', '0.10 nm'], a: 2, e: tx('d = a / √(2² + 0 + 0) = 0.40 / 2 = 0.20 nm.', 'd = a / √(2² + 0 + 0) = 0.40 / 2 = 0.20 nm。') },
+    { q: tx('A cubic crystal has a lattice constant a = 0.40 nm. What is the interplanar spacing of its (200) planes?', '晶格常數 a = 0.40 nm 的立方晶體，(200) 面的面間距是多少？'), o: ['0.40 nm', '0.28 nm', '0.20 nm', '0.10 nm'], a: 2, e: tx('\\(d = \\frac{a}{\\sqrt{2^2 + 0 + 0}} = \\frac{0.40}{2} = 0.20\\text{ nm}\\).', '\\(d = \\frac{a}{\\sqrt{2^2 + 0 + 0}} = \\frac{0.40}{2} = 0.20\\text{ nm}\\)。') },
     { q: tx('In what order do the close-packed planes of HCP stack?', 'HCP 的最密堆積平面是照什麼順序往上疊？'), o: ['AAAA…', 'ABAB…', 'ABCABC…', 'ABCDABCD…'], a: 1, e: tx('HCP is ABAB. FCC is ABCABC.', 'HCP 是 ABAB；FCC 是 ABCABC。') },
-    { q: tx('Cu Kα X-rays (λ = 0.154 nm) hit crystal planes with d = 0.20 nm. About what is θ for first-order (n = 1) diffraction?', '用 Cu Kα（λ = 0.154 nm）照射 d = 0.20 nm 的晶面，第一階（n = 1）繞射的 θ 約是多少？'), o: ['11.1°', '22.6°', '45.2°', '50.4°'], a: 1, e: tx('sinθ = λ / 2d = 0.154 / 0.40 = 0.385, so θ ≈ 22.6°. The horizontal axis of the pattern is 2θ, so the peak shows at about 45.2°.', 'sinθ = λ / 2d = 0.154 / 0.40 = 0.385，θ ≈ 22.6°。圖譜橫軸是 2θ，會在約 45.2° 看到峰。') },
-    { q: tx('Why is no (100) diffraction peak measured from a BCC crystal?', 'BCC 晶體為什麼量不到 (100) 繞射峰？'), o: [tx('The X-ray wavelength is not short enough', 'X 光波長不夠短'), tx('The waves scattered by the corner and body-center atoms are 180° out of phase and cancel', '角落與體心原子的散射波相位差 180°，互相抵消'), tx('There are no atoms on the (100) plane', '(100) 面上沒有原子'), tx('BCC has no (100) plane', 'BCC 沒有 (100) 面')], a: 1, e: tx('The body-center atom is at (½,½,½). Its phase is 2π × ½ = π, exactly opposite to the corner atom, so F = f(1 + e^{iπ}) = 0.', '體心原子在 (½,½,½)，相位 2π × ½ = π，與角落原子剛好相反，F = f(1 + e^{iπ}) = 0。') },
+    { q: tx('Cu Kα X-rays (λ = 0.154 nm) hit crystal planes with d = 0.20 nm. About what is θ for first-order (n = 1) diffraction?', '用 Cu Kα（λ = 0.154 nm）照射 d = 0.20 nm 的晶面，第一階（n = 1）繞射的 θ 約是多少？'), o: ['11.1°', '22.6°', '45.2°', '50.4°'], a: 1, e: tx('\\(\\sin\\theta = \\frac{\\lambda}{2d} = \\frac{0.154}{0.40} = 0.385\\), so \\(\\theta \\approx 22.6^\\circ\\). The horizontal axis of the pattern is \\(2\\theta\\), so the peak shows at about \\(45.2^\\circ\\).', '\\(\\sin\\theta = \\frac{\\lambda}{2d} = \\frac{0.154}{0.40} = 0.385\\)，\\(\\theta \\approx 22.6^\\circ\\)。圖譜橫軸是 \\(2\\theta\\)，會在約 \\(45.2^\\circ\\) 看到峰。') },
+    { q: tx('Why is no (100) diffraction peak measured from a BCC crystal?', 'BCC 晶體為什麼量不到 (100) 繞射峰？'), o: [tx('The X-ray wavelength is not short enough', 'X 光波長不夠短'), tx('The waves scattered by the corner and body-center atoms are 180° out of phase and cancel', '角落與體心原子的散射波相位差 180°，互相抵消'), tx('There are no atoms on the (100) plane', '(100) 面上沒有原子'), tx('BCC has no (100) plane', 'BCC 沒有 (100) 面')], a: 1, e: tx('The body-center atom is at (½,½,½). Its phase is \\(2\\pi \\times \\frac{1}{2} = \\pi\\), exactly opposite to the corner atom, so \\(F = f(1 + e^{i\\pi}) = 0\\).', '體心原子在 (½,½,½)，相位 \\(2\\pi \\times \\frac{1}{2} = \\pi\\)，與角落原子剛好相反，\\(F = f(1 + e^{i\\pi}) = 0\\)。') },
     { q: tx('In the XRD pattern of silicon (diamond structure), which of these peaks does not appear?', '矽（鑽石結構）的 XRD 圖譜中，下列哪個峰「不會」出現？'), o: ['(111)', '(220)', '(200)', '(311)'], a: 2, e: tx('(200) is all even, but h + k + l = 2 is not a multiple of 4, so the second FCC lattice of the diamond structure cancels it.', '(200) 全偶但 h + k + l = 2 不是 4 的倍數，被鑽石結構的第二套 FCC 抵消。') }
   ]; });
   function secQuiz() {
     const root = $('#quiz'), sc = $('#quiz-score'); let done = 0, right = 0;
     const verdict = ok => (ok ? tx('<b style="color:var(--ok)">Correct. </b>', '<b style="color:var(--ok)">答對了。</b>') : tx('<b style="color:var(--bad)">Not quite. </b>', '<b style="color:var(--bad)">再想想。</b>'));
     const scoreText = () => { sc.textContent = tx(`Answered ${done} / ${QUIZ.length}, correct ${right}`, `已作答 ${done} / ${QUIZ.length} 題，答對 ${right} 題`); };
-    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
+    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span><span class="qt-body">${q.q}</span></p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
     root.addEventListener('click', e => {
       const b = e.target.closest('.opts button'); if (!b) return; const box = b.closest('.q'), q = QUIZ[+box.dataset.i], j = +b.dataset.j;
       if (box.dataset.done) return; box.dataset.done = '1'; done++; if (j === q.a) right++;
       $$('.opts button', box).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); });
-      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e;
+      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e; renderTeX(ex);
       scoreText();
     });
     onLang(() => {
       $$('.q', root).forEach((box, i) => {
         const q = QUIZ[i];
-        $('.qt', box).lastChild.nodeValue = q.q;
+        $('.qt-body', box).innerHTML = q.q;
         $$('.opts button', box).forEach((x, j) => { x.lastElementChild.textContent = q.o[j]; });
-        if (box.dataset.pick) $('.explain', box).innerHTML = verdict(+box.dataset.pick === q.a) + q.e;
+        if (box.dataset.pick) { const ex = $('.explain', box); ex.innerHTML = verdict(+box.dataset.pick === q.a) + q.e; renderTeX(ex); }
       });
+      renderTeX(root);
       scoreText();
     });
     scoreText();
@@ -2227,6 +2248,6 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
   new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  boot(); syncChrome(); syncTheme();
+  boot(); syncChrome(); syncTheme(); renderTeX(); onLang(() => renderTeX());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTheme);
 })();

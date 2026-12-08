@@ -444,6 +444,23 @@
     return out;
   }
   const slide = (id, f) => { const e = $(id); e.addEventListener('input', f); return e; };
+  /* formulas: KaTeX renders \( … \) in the static text, and TeX`…` / TeXd`…` (display size) in generated text */
+  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
+  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
+  const sciT = (x, d = 2) => {
+    if (!x) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d);
+    if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); }
+    return e === 0 ? m : `${m}\\times10^{${e}}`;
+  };
+  const renderTeX = (root = document.body) => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false
+      });
+    }
+  };
 
   /* =====================================================================
      Chapter 2: shared pieces
@@ -800,8 +817,8 @@
       info.innerHTML = (ok ? tx(`<p><span class="pill ok">Allowed</span> n = ${n}: the wave closes on itself.</p>`, `<p><span class="pill ok">允許</span>　n = ${n}：波頭尾接得起來。</p>`)
         : tx(`<p><span class="pill bad">Forbidden</span> The first lap ends ${mis}° out of step with where it started.</p>`, `<p><span class="pill bad">不允許</span>　第一圈結束時，和起點錯開了 ${mis}°。</p>`)) +
         tx(`<dl class="stats"><dt>Left after ${NSUM} laps</dt><dd>${Math.round(amp * 100)}%</dd></dl>`, `<dl class="stats"><dt>${NSUM} 圈後剩下</dt><dd>${Math.round(amp * 100)}%</dd></dl>`) +
-        (ok ? tx(`<div class="eq">nλ = 2πr → λ<sub>${n}</sub> = 2πr<sub>${n}</sub> / ${n}<br>Bohr: r<sub>${n}</sub> = ${n * n} a<sub>0</sub>, λ<sub>${n}</sub> = ${(2 * Math.PI * n).toFixed(2)} a<sub>0</sub></div><p class="note">Bohr's radii grow as n², so the real orbit for n = ${n} is ${n * n} times larger than for n = 1. Here the ring is kept the same size to compare the waves.</p>`,
-          `<div class="eq">nλ = 2πr → λ<sub>${n}</sub> = 2πr<sub>${n}</sub> / ${n}<br>波耳：r<sub>${n}</sub> = ${n * n} a<sub>0</sub>，λ<sub>${n}</sub> = ${(2 * Math.PI * n).toFixed(2)} a<sub>0</sub></div><p class="note">波耳半徑隨 n² 變大，所以 n = ${n} 的真實軌道比 n = 1 大 ${n * n} 倍。這裡讓圓圈保持一樣大，方便比較波。</p>`)
+        (ok ? tx(`<div class="eq">${TeXd`n\lambda = 2\pi r \;\to\; \lambda_{${n}} = \frac{2\pi r_{${n}}}{${n}}`}<br>${TeX`\text{Bohr: } r_{${n}} = ${n * n}a_0,\quad \lambda_{${n}} = ${(2 * Math.PI * n).toFixed(2)}a_0`}</div><p class="note">Bohr's radii grow as n²${n > 1 ? `: the n = ${n} orbit is ${n * n} times the n = 1 orbit` : ''}. Unit 3 draws them to scale.</p>`,
+          `<div class="eq">${TeXd`n\lambda = 2\pi r \;\to\; \lambda_{${n}} = \frac{2\pi r_{${n}}}{${n}}`}<br>${TeX`\text{波耳：} r_{${n}} = ${n * n}a_0,\quad \lambda_{${n}} = ${(2 * Math.PI * n).toFixed(2)}a_0`}</div><p class="note">波耳半徑隨 n² 變大${n > 1 ? `：n = ${n} 的軌道是 n = 1 的 ${n * n} 倍` : ''}，第 3 單元照比例畫。</p>`)
           : tx('<p class="note">Each new lap starts where the last one ended, out of step, so crests land on troughs. The sum (red) shrinks toward zero: the wave destroys itself and this orbit cannot exist.</p>', '<p class="note">每一圈都從上一圈結束的地方開始，相位錯開，波峰落在波谷上。加總（紅線）越來越接近零：波自己毀掉自己，這個軌道不存在。</p>'));
     }
     qS.addEventListener('input', () => { waves(); text(); });
@@ -913,7 +930,7 @@
     function text() {
       const dE = En(st.up) - En(st.lo), w = nm(), s = SERIES[st.lo - 1], em = st.dir === 'em';
       info.innerHTML = tx(`<h4>${nTxt(st.up)} ${em ? '→' : '←'} ${st.lo}: ${s[0]} series</h4>`, `<h4>${nTxt(st.up)} ${em ? '→' : '←'} ${st.lo}：${s[1]}系</h4>`) +
-        `<div class="eq">ΔE = 13.6 (1/${st.lo}² − ${st.up >= NINF ? '0' : '1/' + st.up + '²'}) = ${dE.toFixed(2)} eV<br>λ = 1240 / ${dE.toFixed(2)} = ${w.toFixed(1)} nm</div>` +
+        `<div class="eq">${TeXd`\Delta E = 13.6\left(\frac{1}{${st.lo}^2} - ${st.up >= NINF ? '0' : `\\frac{1}{${st.up}^2}`}\right) = ${dE.toFixed(2)}\ \text{eV}`}<br>${TeXd`\lambda = \frac{1240}{${dE.toFixed(2)}} = ${w.toFixed(1)}\ \text{nm}`}</div>` +
         tx(`<dl class="stats"><dt>Photon energy</dt><dd>${sciH(dE * EV)} J</dd><dt>Light</dt><dd>${region(w)}</dd><dt>Orbit radii</dt><dd>r<sub>${st.lo}</sub> = ${(st.lo * st.lo * 0.0529).toFixed(3)} nm${st.up < NINF ? `, r<sub>${st.up}</sub> = ${(st.up * st.up * 0.0529).toFixed(3)} nm` : ''}</dd></dl>`,
           `<dl class="stats"><dt>光子能量</dt><dd>${sciH(dE * EV)} J</dd><dt>光的種類</dt><dd>${region(w)}</dd><dt>軌道半徑</dt><dd>r<sub>${st.lo}</sub> = ${(st.lo * st.lo * 0.0529).toFixed(3)} nm${st.up < NINF ? `，r<sub>${st.up}</sub> = ${(st.up * st.up * 0.0529).toFixed(3)} nm` : ''}</dd></dl>`) +
         (st.up >= NINF ? (em ? tx('<p class="note">A free electron captured by a proton. Running it the other way, 13.6 / n² eV is the energy needed to set the electron free.</p>', '<p class="note">自由電子被質子抓住。反過來，13.6 / n² eV 就是把電子放走所需的能量。</p>') : tx(`<p class="note">This photon sets the electron free: ionization from n = ${st.lo} takes ${(13.6 / st.lo / st.lo).toFixed(2)} eV.</p>`, `<p class="note">這顆光子讓電子脫離：從 n = ${st.lo} 游離需要 ${(13.6 / st.lo / st.lo).toFixed(2)} eV。</p>`))
@@ -970,10 +987,10 @@
       $('#wp-dk-v').textContent = dkk.toFixed(3);
       info.innerHTML = tx(`<dl class="stats"><dt>Spread in k (Δk)</dt><dd>${dkk.toFixed(3)}</dd><dt>Width of the packet (Δx)</dt><dd>${dx > XR ? '&gt; ' + XR : dx.toFixed(1)}</dd><dt>Δx · Δk</dt><dd>${(dx * dkk).toFixed(2)}</dd></dl>
         <p>${s < 0.05 ? 'Almost one wavelength: the wave runs on and on. Its momentum is sharp, but the particle could be anywhere.' : s > 0.3 ? 'Many wavelengths: the particle is pinned to a small region, but its momentum is now spread wide.' : 'Mixing more wavelengths makes the packet narrower. Position and momentum trade off.'}</p>
-        <div class="eq">p = h / λ = ħk&emsp;⇒&emsp;Δx · Δp = ħ (Δx · Δk) ≥ ħ / 2 = h / 4π</div><p class="note">A Gaussian packet like this one reaches the limit exactly: Δx · Δk = 0.5.</p>`,
+        <div class="eq">${TeXd`p = \frac{h}{\lambda} = \hbar k \quad\Rightarrow\quad \Delta x\cdot\Delta p = \hbar(\Delta x\cdot\Delta k) \ge \frac{\hbar}{2} = \frac{h}{4\pi}`}</div><p class="note">A Gaussian packet like this one reaches the limit exactly: Δx · Δk = 0.5.</p>`,
         `<dl class="stats"><dt>波數範圍 Δk</dt><dd>${dkk.toFixed(3)}</dd><dt>波包寬度 Δx</dt><dd>${dx > XR ? '&gt; ' + XR : dx.toFixed(1)}</dd><dt>Δx · Δk</dt><dd>${(dx * dkk).toFixed(2)}</dd></dl>
         <p>${s < 0.05 ? '幾乎只有一個波長：波一直延伸下去。動量很確定，但粒子可能在任何地方。' : s > 0.3 ? '混了很多波長：粒子被限制在一小區，但動量變得很分散。' : '混入越多波長，波包越窄。位置和動量此消彼長。'}</p>
-        <div class="eq">p = h / λ = ħk　⇒　Δx · Δp = ħ (Δx · Δk) ≥ ħ / 2 = h / 4π</div><p class="note">像這樣的高斯波包剛好達到極限：Δx · Δk = 0.5。</p>`);
+        <div class="eq">${TeXd`p = \frac{h}{\lambda} = \hbar k \quad\Rightarrow\quad \Delta x\cdot\Delta p = \hbar(\Delta x\cdot\Delta k) \ge \frac{\hbar}{2} = \frac{h}{4\pi}`}</div><p class="note">像這樣的高斯波包剛好達到極限：Δx · Δk = 0.5。</p>`);
     }
     const draw = canvas2d($('#wp-cv'), paint);
     dk.addEventListener('input', () => { draw(); text(); }); comp.addEventListener('change', draw);
@@ -1198,7 +1215,7 @@
       sa.value = st.a; sb.value = st.b;
       info.innerHTML = tx(`<dl class="stats"><dt>X<sub>A</sub> (${A.sym})</dt><dd>${A.x.toFixed(1)}</dd><dt>X<sub>B</sub> (${B.sym})</dt><dd>${B.x.toFixed(1)}</dd><dt>ΔX</dt><dd>${d.toFixed(1)}</dd><dt>Ionic character</dt><dd>${pc.toFixed(0)}%</dd></dl>`,
         `<dl class="stats"><dt>X<sub>A</sub>（${A.sym}）</dt><dd>${A.x.toFixed(1)}</dd><dt>X<sub>B</sub>（${B.sym}）</dt><dd>${B.x.toFixed(1)}</dd><dt>ΔX</dt><dd>${d.toFixed(1)}</dd><dt>離子性</dt><dd>${pc.toFixed(0)}%</dd></dl>`) +
-        `<div class="eq">1 − exp(−¼ × ${d.toFixed(1)}²) = ${(pc / 100).toFixed(3)}</div><p>${kind}</p>` + tx(`<p class="note">Next click on a bar sets atom ${st.next.toUpperCase()}.</p>`, `<p class="note">下一次點柱子會設定原子 ${st.next.toUpperCase()}。</p>`);
+        `<div class="eq">${TeXd`1 - \exp\!\left(-\frac{1}{4}\times ${d.toFixed(1)}^2\right) = ${(pc / 100).toFixed(3)}`}</div><p>${kind}</p>` + tx(`<p class="note">Next click on a bar sets atom ${st.next.toUpperCase()}.</p>`, `<p class="note">下一次點柱子會設定原子 ${st.next.toUpperCase()}。</p>`);
     }
     const up = () => { if (v && !v.init) v.rebuild(); text(); };
     seg($('#en-pre'), p => { [st.a, st.b] = p.split(','); st.next = 'a'; up(); });
@@ -1268,7 +1285,7 @@
       $('#pe-n-v').textContent = n(); $('#pe-T-v').textContent = T0 < 0.01 ? '0 K' : tx(`${Math.round(T0 * 100)}% of the way to breaking`, `已達斷鍵的 ${Math.round(T0 * 100)}%`);
       info.innerHTML = tx(`<dl class="stats"><dt>Equilibrium a₀</dt><dd>${a0().toFixed(3)} nm</dd><dt>Bond energy E₀</dt><dd>${e0.toFixed(2)} eV = ${sciH(e0 * EV)} J</dd><dt>Attraction at a₀</dt><dd>${Fa(a0()).toFixed(2)} nN</dd><dt>Curvature at a₀</dt><dd>${k.toFixed(0)} eV/nm²</dd><dt>Mean spacing at this T</dt><dd>${mean.toFixed(4)} nm (+${((mean / a0() - 1) * 100).toFixed(1)}%)</dd></dl>`,
         `<dl class="stats"><dt>平衡距離 a₀</dt><dd>${a0().toFixed(3)} nm</dd><dt>鍵能 E₀</dt><dd>${e0.toFixed(2)} eV = ${sciH(e0 * EV)} J</dd><dt>a₀ 處的吸引力</dt><dd>${Fa(a0()).toFixed(2)} nN</dd><dt>a₀ 處的曲率</dt><dd>${k.toFixed(0)} eV/nm²</dd><dt>這個溫度的平均間距</dt><dd>${mean.toFixed(4)} nm（+${((mean / a0() - 1) * 100).toFixed(1)}%）</dd></dl>`) +
-        (Z === 1 && n() === 9 ? tx('<div class="eq">b = 8.59 × 10⁻¹⁰⁶ N·m¹⁰ (slide 47)<br>E = −8.34 × 10⁻¹⁹ + 0.92 × 10⁻¹⁹ = −7.42 × 10⁻¹⁹ J</div>', '<div class="eq">b = 8.59 × 10⁻¹⁰⁶ N·m¹⁰（投影片第 47 頁）<br>E = −8.34 × 10⁻¹⁹ + 0.92 × 10⁻¹⁹ = −7.42 × 10⁻¹⁹ J</div>') : '') +
+        (Z === 1 && n() === 9 ? tx(`<div class="eq">${TeX`b = 8.59\times 10^{-106}\ \text{N}\cdot\text{m}^{10}\ \text{(slide 47)}`}<br>${TeX`E = -8.34\times 10^{-19} + 0.92\times 10^{-19} = -7.42\times 10^{-19}\ \text{J}`}</div>`, `<div class="eq">${TeX`b = 8.59\times 10^{-106}\ \text{N}\cdot\text{m}^{10}\ \text{（投影片第 47 頁）}`}<br>${TeX`E = -8.34\times 10^{-19} + 0.92\times 10^{-19} = -7.42\times 10^{-19}\ \text{J}`}</div>`) : '') +
         tx(`<p class="note">${Z === 4 ? 'Doubling both charges makes the attraction four times stronger: the well is about five times deeper and much steeper. This is why MgO melts at 2852 °C and NaCl at 801 °C.' : 'Raise the temperature: the pair vibrates between the two ends of the red line. The outer wall is gentler, so the midpoint (the mean spacing) moves outward. That is thermal expansion.'}</p>`,
           `<p class="note">${Z === 4 ? '兩邊電荷都加倍，吸引力變成四倍：井深了大約五倍，也陡了很多。所以 MgO 的熔點是 2852 °C，NaCl 只有 801 °C。' : '把溫度調高：離子對在紅線兩端之間振動。外側井壁比較緩，所以中點（平均間距）往外移。這就是熱膨脹。'}</p>`);
     }
@@ -1308,7 +1325,12 @@
     function text() {
       const r = +rS.value, c = cn(), G = GEOM[c], b = best(r), rattle = r < G.crit - 1e-9;
       $('#cn-r-v').textContent = r.toFixed(3);
-      const der = { 3: '2r<sub>A</sub> = √3 (r<sub>A</sub> + r<sub>C</sub>) ⇒ r<sub>C</sub>/r<sub>A</sub> = 2/√3 − 1 = 0.155', 4: '2r<sub>A</sub> = √(8/3) (r<sub>A</sub> + r<sub>C</sub>) ⇒ r<sub>C</sub>/r<sub>A</sub> = √(3/2) − 1 = 0.225', 6: '2r<sub>A</sub> = √2 (r<sub>A</sub> + r<sub>C</sub>) ⇒ r<sub>C</sub>/r<sub>A</sub> = √2 − 1 = 0.414', 8: '2r<sub>A</sub> = (2/√3)(r<sub>A</sub> + r<sub>C</sub>) ⇒ r<sub>C</sub>/r<sub>A</sub> = √3 − 1 = 0.732' }[c];
+      const der = {
+        3: TeXd`2r_A = \sqrt{3}\,(r_A + r_C) \;\Rightarrow\; \frac{r_C}{r_A} = \frac{2}{\sqrt{3}} - 1 = 0.155`,
+        4: TeXd`2r_A = \sqrt{\frac{8}{3}}\,(r_A + r_C) \;\Rightarrow\; \frac{r_C}{r_A} = \sqrt{\frac{3}{2}} - 1 = 0.225`,
+        6: TeXd`2r_A = \sqrt{2}\,(r_A + r_C) \;\Rightarrow\; \frac{r_C}{r_A} = \sqrt{2} - 1 = 0.414`,
+        8: TeXd`2r_A = \frac{2}{\sqrt{3}}\,(r_A + r_C) \;\Rightarrow\; \frac{r_C}{r_A} = \sqrt{3} - 1 = 0.732`
+      }[c];
       info.innerHTML = tx(`<h4>CN ${c}: ${G.en}</h4>`, `<h4>CN ${c}：${G.zh}</h4>`) +
         (rattle ? tx(`<p><span class="pill bad">Unstable</span> The anions touch each other before they reach the cation. The cation rattles in its cage (red gaps). It needs r<sub>C</sub>/r<sub>A</sub> ≥ ${G.crit.toFixed(3)}.</p>`, `<p><span class="pill bad">不穩定</span>　陰離子還沒碰到陽離子就先互相碰到了，陽離子在籠子裡晃（紅色空隙）。需要 r<sub>C</sub>/r<sub>A</sub> ≥ ${G.crit.toFixed(3)}。</p>`)
           : c < b ? tx(`<p><span class="pill ok">Stable</span> but wasteful: this cation is big enough for CN ${b}, so it would take more neighbors.</p>`, `<p><span class="pill ok">穩定</span>　但浪費：這個陽離子大到可以有 CN ${b}，它會想要更多鄰居。</p>`)
@@ -1568,21 +1590,22 @@
     const root = $('#quiz'), sc = $('#quiz-score'); let done = 0, right = 0;
     const verdict = ok => (ok ? tx('<b style="color:var(--ok)">Correct. </b>', '<b style="color:var(--ok)">答對了。</b>') : tx('<b style="color:var(--bad)">Not quite. </b>', '<b style="color:var(--bad)">再想想。</b>'));
     const scoreText = () => { sc.textContent = tx(`Answered ${done} / ${QUIZ.length}, correct ${right}`, `已作答 ${done} / ${QUIZ.length} 題，答對 ${right} 題`); };
-    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
+    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span><span class="qt-body">${q.q}</span></p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
     root.addEventListener('click', e => {
       const b = e.target.closest('.opts button'); if (!b) return; const box = b.closest('.q'), q = QUIZ[+box.dataset.i], j = +b.dataset.j;
       if (box.dataset.done) return; box.dataset.done = '1'; done++; if (j === q.a) right++;
       $$('.opts button', box).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); });
-      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e;
+      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e; renderTeX(ex);
       scoreText();
     });
     onLang(() => {
       $$('.q', root).forEach((box, i) => {
         const q = QUIZ[i];
-        $('.qt', box).lastChild.nodeValue = q.q;
+        $('.qt-body', box).innerHTML = q.q;
         $$('.opts button', box).forEach((x, j) => { x.lastElementChild.textContent = q.o[j]; });
-        if (box.dataset.pick) $('.explain', box).innerHTML = verdict(+box.dataset.pick === q.a) + q.e;
+        if (box.dataset.pick) { const ex = $('.explain', box); ex.innerHTML = verdict(+box.dataset.pick === q.a) + q.e; renderTeX(ex); }
       });
+      renderTeX(root);
       scoreText();
     });
     scoreText();
@@ -1650,6 +1673,6 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
   new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  boot(); syncChrome(); syncTheme();
+  boot(); syncChrome(); syncTheme(); renderTeX(); onLang(() => renderTeX());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTheme);
 })();

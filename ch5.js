@@ -444,6 +444,23 @@
     return out;
   }
   const slide = (id, f) => { const e = $(id); e.addEventListener('input', f); return e; };
+  /* formulas: KaTeX renders \( … \) in the static text, and TeX`…` / TeXd`…` (display size) in generated text */
+  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
+  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
+  const sciT = (x, d = 2) => {
+    if (!x) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d);
+    if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); }
+    return e === 0 ? m : `${m}\\times10^{${e}}`;
+  };
+  const renderTeX = (root = document.body) => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false
+      });
+    }
+  };
 
   /* =====================================================================
      Chapter 5: shared pieces
@@ -463,12 +480,6 @@
     const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
     return s * y;
   }
-  /* formulas: KaTeX renders \( … \) in the static text, and TeX`…` / TeXd`…` (display size) in generated text */
-  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
-  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
-  const sciT = (x, d = 2) => { let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d); if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); } return e === 0 ? m : `${m}\\times10^{${e}}`; };
-  const renderTeX = () => { if (typeof renderMathInElement === 'function') renderMathInElement(document.body, { delimiters: [{ left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
-  renderTeX(); onLang(renderTeX);
   const kC = K => `${K} K (${K - 273} °C)`;
   const supE = e => String(e).replace(/[-\d]/g, c => SUP[c]);
   // plot box helper: blank stage, returns the drawing area
@@ -1094,21 +1105,22 @@
     const root = $('#quiz'), sc = $('#quiz-score'); let done = 0, right = 0;
     const verdict = ok => (ok ? tx('<b style="color:var(--ok)">Correct. </b>', '<b style="color:var(--ok)">答對了。</b>') : tx('<b style="color:var(--bad)">Not quite. </b>', '<b style="color:var(--bad)">再想想。</b>'));
     const scoreText = () => { sc.textContent = tx(`Answered ${done} / ${QUIZ.length}, correct ${right}`, `已作答 ${done} / ${QUIZ.length} 題，答對 ${right} 題`); };
-    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
+    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span><span class="qt-body">${q.q}</span></p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
     root.addEventListener('click', e => {
       const b = e.target.closest('.opts button'); if (!b) return; const box = b.closest('.q'), q = QUIZ[+box.dataset.i], j = +b.dataset.j;
       if (box.dataset.done) return; box.dataset.done = '1'; done++; if (j === q.a) right++;
       $$('.opts button', box).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); });
-      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e;
+      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e; renderTeX(ex);
       scoreText();
     });
     onLang(() => {
       $$('.q', root).forEach((box, i) => {
         const q = QUIZ[i];
-        $('.qt', box).lastChild.nodeValue = q.q;
+        $('.qt-body', box).innerHTML = q.q;
         $$('.opts button', box).forEach((x, j) => { x.lastElementChild.textContent = q.o[j]; });
-        if (box.dataset.pick) $('.explain', box).innerHTML = verdict(+box.dataset.pick === q.a) + q.e;
+        if (box.dataset.pick) { const ex = $('.explain', box); ex.innerHTML = verdict(+box.dataset.pick === q.a) + q.e; renderTeX(ex); }
       });
+      renderTeX(root);
       scoreText();
     });
     scoreText();
@@ -1176,6 +1188,6 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
   new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  boot(); syncChrome(); syncTheme();
+  boot(); syncChrome(); syncTheme(); renderTeX(); onLang(() => renderTeX());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTheme);
 })();

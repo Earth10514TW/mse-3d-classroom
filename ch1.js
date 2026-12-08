@@ -444,6 +444,23 @@
     return out;
   }
   const slide = (id, f) => { const e = $(id); e.addEventListener('input', f); return e; };
+  /* formulas: KaTeX renders \( … \) in the static text, and TeX`…` / TeXd`…` (display size) in generated text */
+  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
+  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
+  const sciT = (x, d = 2) => {
+    if (!x) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d);
+    if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); }
+    return e === 0 ? m : `${m}\\times10^{${e}}`;
+  };
+  const renderTeX = (root = document.body) => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false
+      });
+    }
+  };
 
   /* =====================================================================
      Chapter 1: shared pieces
@@ -768,8 +785,12 @@
       x.fillStyle = T.hi; x.textAlign = 'left'; x.fillText(tx('e⁻ in the wire', '導線中的 e⁻'), lx, wy - 12);
     }
     function text() {
-      info.innerHTML = mode === 'dis' ? tx('<div class="eq">anode:&emsp;LiC₆ → C₆ + Li⁺ + e⁻<br>cathode:&emsp;CoO₂ + Li⁺ + e⁻ → LiCoO₂</div><p>Lithium leaves the graphite layers as Li⁺ and slips between the CoO₂ layers. Its electron cannot pass the electrolyte, so it goes round through the device and powers it.</p>', '<div class="eq">負極：LiC₆ → C₆ + Li⁺ + e⁻<br>正極：CoO₂ + Li⁺ + e⁻ → LiCoO₂</div><p>鋰以 Li⁺ 的形式離開石墨層，鑽進 CoO₂ 層之間。它的電子過不了電解質，只能繞過裝置，順便供電。</p>')
-        : tx('<div class="eq">anode:&emsp;C₆ + Li⁺ + e⁻ → LiC₆<br>cathode:&emsp;LiCoO₂ → CoO₂ + Li⁺ + e⁻</div><p>The charger pushes electrons back to the graphite, and Li⁺ follows through the electrolyte to slot between the graphite layers again.</p><p class="note">Both electrodes are layered crystals that let lithium in and out without falling apart. Choosing such materials is what battery research is about.</p>', '<div class="eq">負極：C₆ + Li⁺ + e⁻ → LiC₆<br>正極：LiCoO₂ → CoO₂ + Li⁺ + e⁻</div><p>充電器把電子推回石墨，Li⁺ 跟著穿過電解質，再度鑽進石墨層之間。</p><p class="note">兩個電極都是層狀晶體，可以讓鋰進出而不崩解。找出這種材料，就是電池研究在做的事。</p>');
+      info.innerHTML = mode === 'dis' ? tx(
+        `<div class="eq">${TeXd`\begin{aligned}\text{anode:}\quad &\text{LiC}_6 \to \text{C}_6 + \text{Li}^+ + e^- \\ \text{cathode:}\quad &\text{CoO}_2 + \text{Li}^+ + e^- \to \text{LiCoO}_2\end{aligned}`}</div><p>Lithium leaves the graphite layers as ${TeX`\text{Li}^+`} and slips between the ${TeX`\text{CoO}_2`} layers. Its electron cannot pass the electrolyte, so it goes round through the device and powers it.</p>`,
+        `<div class="eq">${TeXd`\begin{aligned}\text{負極：}\quad &\text{LiC}_6 \to \text{C}_6 + \text{Li}^+ + e^- \\ \text{正極：}\quad &\text{CoO}_2 + \text{Li}^+ + e^- \to \text{LiCoO}_2\end{aligned}`}</div><p>鋰以 ${TeX`\text{Li}^+`} 的形式離開石墨層，鑽進 ${TeX`\text{CoO}_2`} 層之間。它的電子過不了電解質，只能繞過裝置，順便供電。</p>`)
+        : tx(
+          `<div class="eq">${TeXd`\begin{aligned}\text{anode:}\quad &\text{C}_6 + \text{Li}^+ + e^- \to \text{LiC}_6 \\ \text{cathode:}\quad &\text{LiCoO}_2 \to \text{CoO}_2 + \text{Li}^+ + e^-\end{aligned}`}</div><p>The charger pushes electrons back to the graphite, and ${TeX`\text{Li}^+`} follows through the electrolyte to slot between the graphite layers again.</p><p class="note">Both electrodes are layered crystals that let lithium in and out without falling apart. Choosing such materials is what battery research is about.</p>`,
+          `<div class="eq">${TeXd`\begin{aligned}\text{負極：}\quad &\text{C}_6 + \text{Li}^+ + e^- \to \text{LiC}_6 \\ \text{正極：}\quad &\text{LiCoO}_2 \to \text{CoO}_2 + \text{Li}^+ + e^-\end{aligned}`}</div><p>充電器把電子推回石墨，${TeX`\text{Li}^+`} 跟著穿過電解質，再度鑽進石墨層之間。</p><p class="note">兩個電極都是層狀晶體，可以讓鋰進出而不崩解。找出這種材料，就是電池研究在做的事。</p>`);
     }
     const fit = canvas2d(cv, paint), again = () => { if (last) paint(last.x, last.W, last.H); };
     seg($('#li-mode'), m => { mode = m; again(); text(); });
@@ -813,21 +834,22 @@
     const root = $('#quiz'), sc = $('#quiz-score'); let done = 0, right = 0;
     const verdict = ok => (ok ? tx('<b style="color:var(--ok)">Correct. </b>', '<b style="color:var(--ok)">答對了。</b>') : tx('<b style="color:var(--bad)">Not quite. </b>', '<b style="color:var(--bad)">再想想。</b>'));
     const scoreText = () => { sc.textContent = tx(`Answered ${done} / ${QUIZ.length}, correct ${right}`, `已作答 ${done} / ${QUIZ.length} 題，答對 ${right} 題`); };
-    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
+    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span><span class="qt-body">${q.q}</span></p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
     root.addEventListener('click', e => {
       const b = e.target.closest('.opts button'); if (!b) return; const box = b.closest('.q'), q = QUIZ[+box.dataset.i], j = +b.dataset.j;
       if (box.dataset.done) return; box.dataset.done = '1'; done++; if (j === q.a) right++;
       $$('.opts button', box).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); });
-      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e;
+      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e; renderTeX(ex);
       scoreText();
     });
     onLang(() => {
       $$('.q', root).forEach((box, i) => {
         const q = QUIZ[i];
-        $('.qt', box).lastChild.nodeValue = q.q;
+        $('.qt-body', box).innerHTML = q.q;
         $$('.opts button', box).forEach((x, j) => { x.lastElementChild.textContent = q.o[j]; });
-        if (box.dataset.pick) $('.explain', box).innerHTML = verdict(+box.dataset.pick === q.a) + q.e;
+        if (box.dataset.pick) { const ex = $('.explain', box); ex.innerHTML = verdict(+box.dataset.pick === q.a) + q.e; renderTeX(ex); }
       });
+      renderTeX(root);
       scoreText();
     });
     scoreText();
@@ -895,6 +917,6 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
   new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  boot(); syncChrome(); syncTheme();
+  boot(); syncChrome(); syncTheme(); renderTeX(); onLang(() => renderTeX());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTheme);
 })();

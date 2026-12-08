@@ -444,6 +444,23 @@
     return out;
   }
   const slide = (id, f) => { const e = $(id); e.addEventListener('input', f); return e; };
+  /* formulas: KaTeX renders \( … \) in the static text, and TeX`…` / TeXd`…` (display size) in generated text */
+  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
+  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
+  const sciT = (x, d = 2) => {
+    if (!x) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d);
+    if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); }
+    return e === 0 ? m : `${m}\\times10^{${e}}`;
+  };
+  const renderTeX = (root = document.body) => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false
+      });
+    }
+  };
 
   /* =====================================================================
      Chapter 6: shared pieces
@@ -500,6 +517,28 @@
     list.forEach((b, i) => { M.makeScale(b.sx, b.sy, b.sz); M.setPosition(b.x, b.y, b.z); m.setMatrixAt(i, M); });
     m.instanceMatrix.needsUpdate = true; m.frustumCulled = false; g.add(m); return m;
   }
+  const METAL = '#8E98A4';
+  let ENV;
+  function metalEnv() {
+    if (ENV !== undefined) return ENV;
+    ENV = null;
+    if (!GL) return ENV;
+    try {
+      const sc = new THREE.Scene(), sg = new THREE.SphereGeometry(10, 32, 16), cols = [], P = sg.attributes.position;
+      const lo = new THREE.Color('#404954'), mid = new THREE.Color('#737d89'), hiC = new THREE.Color('#a2acb8'), c = new THREE.Color();
+      for (let i = 0; i < P.count; i++) { const t = P.getZ(i) / 10; if (t < 0) c.copy(mid).lerp(lo, Math.min(1, -t * 1.6)); else c.copy(mid).lerp(hiC, Math.min(1, t * 1.3)); cols.push(c.r, c.g, c.b); }
+      sg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      sc.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+      const pm = new THREE.PMREMGenerator(GL); ENV = pm.fromScene(sc, 0.12).texture; pm.dispose(); sg.dispose();
+    } catch (e) { ENV = null; }
+    return ENV;
+  }
+  function metalize(mat, o = {}) {
+    mat.metalness = o.metalness ?? 0.18; mat.roughness = o.rough ?? 0.78;
+    const env = metalEnv(); if (env) { mat.envMap = env; mat.envMapIntensity = o.env ?? 0.25; }
+    mat.needsUpdate = true; return mat;
+  }
+  const mMetal = (color, o = {}) => metalize(mStd(color, o), o);
 
   /* =====================================================================
      Hero: a round tensile bar that has started to neck (3D)
@@ -516,10 +555,10 @@
       for (let i = 0; i <= 160; i++) { const y = -5.6 + 11.2 * i / 160; prof.push(new THREE.Vector2(r(y), y)); }
       prof.unshift(new THREE.Vector2(0, -5.6)); prof.push(new THREE.Vector2(0, 5.6));
       const geo = new THREE.LatheGeometry(prof, 56), pos = geo.attributes.position, cols = [];
-      const cb = new THREE.Color(COL.corner), ch = new THREE.Color(T.hi);
+      const cb = new THREE.Color(METAL), ch = new THREE.Color(T.hi);
       for (let i = 0; i < pos.count; i++) { const k = Math.exp(-(((pos.getY(i) - 0.7) / 0.55) ** 2)); const c = cb.clone().lerp(ch, k * 0.9); cols.push(c.r, c.g, c.b); }
       geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.12 }));
+      const m = new THREE.Mesh(geo, metalize(new THREE.MeshStandardMaterial({ vertexColors: true })));
       m.rotation.z = -Math.PI / 2; g.add(m);
       arrow(g, V3(5.7, 0, 0), V3(7.4, 0, 0), 0.07, COL.body); arrow(g, V3(-5.7, 0, 0), V3(-7.4, 0, 0), 0.07, COL.body);
     };
@@ -533,10 +572,10 @@
      ===================================================================== */
   function secForm() {
     let ready = false;
-    const v = new Viewer($('#v-form'), { view: [0.17, -1, 0.14], label: () => (ready ? tx(`Animated cutaway of ${scene().en}`, `${scene().zh}的剖面示意動畫`) : tx('Animated cutaway of a metal forming process', '金屬成形製程的剖面示意動畫')) });
+    const v = new Viewer($('#v-form'), { view: [0.17, -1, 0.14], label: () => (ready ? tx(`Animated cutaway of ${scene().en}`, `${scene().zh}的剖面動畫`) : tx('Animated cutaway of a metal forming process', '金屬成形製程的剖面動畫')) });
     const W = 2.6, famEl = $('#pf-f'), varEl = $('#pf-v'), heatEl = $('#pf-h'), rS = $('#pf-r'), tS = $('#pf-t'), playB = $('#pf-play'), info = $('#pf-info');
     const pick = { cast: 'die', roll: 'roll', ext: 'direct', forge: 'closed' }; let fam = 'cast', heat = 'hot', u = REDUCED ? 0.6 : 0, playing = !REDUCED, last = 0, shown = -1;
-    let cache = new Map(), used = new Set(), grains = null;
+    let cache = new Map(), used = new Set(), grains = null, gSph = null;
 
     const R = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
     const ph = (a, b) => smooth(a, b, u);
@@ -544,13 +583,13 @@
     const turn = (p, a, cx = 0, cz = 0) => { const c = Math.cos(a), s = Math.sin(a); return p.map(q => { const x = q[0] - cx, z = q[1] - cz; return [cx + x * c - z * s, cz + x * s + z * c]; }); };
     const disc = (cx, cz, r, n = 56) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(i / n * 2 * Math.PI), cz + r * Math.sin(i / n * 2 * Math.PI)]);
     const tint = (a, b, k) => { const c = mix(rgbOf(a), rgbOf(b), Math.max(0, Math.min(1, k))); return `rgb(${c[0]},${c[1]},${c[2]})`; };
-    const metal = () => (heat === 'hot' ? COL.body : COL.corner);
+    const metal = () => (heat === 'hot' ? COL.body : METAL);
 
     // Draw (or update) one extruded polygon; anything not drawn this frame is hidden
     function D(name, pts, color, o = {}) {
       used.add(name);
       const d = o.d ?? W, op = o.op ?? 1; let e = cache.get(name);
-      if (!e) { const m = new THREE.Mesh(new THREE.BufferGeometry(), mStd(color)); v.root.add(m); e = { m, key: '' }; cache.set(name, e); }
+      if (!e) { const m = new THREE.Mesh(new THREE.BufferGeometry(), o.metal ? mMetal(color, { rough: o.rough }) : mStd(color, { rough: o.rough })); v.root.add(m); e = { m, key: '' }; cache.set(name, e); }
       const key = d + '|' + pts.map(q => q[0].toFixed(3) + ',' + q[1].toFixed(3)).join(' ');
       if (key !== e.key) {
         e.key = key; e.m.geometry.dispose();
@@ -579,30 +618,30 @@
     const SCENES = {
       die: {
         en: 'die casting', zh: '壓鑄', src: 4,
-        leg: [['--bad', 'Molten metal', '熔融金屬'], ['--c-corner', 'Solid casting', '凝固鑄件'], ['--edge3d', 'Die, sleeve, plunger', '模具、壓室、柱塞']],
+        leg: [['--bad', 'Molten metal', '熔融金屬'], ['--c-metal', 'Solid casting', '凝固鑄件'], ['--edge3d', 'Die, sleeve, plunger', '模具、壓室、柱塞']],
         steps: [[0, 'Pour', '注入', 'A measured charge of molten metal goes into the pressure chamber.', '定量的熔融金屬倒進壓室。'], [0.24, 'Inject', '高壓射出', 'The plunger drives the metal through the sprue and fills the die cavity under high pressure.', '柱塞推動金屬通過澆道，以高壓填滿模穴。'], [0.62, 'Solidify', '凝固', 'Pressure is held while the metal solidifies against the cool die.', '維持壓力，金屬貼著模具凝固。'], [0.76, 'Open', '開模', 'The ejector die pulls away, carrying the casting with it.', '頂出模退開，鑄件跟著離開固定模。'], [0.86, 'Eject', '頂出', 'Ejector pins push the finished part out of the cavity.', '頂出銷把成品推出模穴。']],
         draw() {
-          const pour = ph(0.03, 0.2), p = ph(0.24, 0.62), cool = ph(0.62, 0.76), open = ph(0.76, 0.86), ej = ph(0.86, 0.96), hotM = tint(T.bad, COL.corner, cool), px = -4.4 + 2.2 * p, f = Math.max(0, (p - 0.04) / 0.96), dx = 1.8 * open - 0.9 * ej;
+          const pour = ph(0.03, 0.2), p = ph(0.24, 0.62), cool = ph(0.62, 0.76), open = ph(0.76, 0.86), ej = ph(0.86, 0.96), hotM = tint(T.bad, METAL, cool), px = -4.4 + 2.2 * p, f = Math.max(0, (p - 0.04) / 0.96), dx = 1.8 * open - 0.9 * ej;
           [[-5.4, -3.3], [-2.5, -1]].forEach((a, i) => D('sl' + i, R(a[0], 0.42, a[1], 0.64), T.edge3d)); D('slb', R(-5.4, -0.64, -1, -0.42), T.edge3d);
           D('fa', [[-3.3, 0.64], [-3.5, 0.64], [-4, 1.7], [-3.8, 1.7]], T.edge3d); D('fb', [[-2.5, 0.64], [-2.3, 0.64], [-1.8, 1.7], [-2, 1.7]], T.edge3d);
           D('lt', [[-1, 0.25], [0.2, 0.25], [0.2, 1.6], [1, 1.6], [1, 2.6], [-1, 2.6]], T.edge3d); D('lb', [[-1, -0.25], [-1, -2.6], [1, -2.6], [1, -1.6], [0.2, -1.6], [0.2, -0.25]], T.edge3d);
           D('rd', move([[1, 1.6], [1, 2.6], [3.4, 2.6], [3.4, -2.6], [1, -2.6], [1, -1.6], [1.8, -1.6], [1.8, 1.6]], 1.8 * open), tint(T.edge3d, T.stage, 0.18));
           [-0.9, 0.9].forEach((z, i) => D('pin' + i, R(1.8 + dx, z - 0.13, 4.7 + dx, z + 0.13), T.muted, { d: W + 0.12 }));
           D('rod', R(-6.8, -0.18, px - 0.3, 0.18), T.muted); D('head', R(px - 0.3, -0.4, px, 0.4), T.muted);
-          if (pour > 0) D('mS', R(px, -0.42, -1, -0.42 + 0.84 * Math.max(pour, p > 0 ? 1 : 0)), hotM, { d: W - 0.08 });
+          if (pour > 0) D('mS', R(px, -0.42, -1, -0.42 + 0.84 * Math.max(pour, p > 0 ? 1 : 0)), hotM, { d: W - 0.08, metal: true });
           if (u < 0.2 && pour > 0) D('st', R(-3, -0.2, -2.8, 2.6), T.bad, { d: 0.5 });
           if (u < 0.24) ladle('la', -2.05, 3.2, 0.25 + 0.65 * ph(0, 0.08), 1 - pour, T.bad);
-          if (f > 0) D('mG', R(-1, -0.25, -1 + 1.2 * Math.min(1, f / 0.2), 0.25), hotM, { d: W - 0.08 });
-          if (f > 0.2) D('mC', R(0.2 + dx, -1.6, 0.2 + dx + 1.6 * (open > 0 ? 1 : (f - 0.2) / 0.8), 1.6), hotM, { d: W - 0.04 });
+          if (f > 0) D('mG', R(-1, -0.25, -1 + 1.2 * Math.min(1, f / 0.2), 0.25), hotM, { d: W - 0.08, metal: true });
+          if (f > 0.2) D('mC', R(0.2 + dx, -1.6, 0.2 + dx + 1.6 * (open > 0 ? 1 : (f - 0.2) / 0.8), 1.6), hotM, { d: W - 0.04, metal: true });
           if (p > 0.05 && p < 1) push('pa', px - 1.6, 0.95, px - 0.3, 0.95);
         }
       },
       sand: {
         en: 'sand casting', zh: '砂模鑄造', src: 5,
-        leg: [['--muted', 'Packed sand (cope, drag)', '壓實的砂（上模、下模）'], ['--c-face', 'Pattern', '模型'], ['--bad', 'Molten metal', '熔融金屬'], ['--c-corner', 'Solid casting', '凝固鑄件']],
+        leg: [['--muted', 'Packed sand (cope, drag)', '壓實的砂（上模、下模）'], ['--c-face', 'Pattern', '模型'], ['--bad', 'Molten metal', '熔融金屬'], ['--c-metal', 'Solid casting', '凝固鑄件']],
         steps: [[0, 'Pack the drag', '做下模', 'Sand is packed around a pattern shaped like the part.', '在和零件同形的模型周圍填砂壓實。'], [0.16, 'Add the cope', '加上模', 'A top flask is packed with sand, with passages for the sprue and riser.', '上砂箱填砂，並留出澆口和冒口的通道。'], [0.3, 'Remove the pattern', '取出模型', 'The cope is lifted, the pattern comes out, and the empty cavity remains.', '掀開上模取出模型，留下空的模穴。'], [0.48, 'Pour', '澆注', 'Metal runs down the sprue, through the runner and in gate, and rises into the riser.', '金屬從澆口流下，經流道和進料口進入模穴，再升到冒口。'], [0.76, 'Shake out', '落砂', 'After solidifying, the sand is broken away. The gate and riser are cut off later.', '凝固後打掉砂模，澆口和冒口之後再切除。']],
         draw() {
-          const sand = T.muted, drag = ph(0, 0.14), cope = ph(0.16, 0.28), lift = 2.5 * (ph(0.3, 0.36) - ph(0.42, 0.48)), out = ph(0.34, 0.42), pour = ph(0.5, 0.74), cool = ph(0.74, 0.82), shake = ph(0.82, 0.96), hotM = tint(T.bad, COL.corner, cool);
+          const sand = T.muted, drag = ph(0, 0.14), cope = ph(0.16, 0.28), lift = 2.5 * (ph(0.3, 0.36) - ph(0.42, 0.48)), out = ph(0.34, 0.42), pour = ph(0.5, 0.74), cool = ph(0.74, 0.82), shake = ph(0.82, 0.96), hotM = tint(T.bad, METAL, cool);
           const CAV = [[-1.8, -1.8, 1.8, 0], [-0.9, 0, 0.9, 1]], PAT = [[-1.8, -1.8, 1.8, 0], [-0.9, 0, 0.9, 1]];
           const sOp = 1 - shake;
           D('fL', R(-4.25, -3.2, -4, 3.2), T.edge3d, { op: sOp }); D('fR', R(4, -3.2, 4.25, 3.2), T.edge3d, { op: sOp }); D('fB', R(-4.25, -3.4, 4.25, -3.2), T.edge3d, { op: sOp });
@@ -617,22 +656,22 @@
           }
           if (pour > 0) {
             const L = -1.8 + 4.7 * pour;
-            D('runL', R(-3.2, -0.4, -1.8, Math.min(0, -0.4 + pour * 6)), hotM, { d: W - 0.06 });
-            bands('fill', CAV, -9, L, hotM, { d: W - 0.06 });
-            if (L > -0.4) D('runR', R(1.8, -0.4, 3.1, Math.min(0, L)), hotM, { d: W - 0.06 });
-            if (L > 0) D('ris', R(2.4, 0, 3.1, Math.min(2.8, L)), hotM, { d: W - 0.06 });
-            D('spr', R(-3.2, 0, -2.7, pour < 1 ? 3.4 : Math.min(2.8, L)), hotM, { d: W - 0.06 });
+            D('runL', R(-3.2, -0.4, -1.8, Math.min(0, -0.4 + pour * 6)), hotM, { d: W - 0.06, metal: true });
+            bands('fill', CAV, -9, L, hotM, { d: W - 0.06, metal: true });
+            if (L > -0.4) D('runR', R(1.8, -0.4, 3.1, Math.min(0, L)), hotM, { d: W - 0.06, metal: true });
+            if (L > 0) D('ris', R(2.4, 0, 3.1, Math.min(2.8, L)), hotM, { d: W - 0.06, metal: true });
+            D('spr', R(-3.2, 0, -2.7, pour < 1 ? 3.4 : Math.min(2.8, L)), hotM, { d: W - 0.06, metal: true });
           }
           if (u > 0.46 && u < 0.76) ladle('la', -2.05, 4.15, 0.7 * ph(0.47, 0.52), 1 - pour * 0.85, T.bad);
         }
       },
       inv: {
         en: 'investment casting', zh: '脫蠟鑄造', src: 6,
-        leg: [['--c-face', 'Wax pattern', '蠟模'], ['--c-plane', 'Ceramic shell', '陶瓷殼'], ['--bad', 'Molten metal', '熔融金屬'], ['--c-corner', 'Solid casting', '凝固鑄件']],
+        leg: [['--c-face', 'Wax pattern', '蠟模'], ['--c-plane', 'Ceramic shell', '陶瓷殼'], ['--bad', 'Molten metal', '熔融金屬'], ['--c-metal', 'Solid casting', '凝固鑄件']],
         steps: [[0, 'Wax tree', '組蠟樹', 'Injected wax patterns are attached to a central wax sprue.', '射出成形的蠟模黏到中央的蠟澆道上。'], [0.18, 'Build the shell', '做陶瓷殼', 'The tree is dipped in ceramic slurry and stuccoed, repeatedly, until the shell is thick enough.', '蠟樹反覆沾漿、撒砂，直到陶瓷殼夠厚。'], [0.44, 'Dewax', '脫蠟', 'The shell is inverted and heated, so the wax melts out and leaves a cavity.', '把殼倒過來加熱，蠟熔化流出，留下空腔。'], [0.64, 'Pour', '澆注', 'Molten metal fills the cavity, copying the smooth inner surface of the shell.', '熔融金屬填滿空腔，複製殼內光滑的表面。'], [0.8, 'Break out', '破殼', 'The shell is broken off.', '打掉陶瓷殼。'], [0.9, 'Cut off', '切件', 'Each part is cut from the tree and finished.', '把零件從樹上切下，再做表面加工。']],
         draw() {
-          const tree = g => [[-0.3 - g, -2.6 - g, 0.3 + g, 2.3 + g], [-0.85 - g, 2.3 - g, 0.85 + g, 3 + g], ...[1.25, 0, -1.25].flatMap(z => [[-2 - g, z - 0.42 - g, -0.3 + g, z + 0.42 + g], [0.3 - g, z - 0.42 - g, 2 + g, z + 0.42 + g]])];
-          const att = ph(0.02, 0.16), dip = Math.max(ph(0.2, 0.25) - ph(0.27, 0.31), ph(0.33, 0.37) - ph(0.39, 0.43)), th = 0.03 + 0.14 * ph(0.25, 0.3) + 0.15 * ph(0.37, 0.42), flip = Math.PI * (ph(0.44, 0.49) - ph(0.59, 0.64)), wax = 1 - ph(0.49, 0.59), pour = ph(0.66, 0.78), cool = ph(0.78, 0.82), brk = ph(0.82, 0.9), cut = ph(0.92, 0.99), hotM = tint(T.bad, COL.corner, cool), xf = q => turn(q, flip);
+          const tree = g => [[-0.3 - g, -2.6 - g, 0.3 + g, 2.3 + g], [-0.85 - g, 2.3 - g, 0.85 + g, 3], ...[1.25, 0, -1.25].flatMap(z => [[-2 - g, z - 0.42 - g, -0.3 + g, z + 0.42 + g], [0.3 - g, z - 0.42 - g, 2 + g, z + 0.42 + g]])];
+          const att = ph(0.02, 0.16), dip = Math.max(ph(0.2, 0.25) - ph(0.27, 0.31), ph(0.33, 0.37) - ph(0.39, 0.43)), th = 0.03 + 0.14 * ph(0.25, 0.3) + 0.15 * ph(0.37, 0.42), flip = Math.PI * (ph(0.44, 0.49) - ph(0.59, 0.64)), wax = 1 - ph(0.49, 0.59), pour = ph(0.66, 0.78), cool = ph(0.78, 0.82), brk = ph(0.82, 0.9), cut = ph(0.92, 0.99), hotM = tint(T.bad, METAL, cool), xf = q => turn(q, flip);
           const parts = tree(0), hasShell = u > 0.2;
           if (u < 0.2) parts.forEach((r, i) => { const off = i < 2 ? 0 : (r[0] < 0 ? -1 : 1) * 2.4 * (1 - att); D('w' + i, move(R(...r), off), COL.face, { d: W - 0.1 }); });
           else {
@@ -641,8 +680,8 @@
             if (wax > 0) { const lo = 3 - 5.6 * wax; bands('wx', parts, lo, 9, COL.face, { d: W + 0.2 }, xf); if (wax < 1 && flip > 3) D('drip', R(-0.12, -5 + 2 * (u * 40 % 1), 0.12, -4.5 + 2 * (u * 40 % 1)), COL.face, { d: 0.3 }); }
             if (pour > 0) {
               const level = -2.6 + 5.6 * pour;
-              if (cut > 0) parts.forEach((r, i) => D('m' + i, move(R(...r), i < 2 ? 0 : (r[0] < 0 ? -0.7 : 0.7) * cut), COL.corner, { d: W + 0.22 }));
-              else { bands('m', parts, -9, level, hotM, { d: W + 0.22 }); if (pour < 1) D('stream', R(-0.13, level, 0.13, 3.8), T.bad, { d: W + 0.24 }); }
+              if (cut > 0) parts.forEach((r, i) => D('m' + i, move(R(...r), i < 2 ? 0 : (r[0] < 0 ? -0.7 : 0.7) * cut), METAL, { d: W + 0.22, metal: true }));
+              else { bands('m', parts, -9, level, hotM, { d: W + 0.22, metal: true }); if (pour < 1) D('stream', R(-0.13, level, 0.13, 3.8), T.bad, { d: W + 0.24 }); }
             }
             if (dip > 0) D('tank', R(-3.4, -3.8, 3.4, -3.8 + 7.4 * dip), T.ink, { d: W + 0.5, op: 0.18 });
             if (u > 0.64 && u < 0.8) ladle('la', 1.1, 4.45, 0.65 * ph(0.64, 0.67), 1 - pour * 0.85, T.bad);
@@ -650,31 +689,42 @@
         }
       },
       roll: {
-        en: 'rolling', zh: '軋延', src: 8, loop: 1, dur: 7,
+        en: 'rolling', zh: '軋延', src: 8, loop: 1, dur: 10,
         leg: [[null, 'Grains in the metal', '金屬裡的晶粒'], ['--edge3d', 'Rolls', '滾輪']],
         steps: [[0, 'Continuous pass', '連續通過', '', '']],
         draw() {
           const red = +rS.value / 100, T0 = 1.6, RR = 2.4, tt = T0 * (1 - red), zc = tt / 2 + RR, xb = -Math.sqrt(Math.max(0, RR * RR - (zc - T0 / 2) ** 2));
           const h = x => (x >= 0 ? tt : x <= xb ? T0 : 2 * (zc - Math.sqrt(RR * RR - x * x))), X0 = -6.8, X1 = 6.8, xs = [], S = []; let acc = 0;
           for (let i = 0; i <= 340; i++) { const x = X0 + (X1 - X0) * i / 340; if (i) acc += (h(x) / T0) * (X1 - X0) / 340; xs.push(x); S.push(acc); }
-          const prof = xs.filter((_, i) => i % 4 === 0); D('slab', [...prof.map(x => [x, -h(x) / 2]), ...prof.slice().reverse().map(x => [x, h(x) / 2])], metal(), { d: 2.2, op: 0.17 });
-          [1, -1].forEach(s => { D('r' + s, disc(0, s * zc, RR, 72), T.edge3d, { d: 2.9 }); D('m' + s, move(turn(R(0.5, -0.09, RR - 0.12, 0.09), -s * 2 * Math.PI * 2 * u), 0, s * zc), T.stage, { d: 2.96 }); D('ax' + s, disc(0, s * zc, 0.16, 20), T.muted, { d: 3.4 }); });
+          const prof = xs.filter((_, i) => i % 4 === 0); D('slab', [...prof.map(x => [x, -h(x) / 2]), ...prof.slice().reverse().map(x => [x, h(x) / 2])], metal(), { d: 2.2, op: 0.17, metal: heat === 'cold' });
+          // The top roll turns counterclockwise and the bottom one clockwise, so both drag the slab to the right.
+          // One turn per loop; the slab advances a whole number of grain columns per loop, chosen so the roll
+          // surface keeps pace with the slab at the neutral point (between the entry and exit speeds).
+          [1, -1].forEach(s => { D('r' + s, disc(0, s * zc, RR, 72), T.edge3d, { d: 2.9 }); D('m' + s, move(turn(R(0.5, -0.09, RR - 0.12, 0.09), s * 2 * Math.PI * u), 0, s * zc), T.stage, { d: 2.96 }); D('ax' + s, disc(0, s * zc, 0.16, 20), T.muted, { d: 3.4 }); });
           const sp = 0.4, cols = Math.ceil(acc / sp), L = cols * sp, list = [], recr = heat === 'hot';
+          const adv = sp * Math.max(1, Math.round(2 * Math.PI * RR * 2 * (1 - red) / (2 - red) / sp)) * u;
+          // hot rolling: each squashed grain is replaced by mx small equiaxed grains that fill the same space
+          const mx = recr ? Math.max(1, Math.round(sp / (1 - red) / (tt / 4))) : 0;
           for (let c = 0; c < cols; c++) {
-            const s = (c * sp + u * L * 0.25) % L; let i = 0, lo = 0, hi = S.length - 1;
+            const s = (c * sp + adv) % L; let i = 0, lo = 0, hi = S.length - 1;
             while (hi - lo > 1) { i = (lo + hi) >> 1; if (S[i] < s) lo = i; else hi = i; }
             const x = xs[lo] + (xs[hi] - xs[lo]) * ((s - S[lo]) / Math.max(1e-6, S[hi] - S[lo])), hx = h(x), st = T0 / hx, renew = recr ? smooth(0.2, 1.5, x) : 0;
-            const sxC = 0.18 * st, szC = 0.18 / st, eq = Math.min(0.18, hx / 8.6), sx = sxC + (eq - sxC) * renew, sz = szC + (eq - szC) * renew, sy = 0.18 + (eq - 0.18) * renew;
-            for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) list.push({ x, y: -0.88 + j * 0.44, z: -hx / 2 + (k + 0.5) * hx / 4, sx, sy, sz });
+            const kd = 1 - renew, sx = 0.18 * st * kd, sz = 0.18 / st * kd, sy = 0.18 * kd, w = sp * st / Math.max(1, mx), e = Math.min(hx / 8, w / 2) * 0.92 * renew;
+            for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) {
+              const y = -0.88 + j * 0.44, z = -hx / 2 + (k + 0.5) * hx / 4;
+              list.push({ x, y, z, sx, sy, sz });
+              for (let q = 0; q < mx; q++) list.push({ x: x + (q + 0.5 - mx / 2) * w, y, z, sx: e, sy: e, sz: e });
+            }
           }
           used.add('_g');
           if (!grains || grains.count !== list.length || grains.userData.color !== metal()) {
             if (grains) { v.root.remove(grains); grains.material.dispose(); grains.dispose && grains.dispose(); }
-            grains = blobs(v.root, list, metal()); grains.userData.color = metal();
-          } else {
-            const M = new THREE.Matrix4(); list.forEach((b, i) => { M.makeScale(b.sx, b.sy, b.sz); M.setPosition(b.x, b.y, b.z); grains.setMatrixAt(i, M); });
-            grains.instanceMatrix.needsUpdate = true;
+            gSph = gSph || new THREE.SphereGeometry(1, 14, 9);
+            grains = new THREE.InstancedMesh(gSph, mStd(metal()), list.length); grains.frustumCulled = false; v.root.add(grains); grains.userData.color = metal();
+            if (heat === 'cold') metalize(grains.material);
           }
+          const M = new THREE.Matrix4(); list.forEach((b, i) => { M.makeScale(b.sx || 1e-4, b.sy || 1e-4, b.sz || 1e-4); M.setPosition(b.x, b.y, b.z); grains.setMatrixAt(i, M); });
+          grains.instanceMatrix.needsUpdate = true;
           push('fi', -7.4, 1.5, -5.9, 1.5, T.muted); push('fo', 5.3, 1.5, 6.8, 1.5, T.muted);
         }
       },
@@ -683,12 +733,12 @@
         leg: [[null, 'Billet and product', '胚料與擠製品'], ['--edge3d', 'Container and die', '容器與模具'], ['--muted', 'Ram', '衝桿'], ['--hi', 'Motion, friction', '運動、摩擦']],
         steps: [[0, 'Load', '裝料', 'The billet sits in the container, and the die is fixed to the container.', '胚料放進容器，模具固定在容器上。'], [0.12, 'Push', '擠壓', 'The ram pushes the whole billet along the wall. This sliding contact causes high friction and a large ram force.', '衝桿推動整塊胚料沿器壁滑動，這段滑動接觸造成高摩擦和很大的衝桿力。'], [0.86, 'End of stroke', '行程結束', 'The ram stops before the die, leaving a short butt of unextruded metal.', '衝桿停在模具前，留下一小段未擠出的料頭。']],
         draw() {
-          const ratio = 2.4, xD = 1.0, stroke = 2.1 * ph(0.12, 0.86), xR = -3.1 + stroke, m = metal();
+          const ratio = 2.4, xD = 1.0, stroke = 2.9 * ph(0.12, 0.86), xR = -3.1 + stroke, m = metal();
           D('ct', R(-5, 1.22, 1, 2.3), T.edge3d); D('cb', R(-5, -2.3, 1, -1.22), T.edge3d);
           D('dt', [[1, 0.5], [1.6, 0.5], [1.6, 2.3], [1, 2.3]], tint(T.edge3d, T.stage, 0.2)); D('db', [[1, -2.3], [1.6, -2.3], [1.6, -0.5], [1, -0.5]], tint(T.edge3d, T.stage, 0.2));
           D('ram', R(-7, -0.5, xR - 0.5, 0.5), T.muted); D('rh', R(xR - 0.5, -1.2, xR, 1.2), T.muted);
-          D('bil', R(xR, -1.2, xD, 1.2), m, { d: W - 0.06 }); D('neck', R(xD, -0.5, 1.6, 0.5), m, { d: W - 0.06 });
-          if (stroke > 0) D('prod', R(1.6, -0.5, 1.6 + stroke * ratio, 0.5), m, { d: W - 0.06 });
+          D('bil', R(xR, -1.2, xD, 1.2), m, { d: W - 0.06, metal: heat === 'cold' }); D('neck', R(xD, -0.5, 1.6, 0.5), m, { d: W - 0.06, metal: heat === 'cold' });
+          if (stroke > 0) D('prod', R(1.6, -0.5, 1.6 + stroke * ratio, 0.5), m, { d: W - 0.06, metal: heat === 'cold' });
           for (let i = 0; i < 9; i++) {
             const s0 = 0.2 + i * 0.45, s = s0 - stroke;
             if (s > 0) D('b' + i, R(xD - s - 0.03, -1.2, xD - s + 0.03, 1.2), T.ink, { d: W, op: 0.55 });
@@ -707,8 +757,8 @@
           D('ct', R(-1.6, 1.22, 5.4, 2.3), T.edge3d); D('cb', R(-1.6, -2.3, 5.4, -1.22), T.edge3d); D('ce', R(4.6, -1.22, 5.4, 1.22), T.edge3d);
           D('rt', R(-7, 0.52, xd - 0.45, 1.16), T.muted); D('rb', R(-7, -1.16, xd - 0.45, -0.52), T.muted);
           D('dt', R(xd - 0.45, 0.5, xd, 1.2), tint(T.edge3d, T.stage, 0.2), { d: W + 0.03 }); D('db', R(xd - 0.45, -1.2, xd, -0.5), tint(T.edge3d, T.stage, 0.2), { d: W + 0.03 });
-          D('bil', R(xd, -1.2, 4.6, 1.2), m, { d: W - 0.06 }); D('neck', R(xd - 0.45, -0.5, xd, 0.5), m, { d: W - 0.06 });
-          if (stroke > 0) D('prod', R(xd - 0.45 - stroke * ratio, -0.5, xd - 0.45, 0.5), m, { d: W - 0.06 });
+          D('bil', R(xd, -1.2, 4.6, 1.2), m, { d: W - 0.06, metal: heat === 'cold' }); D('neck', R(xd - 0.45, -0.5, xd, 0.5), m, { d: W - 0.06, metal: heat === 'cold' });
+          if (stroke > 0) D('prod', R(xd - 0.45 - stroke * ratio, -0.5, xd - 0.45, 0.5), m, { d: W - 0.06, metal: heat === 'cold' });
           for (let i = 0; i < 9; i++) {
             const xm = x0 + 0.2 + i * 0.45;
             if (xm > xd) D('b' + i, R(xm - 0.03, -1.2, xm + 0.03, 1.2), T.ink, { d: W, op: 0.55 });
@@ -722,13 +772,13 @@
         leg: [['--c-body', 'Hot workpiece', '高溫工件'], ['--edge3d', 'Upper and lower die', '上模與下模'], ['--hi', 'Press force', '鍛壓力']],
         steps: [[0, 'Contact', '接觸', 'A hot billet sits in the lower die and the moving die comes down.', '高溫胚料放在下模上，上模往下壓。'], [0.26, 'Lateral flow', '橫向流動', 'The billet spreads sideways until the die walls restrict it, which forces metal into the cavity.', '胚料往兩側擴展，碰到模壁後受限，金屬被迫流進模穴。'], [0.56, 'Fill the die', '填滿模穴', 'The cavity fills, and the small excess squeezes out as thin flash.', '模穴填滿，少量多餘的金屬擠成薄薄的毛邊。'], [0.78, 'Open', '開模', 'The dies open. The part has the die shape, with pores closed.', '開模，工件成為模穴的形狀，孔隙也被壓合。']],
         draw() {
-          const Hx = x => { const a = Math.abs(x); return a < 0.75 ? 1.75 : a < 2.2 ? 0.72 : 0.1; }, g = 3.1 * (1 - ph(0.08, 0.74)) + 2.2 * ph(0.82, 0.96), area = (a, gap) => { let t = 0; for (let i = 0; i < 200; i++) { const x = -a + 2 * a * (i + 0.5) / 200; t += Math.min(prof(x, a), Hx(x) + gap / 2) * 2 * a / 200; } return t; }, prof = (x, a) => 2 * Math.pow(Math.max(0, 1 - Math.abs(x / a) ** 4), 0.25), A0 = area(3.05, 0);
-          let lo = 0.6, hi = 3.2; const gg = Math.min(g, 3.1 * (1 - ph(0.08, 0.74))); for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (area(m, gg) < A0) lo = m; else hi = m; } const a = (lo + hi) / 2;
+          const Hx = x => { const a = Math.abs(x); return a < 0.75 ? 1.75 : a < 2.2 ? 0.72 : 0.1; }, G0 = 2.56, g = G0 * (1 - ph(0.08, 0.74)) + 2.2 * ph(0.82, 0.96), area = (a, gap) => { let t = 0; for (let i = 0; i < 200; i++) { const x = -a + 2 * a * (i + 0.5) / 200; t += Math.min(prof(x, a), Hx(x) + gap / 2) * 2 * a / 200; } return t; }, prof = (x, a) => 2 * Math.pow(Math.max(0, 1 - Math.abs(x / a) ** 4), 0.25), A0 = area(3.05, 0);
+          let lo = 0.6, hi = 3.2; const gg = Math.min(g, G0 * (1 - ph(0.08, 0.74))); for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (area(m, gg) < A0) lo = m; else hi = m; } const a = (lo + hi) / 2;
           const face = [[-4.4, 0.1], [-2.2, 0.1], [-2.2, 0.72], [-0.75, 0.72], [-0.75, 1.75], [0.75, 1.75], [0.75, 0.72], [2.2, 0.72], [2.2, 0.1], [4.4, 0.1]];
-          const up = stepped(face, 1, g / 2), dn = stepped(face, -1, g / 2);
+          const up = move(stepped(face, 1, g / 2), 0, g / 2), dn = move(stepped(face, -1, g / 2), 0, g / 2);
           D('up', [...up, [4.4, up[0][1] + 2.2], [-4.4, up[0][1] + 2.2]], T.edge3d); D('dn', [...dn, [4.4, dn[0][1] - 2.2], [-4.4, dn[0][1] - 2.2]], tint(T.edge3d, T.stage, 0.16));
           const n = 150, top = [], bot = []; for (let i = 0; i <= n; i++) { const x = -a + 2 * a * i / n, zz = Math.max(0.005, Math.min(prof(x, a), Hx(x) + gg / 2)); top.push([x, zz]); bot.unshift([x, -zz]); }
-          D('w', [...bot.reverse().map(q => q), ...top.slice().reverse()], COL.body, { d: W - 0.08 });
+          D('w', move([...bot.reverse().map(q => q), ...top.slice().reverse()], 0, gg / 2), COL.body, { d: W - 0.08 });
           if (u > 0.06 && u < 0.74) push('f', 0, up[0][1] + 3.7, 0, up[0][1] + 2.4);
         }
       },
@@ -754,8 +804,11 @@
         leg: [['--c-body', 'Hot bar', '高溫棒材'], ['--edge3d', 'Gripping die', '夾持模'], ['--muted', 'Heading tool', '鐓頭工具'], ['--hi', 'Tool force', '工具推力']],
         steps: [[0, 'Grip', '夾緊', 'The gripping dies close on the bar with its end sticking out.', '夾持模夾住棒材，端部露在外面。'], [0.14, 'First stage', '第一道', 'The heading tool shortens the free end, so it grows thicker.', '鐓頭工具把露出的端部壓短，端部隨之變粗。'], [0.38, 'Second stage', '第二道', 'Another strike moves more metal into the head.', '再打一次，更多金屬進到頭部。'], [0.6, 'Third stage', '第三道', 'The head reaches its final diameter, as for a bolt or nail head.', '頭部達到最終直徑，就像螺栓或釘子的頭。'], [0.84, 'Release', '鬆開', 'The dies open and the headed bar is removed.', '夾持模打開，取出帶頭的棒材。']],
         draw() {
-          const R0 = 0.58, L0 = 3.4, Pv = [3.4, 2.5, 1.75, 1.1], hit = [ph(0.15, 0.28), ph(0.39, 0.5), ph(0.61, 0.74)], P = Pv[0] + (Pv[1] - Pv[0]) * hit[0] + (Pv[2] - Pv[1]) * hit[1] + (Pv[3] - Pv[2]) * hit[2], back = (ph(0.29, 0.36) * (1 - ph(0.36, 0.39))) + (ph(0.51, 0.56) * (1 - ph(0.56, 0.6))), rb = R0 * Math.sqrt(L0 / P), xF = -0.6, grip = 0.9 * (1 - ph(0.02, 0.12)) + 0.9 * ph(0.86, 0.96), rel = ph(0.9, 0.99);
-          const top = []; for (let i = 0; i <= 40; i++) { const s = i / 40, b = Math.pow(Math.sin(Math.PI * Math.min(1, s * 0.92 + 0.08)), 0.55); top.push([xF + s * P, R0 + (rb - R0) * b * (P < L0 ? 1 : 0)]); }
+          const R0 = 0.58, L0 = 3.4, Pv = [3.4, 2.5, 1.75, 1.1], hit = [ph(0.15, 0.28), ph(0.39, 0.5), ph(0.61, 0.74)], P = Pv[0] + (Pv[1] - Pv[0]) * hit[0] + (Pv[2] - Pv[1]) * hit[1] + (Pv[3] - Pv[2]) * hit[2], back = (ph(0.29, 0.36) * (1 - ph(0.36, 0.39))) + (ph(0.51, 0.56) * (1 - ph(0.56, 0.6))), xF = -0.6, grip = 0.9 * (1 - ph(0.02, 0.12)) + 0.9 * ph(0.86, 0.96), rel = ph(0.9, 0.99);
+          // head profile: pinned to R0 at the die, then a slight barrel up to a flat face on the tool; head radius set by constant volume
+          const fH = s => smooth(0, 0.28, s) * (0.9 + 0.1 * Math.sin(Math.PI * s)); let mf = 0, mf2 = 0; for (let i = 0; i < 40; i++) { const f = fH((i + 0.5) / 40); mf += f / 40; mf2 += f * f / 40; }
+          const dR = (-R0 * mf + Math.sqrt(R0 * R0 * mf * mf + mf2 * R0 * R0 * (L0 / P - 1))) / mf2;
+          const top = []; for (let i = 0; i <= 40; i++) { const s = i / 40; top.push([xF + s * P, R0 + dR * fH(s)]); }
           const shape = [[-7, R0], ...top, ...top.slice().reverse().map(q => [q[0], -q[1]]), [-7, -R0]];
           D('bar', move(shape, -0.9 * rel), COL.body, { d: 1.5 });
           D('gu', R(-4.6, R0 + grip, xF, 2.5 + grip), T.edge3d, { d: 2.6 }); D('gd', R(-4.6, -2.5 - grip, xF, -R0 - grip), tint(T.edge3d, T.stage, 0.16), { d: 2.6 });
@@ -793,7 +846,7 @@
       info.innerHTML = `<p><b>${tx('Step', '步驟')} ${i + 1} / ${sc.steps.length}・${tx(s[1], s[2])}</b></p><p>${tx(s[3], s[4])}</p>${thermal}`;
     }
     function legend() {
-      $('#pf-legend').innerHTML = scene().leg.map(l => `<span><i class="sq" style="background:${l[0] ? `var(${l[0]})` : (heat === 'hot' ? 'var(--c-body)' : 'var(--c-corner)')}"></i>${tx(l[1], l[2])}</span>`).join('');
+      $('#pf-legend').innerHTML = scene().leg.map(l => `<span><i class="sq" style="background:${l[0] ? `var(${l[0]})` : (heat === 'hot' ? 'var(--c-body)' : 'var(--c-metal)')}"></i>${tx(l[1], l[2])}</span>`).join('');
     }
     function paint() {
       used = new Set(); scene().draw();
@@ -856,8 +909,17 @@
       let p;
       if (mode === 'ten') { const e = s / (m.E * 1000) * X; p = box(L * (1 + e), W * (1 - m.nu * e), W * (1 - m.nu * e), 0); }
       else { const gm = s / (m.G * 1000) * X; p = box(L, W, W, W * gm); }
-      FACES.forEach(f => poly(g, f.map(i => p[i]), COL.corner, 0.42, false));
-      const mat = mStd(COL.corner); EDGES.forEach(([a, b]) => rod(g, p[a], p[b], 0.03, mat));
+      const arr = [];
+      FACES.forEach(f => {
+        const a = p[f[0]], b = p[f[1]], c = p[f[2]], d = p[f[3]];
+        arr.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray());
+      });
+      const bGeo = new THREE.BufferGeometry();
+      bGeo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+      bGeo.computeVertexNormals();
+      const bMesh = new THREE.Mesh(bGeo, mMetal(METAL, { opacity: 0.58 }));
+      bMesh.material.side = THREE.DoubleSide; bMesh.material.depthWrite = false; bMesh.renderOrder = 3; g.add(bMesh);
+      const mat = mMetal(METAL); EDGES.forEach(([a, b]) => rod(g, p[a], p[b], 0.03, mat));
       const k = 0.4 + 1.2 * s / 400;
       if (s > 0) {
         if (mode === 'ten') {
@@ -878,15 +940,15 @@
         `<p class="note">E / 2(1 + ν) = ${m.E} / ${(2 * (1 + m.nu)).toFixed(2)} = <b>${Gc.toFixed(1)} GPa</b>，實測 G 為 ${m.G} GPa（${dev >= 0 ? '+' : '−'}${Math.abs(dev).toFixed(0)}%）。${Math.abs(dev) > 5 ? '這條關係假設材料等向；表上這個值是另外量的，沒有很貼近它。' : ''}</p>`);
       if (mode === 'ten') {
         const e = s / (m.E * 1000);
-        info.innerHTML = tx(`<h4>${nm} in tension</h4><div class="eq">ε = σ / E = ${s} MPa / ${m.E} GPa</div>
+        info.innerHTML = tx(`<h4>${nm} in tension</h4><div class="eq">${TeXd`\varepsilon = \frac{\sigma}{E} = \frac{${s}\ \text{MPa}}{${m.E}\ \text{GPa}}`}</div>
           <dl class="stats"><dt>Axial strain ε</dt><dd>${(e * 100).toFixed(3)} %</dd><dt>Lateral strain −νε</dt><dd>−${(m.nu * e * 100).toFixed(3)} %</dd><dt>Volume change ε(1 − 2ν)</dt><dd>+${(e * (1 - 2 * m.nu) * 100).toFixed(3)} %</dd><dt>A 100 mm bar grows by</dt><dd>${(e * 100).toFixed(3)} mm</dd></dl>`,
-          `<h4>${nm}，拉伸</h4><div class="eq">ε = σ / E = ${s} MPa / ${m.E} GPa</div>
+          `<h4>${nm}，拉伸</h4><div class="eq">${TeXd`\varepsilon = \frac{\sigma}{E} = \frac{${s}\ \text{MPa}}{${m.E}\ \text{GPa}}`}</div>
           <dl class="stats"><dt>軸向應變 ε</dt><dd>${(e * 100).toFixed(3)} %</dd><dt>橫向應變 −νε</dt><dd>−${(m.nu * e * 100).toFixed(3)} %</dd><dt>體積變化 ε(1 − 2ν)</dt><dd>+${(e * (1 - 2 * m.nu) * 100).toFixed(3)} %</dd><dt>100 mm 的棒子伸長</dt><dd>${(e * 100).toFixed(3)} mm</dd></dl>`) + rule;
       } else {
         const gm = s / (m.G * 1000);
-        info.innerHTML = tx(`<h4>${nm} in shear</h4><div class="eq">γ = τ / G = ${s} MPa / ${m.G} GPa</div>
+        info.innerHTML = tx(`<h4>${nm} in shear</h4><div class="eq">${TeXd`\gamma = \frac{\tau}{G} = \frac{${s}\ \text{MPa}}{${m.G}\ \text{GPa}}`}</div>
           <dl class="stats"><dt>Shear strain γ = tan θ</dt><dd>${(gm * 100).toFixed(3)} %</dd><dt>Angle θ</dt><dd>${(Math.atan(gm) / D2R).toFixed(3)}°</dd></dl>`,
-          `<h4>${nm}，剪切</h4><div class="eq">γ = τ / G = ${s} MPa / ${m.G} GPa</div>
+          `<h4>${nm}，剪切</h4><div class="eq">${TeXd`\gamma = \frac{\tau}{G} = \frac{${s}\ \text{MPa}}{${m.G}\ \text{GPa}}`}</div>
           <dl class="stats"><dt>剪應變 γ = tan θ</dt><dd>${(gm * 100).toFixed(3)} %</dd><dt>角度 θ</dt><dd>${(Math.atan(gm) / D2R).toFixed(3)}°</dd></dl>`) + rule;
       }
     }
@@ -1158,10 +1220,10 @@
       const r = RW[sc], e = +dS.value, n = Math.round(e / 0.002), hr = r.E - n;
       const ind = { cone: tx('diamond cone', '鑽石圓錐'), b16: tx('1/16" steel ball', '1/16" 鋼球'), b8: tx('1/8" steel ball', '1/8" 鋼球') }[r.ind];
       $('#hd-d-v').textContent = `${e.toFixed(3)} mm`;
-      info.innerHTML = tx(`<div class="eq">HR${sc} = E − Δd / 0.002 = ${r.E} − ${e.toFixed(3)} / 0.002 = <b>${hr}</b></div>
+      info.innerHTML = tx(`<div class="eq">${TeXd`\text{HR}${sc} = E - \frac{\Delta d}{0.002} = ${r.E} - \frac{${e.toFixed(3)}}{0.002} = \mathbf{${hr}}`}</div>
         <table class="mini"><tbody><tr><td>Indenter</td><td class="num">${ind}</td></tr><tr><td>F<sub>0</sub> + F<sub>1</sub> = F</td><td class="num">${r.F0} + ${r.F1} = ${r.F0 + r.F1} kgf</td></tr><tr><td>E</td><td class="num">${r.E}</td></tr></tbody></table>
         <p class="note">${hr < 0 ? 'Below zero: the dent is too deep for this scale. Use a softer scale, such as a ball instead of the cone.' : 'Try 0.076 mm on scale A (HRA 62) and 0.060 mm on scale B (HRB 100), the two examples on the slide.'}</p>`,
-        `<div class="eq">HR${sc} = E − Δd / 0.002 = ${r.E} − ${e.toFixed(3)} / 0.002 = <b>${hr}</b></div>
+        `<div class="eq">${TeXd`\text{HR}${sc} = E - \frac{\Delta d}{0.002} = ${r.E} - \frac{${e.toFixed(3)}}{0.002} = \mathbf{${hr}}`}</div>
         <table class="mini"><tbody><tr><td>壓頭</td><td class="num">${ind}</td></tr><tr><td>F<sub>0</sub> + F<sub>1</sub> = F</td><td class="num">${r.F0} + ${r.F1} = ${r.F0 + r.F1} kgf</td></tr><tr><td>E</td><td class="num">${r.E}</td></tr></tbody></table>
         <p class="note">${hr < 0 ? '低於零：對這個尺度來說壓痕太深了。改用較軟材料用的尺度，例如用鋼球代替圓錐。' : '試試 A 尺度 0.076 mm（HRA 62）和 B 尺度 0.060 mm（HRB 100），就是投影片上的兩個例子。'}</p>`);
     }
@@ -1514,9 +1576,10 @@
     v.rebuild = () => {
       v.clear(); const g = v.root, { ph, n, d } = geom();
       // rod: open cylinder plus rims
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * HH, 48, 1, true), mBasic(COL.corner, { opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * HH, 48, 1, true), mMetal(METAL, { opacity: 0.24 }));
+      cyl.material.side = THREE.DoubleSide; cyl.material.depthWrite = false; cyl.renderOrder = 2;
       cyl.rotation.x = Math.PI / 2; g.add(cyl);
-      [-HH, HH].forEach(z => { const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * 2 * Math.PI; pts.push(V3(R * Math.cos(t), R * Math.sin(t), z)); } path(g, pts, 0.02, mStd(COL.corner)); });
+      [-HH, HH].forEach(z => { const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * 2 * Math.PI; pts.push(V3(R * Math.cos(t), R * Math.sin(t), z)); } path(g, pts, 0.02, mMetal(METAL)); });
       // slip plane through the center, clipped to the rod
       const tn = Math.tan(ph), pts = [];
       const zAt = t => -tn * Math.cos(t);
@@ -1542,10 +1605,10 @@
       const { cf, cl } = geom(), ph = +pS.value, lam = Math.acos(Math.min(1, cl)) / D2R, f = Math.abs(cf * cl), m = CRSS[mi];
       $('#sc-p-v').textContent = `${ph}°`; $('#sc-a-v').textContent = `λ = ${lam.toFixed(0)}°`;
       const sy = f > 1e-3 ? m[3] / f : Infinity, ys = isFinite(sy) ? `${sy < 10 ? sy.toFixed(2) : sy.toFixed(1)} MPa` : '∞';
-      info.innerHTML = tx(`<div class="eq">cos λ cos Φ = ${Math.abs(cl).toFixed(3)} × ${cf.toFixed(3)} = <b>${f.toFixed(3)}</b></div>
+      info.innerHTML = tx(`<div class="eq">${TeXd`\cos\lambda\cos\Phi = ${Math.abs(cl).toFixed(3)}\times ${cf.toFixed(3)} = \mathbf{${f.toFixed(3)}}`}</div>
         <dl class="stats"><dt>τ<sub>r</sub> for σ = 1 MPa</dt><dd>${f.toFixed(3)} MPa</dd><dt>CRSS of ${m[0]} (${m[1]}, ${m[2]}% pure)</dt><dd>${m[3]} MPa</dd><dt>Tensile stress to start slip, σ = CRSS / (cos λ cos Φ)</dt><dd>${ys}</dd></dl>
         <p class="note">${f < 1e-3 ? 'The factor is zero: no shear reaches this slip system, so the crystal cannot slip on it. It must use another system or break.' : f > 0.495 ? 'This is the maximum, 0.5, at Φ = λ = 45°: the easiest orientation.' : 'The slip direction lies in the plane, so λ can never be less than 90° − Φ. Find the orientation with the largest factor.'}</p>`,
-        `<div class="eq">cos λ cos Φ = ${Math.abs(cl).toFixed(3)} × ${cf.toFixed(3)} = <b>${f.toFixed(3)}</b></div>
+        `<div class="eq">${TeXd`\cos\lambda\cos\Phi = ${Math.abs(cl).toFixed(3)}\times ${cf.toFixed(3)} = \mathbf{${f.toFixed(3)}}`}</div>
         <dl class="stats"><dt>σ = 1 MPa 時的 τ<sub>r</sub></dt><dd>${f.toFixed(3)} MPa</dd><dt>${m[0]}（${m[1]}，純度 ${m[2]}%）的 CRSS</dt><dd>${m[3]} MPa</dd><dt>開始滑移所需拉應力 σ = CRSS / (cos λ cos Φ)</dt><dd>${ys}</dd></dl>
         <p class="note">${f < 1e-3 ? '因子是零：沒有剪應力傳到這個滑移系統，晶體無法在上面滑移，只能改用別的系統，或直接斷裂。' : f > 0.495 ? '這就是最大值 0.5，發生在 Φ = λ = 45°：最容易滑移的方位。' : '滑移方向躺在面上，所以 λ 不可能小於 90° − Φ。找找看因子最大的方位。'}</p>`);
     }
@@ -1611,7 +1674,7 @@
       if (mode === 'hp') {
         const d = dOf(), q = 1 / Math.sqrt(d * 1e-6);
         $('#sh-d-v').textContent = `${d < 100 ? d.toFixed(0) : Math.round(d / 10) * 10} µm`;
-        info.innerHTML = `<div class="eq">d<sup>−1/2</sup> = ${q.toFixed(0)} m<sup>−1/2</sup></div><table class="mini"><thead><tr><th>${tx('Alloy', '合金')}</th><th>σ<sub>0</sub></th><th>k</th><th>σ<sub>y</sub></th></tr></thead><tbody>` +
+        info.innerHTML = `<div class="eq">${TeX`d^{-1/2} = ${q.toFixed(0)}\ \text{m}^{-1/2}`}</div><table class="mini"><thead><tr><th>${tx('Alloy', '合金')}</th><th>σ<sub>0</sub></th><th>k</th><th>σ<sub>y</sub></th></tr></thead><tbody>` +
           HP.map(h => `<tr><td>${h.en}</td><td class="num">${h.s0}</td><td class="num">${h.k}</td><td class="num">${(h.s0 + h.k * q).toFixed(0)}${q < h.x0 || q > h.x1 ? '*' : ''}</td></tr>`).join('') + '</tbody></table>' +
           tx('<p class="note">σ in MPa, k in MPa·m<sup>1/2</sup>, read off the slide’s figure. * outside the measured range (dashed). Divide d by 4 and the k/√d term doubles.</p>', '<p class="note">σ 單位 MPa，k 單位 MPa·m<sup>1/2</sup>，從投影片的圖讀出。* 表示超出量測範圍（虛線）。d 除以 4，k/√d 這一項就加倍。</p>');
       } else {
@@ -1900,6 +1963,904 @@
   }
 
   /* =====================================================================
+     08-1 Recovery: polygonization & subgrain coalescence (3D)
+     ===================================================================== */
+  function secRec() {
+    const v = new Viewer($('#v-rec'), {
+      view: [0.22, -1, 0.24],
+      label: () => tx(
+        '3D model of recovery: polygonization of edge dislocations and coalescence of subgrains',
+        '回復過程的 3D 模型：刃差排多邊形化與次晶粒合併'
+      )
+    });
+    const modeEl = $('#rec-m'), sfCtl = $('#rec-sf-ctl'), sfEl = $('#rec-sf');
+    const playB = $('#rec-play'), uS = $('#rec-u'), info = $('#rec-info');
+    let mode = 'poly', showSF = true, u = REDUCED ? 0.85 : 0, playing = !REDUCED, last = 0, shown = -1;
+
+    // --- Polygonization state (atomic scale) ---
+    const NY = 3, NZ = 8, COUNTS = [12, 12, 13, 13, 14, 14, 15, 15];
+    const TOT_A = COUNTS.reduce((a, b) => a + b, 0) * NY; // 108 * 3 = 324
+    const MAX_BONDS = 1200, DUR = 9.0;
+    const ax = new Float32Array(TOT_A), ay = new Float32Array(TOT_A), az = new Float32Array(TOT_A);
+    const isExtra = new Uint8Array(TOT_A), bondArr = new Float32Array(MAX_BONDS * 6);
+    let hostM = null, extraM = null, bondGeo = null, bondAttr = null;
+    let disRods = [], annRods = [], annArrows = [], gbPlane = null, tiltGroup = null;
+    let sfComp = [], sfTens = [], sfAnn = [];
+
+    // --- Coalescence state (3D solid ball-and-stick subgrains A, B, C) ---
+    const COAL_A = 0.86, COAL_XAB = -1.55, COAL_XBC = 2.30, COAL_NY = 2;
+    const COAL_THA = 10 * Math.PI / 180, COAL_THB0 = -6 * Math.PI / 180, COAL_THC = -14 * Math.PI / 180;
+    const COAL_MAX_BONDS = 500;
+    const coalBondArr = new Float32Array(COAL_MAX_BONDS * 6);
+    let coalPtsA = [], coalPtsB = [], coalPtsC = [];
+    let coalMeshA = null, coalMeshB = null, coalMeshC = null;
+    let coalBondGeo = null, coalBondAttr = null;
+    let coalWallAB = null, coalWallBC = null, coalWallRods = [], coalArrows = [], coalLabels = [];
+
+    function makeWall(g, pts, color, opacity) {
+      const grp = new THREE.Group();
+      const mesh = poly(grp, pts, color, opacity, false);
+      const lg = new THREE.BufferGeometry().setFromPoints([...pts, pts[0]]);
+      const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 }));
+      grp.add(line);
+      g.add(grp);
+      return { grp, mesh, line };
+    }
+
+    // Helper: compute atom position for polygonization at timeline u
+    function polyAtomPos(k, i, j, pAnn, pPoly, xdList) {
+      const n = COUNTS[k], dx = 0.82, dz = 0.82;
+      const y = (j - 1) * 0.92;
+      const zMid = 3.5 * dz;
+      const z0 = (k - 3.5) * dz; // -2.87 .. +2.87
+
+      // 1) Initial cold-worked bent positions: spread n atoms across [-4.6, +4.6]
+      //    with local crowding near the scattered extra half-planes xdList
+      const halfSpan = 4.65;
+      const sNorm = (i / (n - 1)) * 2 - 1; // -1 .. +1
+      let xCold = sNorm * halfSpan;
+      // local distortion around each extra plane active at layer k
+      const activePlanes = k >= 6 ? [0, 1, 2] : k >= 4 ? [0, 1] : k >= 2 ? [0] : [];
+      activePlanes.forEach(idx => {
+        const xd = xdList[idx];
+        const d = xCold - xd;
+        xCold += 0.22 * Math.tanh(d * 1.4) * Math.exp(-d * d * 0.18);
+      });
+      // arch bending + slight waviness in cold-worked state
+      const zCold = z0 + 0.72 * (1 - (xCold / halfSpan) ** 2) - 0.14 * Math.sin(xCold * 0.85) - 0.25;
+
+      // 2) Final polygonized state: two straight tilted subgrains meeting at x = 0
+      //    alpha = 12.3 deg => top gap (k=7 vs k=0) accommodates 3 extra spacings
+      const alpha = 0.214; // rad (~12.3 deg)
+      const ca = Math.cos(alpha), sa = Math.sin(alpha);
+      const extraCount = n - 12; // 0, 1, 2, 3
+      const midIdx = (n - 1) / 2;
+      let xPoly, zPoly;
+      if (i <= 5) {
+        // Left straight subgrain (6 columns: i = 0..5), tilted downward to the left
+        const lx = (i - 5.5) * dx - 0.02;
+        xPoly = lx * ca - (z0 + zMid) * sa;
+        zPoly = lx * sa + z0 * ca + 0.42;
+      } else if (i >= n - 6) {
+        // Right straight subgrain (6 columns: i = n-6 .. n-1), tilted downward to the right
+        const idxR = i - (n - 6); // 0..5
+        const rx = (idxR + 0.5) * dx + 0.02;
+        xPoly = rx * ca + (z0 + zMid) * sa;
+        zPoly = -rx * sa + z0 * ca + 0.42;
+      } else {
+        // Extra half-plane atoms inside the small-angle boundary wedge at x ≈ 0
+        const eIdx = i - 6; // 0 .. extraCount-1
+        const frac = extraCount === 1 ? 0 : (eIdx - (extraCount - 1) / 2);
+        xPoly = frac * dx * 0.65;
+        zPoly = z0 * ca + 0.42;
+      }
+
+      // Smooth interpolation between cold-worked bent crystal and polygonized straight subgrains
+      let x = xCold + (xPoly - xCold) * pPoly;
+      let z = zCold + (zPoly - zCold) * pPoly;
+
+      // Extra local wiggle around the annihilating +/- pair at lower region before pAnn -> 1
+      if (pAnn < 0.99 && k <= 2) {
+        const pairGap = 1.45 * (1 - pAnn);
+        const w = (1 - pAnn) * (1 - pPoly);
+        const dL = x + pairGap, dR = x - pairGap;
+        z += w * 0.22 * (Math.exp(-dL * dL * 2.2) - Math.exp(-dR * dR * 2.2));
+      }
+      return [x, y, z, midIdx];
+    }
+
+    // Helper: generate static 2D (x, z) lattice points for subgrain A or C
+    function makeGrainPts(xOrig, th, mMin, mMax, nMin, nMax) {
+      const pts = [], c = Math.cos(th), s = Math.sin(th);
+      for (let m = mMin; m <= mMax; m++) {
+        for (let n = nMin; n <= nMax; n++) {
+          pts.push({
+            m, n,
+            x: xOrig + COAL_A * (m * c - n * s),
+            z: COAL_A * (m * s + n * c)
+          });
+        }
+      }
+      return pts;
+    }
+
+    function updatePoly() {
+      if (!hostM) return;
+      // Timeline phases:
+      // 0.00 - 0.12: cold-worked bent state
+      // 0.12 - 0.45: opposite-sign pair annihilates; remaining 3 edge dislocations glide/climb toward x=0
+      // 0.45 - 0.80: align vertically into low-angle wall, lattice straightens
+      // 0.80 - 1.00: hold polygonized final state
+      const pAnn = smooth(0.10, 0.42, u);
+      const pMove = smooth(0.14, 0.72, u);
+      const pPoly = smooth(0.28, 0.78, u);
+
+      // Horizontal positions of the 3 edge dislocations (⊥) as they glide to x = 0
+      const xd0 = [-2.55, 2.35, -1.15];
+      const xdCur = xd0.map(x0 => x0 * (1 - pMove));
+      const zdWall = [-1.25, 0.42, 2.08];
+      const zdInit = [-1.45, 0.12, 1.88];
+      const zdCur = zdInit.map((z0, idx) => z0 + (zdWall[idx] - z0) * pMove);
+
+      // Update atom positions and identify extra half-plane core atoms
+      let ptr = 0, hc = 0, ec = 0;
+      const M4 = new THREE.Matrix4();
+      const idxMap = []; // store [k, i, j, ptr] for bond finding
+      for (let k = 0; k < NZ; k++) {
+        const n = COUNTS[k];
+        const rowMap = [];
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < NY; j++) {
+            const [x, y, z] = polyAtomPos(k, i, j, pAnn, pPoly, xdCur);
+            ax[ptr] = x; ay[ptr] = y; az[ptr] = z;
+            // Highlight extra columns above each active dislocation
+            let extra = false;
+            if (k >= 2 && i === 6) extra = true;
+            if (k >= 4 && i === 7) extra = true;
+            if (k >= 6 && i === 8) extra = true;
+            isExtra[ptr] = extra ? 1 : 0;
+            M4.makeScale(0.22, 0.22, 0.22);
+            M4.setPosition(x, y, z);
+            if (extra) extraM.setMatrixAt(ec++, M4);
+            else hostM.setMatrixAt(hc++, M4);
+            if (j === 0) rowMap.push([]);
+            rowMap[i].push(ptr);
+            ptr++;
+          }
+        }
+        idxMap.push(rowMap);
+      }
+      hostM.count = hc; hostM.instanceMatrix.needsUpdate = true;
+      extraM.count = ec; extraM.instanceMatrix.needsUpdate = true;
+
+      // Nearest-neighbor bond lines
+      let bi = 0;
+      const pushB = (p1, p2) => {
+        if (bi + 6 > MAX_BONDS * 6) return;
+        bondArr[bi++] = ax[p1]; bondArr[bi++] = ay[p1]; bondArr[bi++] = az[p1];
+        bondArr[bi++] = ax[p2]; bondArr[bi++] = ay[p2]; bondArr[bi++] = az[p2];
+      };
+      for (let k = 0; k < NZ; k++) {
+        const n = COUNTS[k];
+        for (let j = 0; j < NY; j++) {
+          for (let i = 0; i < n - 1; i++) pushB(idxMap[k][i][j], idxMap[k][i + 1][j]);
+          for (let i = 0; i < n; i++) {
+            if (j < NY - 1) pushB(idxMap[k][i][j], idxMap[k][i][j + 1]);
+            if (k < NZ - 1) {
+              const pA = idxMap[k][i][j];
+              const nNext = COUNTS[k + 1];
+              let best = -1, bestD2 = 1.55;
+              for (let i2 = 0; i2 < nNext; i2++) {
+                const pB = idxMap[k + 1][i2][j];
+                const dx = ax[pA] - ax[pB], dz = az[pA] - az[pB];
+                const d2 = dx * dx + dz * dz;
+                if (d2 < bestD2) { bestD2 = d2; best = pB; }
+              }
+              if (best >= 0) pushB(pA, best);
+            }
+          }
+        }
+      }
+      bondGeo.setDrawRange(0, bi / 3);
+      bondAttr.needsUpdate = true;
+
+      // Dislocation rods (3 remaining ⊥) and stress fields
+      for (let m = 0; m < 3; m++) {
+        const rx = xdCur[m];
+        const rz = zdCur[m];
+        disRods[m].position.set(rx, 0, rz);
+        const scF = showSF ? (1 - 0.56 * pPoly) : 0.0001;
+        sfComp[m].visible = showSF;
+        sfTens[m].visible = showSF;
+        sfComp[m].position.set(rx, 0, rz + 0.52 * scF + 0.14);
+        sfTens[m].position.set(rx, 0, rz - 0.52 * scF - 0.14);
+        sfComp[m].scale.set(0.95 * scF, 1.55, 0.56 * scF);
+        sfTens[m].scale.set(0.95 * scF, 1.55, 0.56 * scF);
+        sfComp[m].material.opacity = 0.28 * (1 - 0.55 * pPoly);
+        sfTens[m].material.opacity = 0.28 * (1 - 0.55 * pPoly);
+      }
+
+      // Annihilating opposite-sign pair (⊥ and ⊤) near bottom-right/left
+      const annVis = pAnn < 0.96;
+      const annGap = 1.55 * (1 - pAnn);
+      const annScale = Math.max(0.001, 1 - smooth(0.75, 1.0, pAnn));
+      annRods[0].visible = annVis; annRods[1].visible = annVis;
+      annRods[0].position.set(-annGap, 0, -2.05);
+      annRods[1].position.set(annGap, 0, -2.05);
+      annRods[0].scale.set(0.065 * annScale, 2.75, 0.065 * annScale);
+      annRods[1].scale.set(0.065 * annScale, 2.75, 0.065 * annScale);
+      annArrows.forEach((ar, idx) => {
+        ar.visible = annVis && pAnn > 0.02 && pAnn < 0.85;
+        if (ar.visible) ar.position.set(idx === 0 ? -annGap + 0.35 : annGap - 0.35, -1.55, -2.05);
+      });
+      sfAnn.forEach((sf, idx) => {
+        sf.visible = showSF && annVis;
+        if (sf.visible) {
+          const sx = idx < 2 ? -annGap : annGap;
+          const isComp = idx === 0 || idx === 3;
+          sf.position.set(sx, 0, -2.05 + (isComp ? 0.45 : -0.45));
+          sf.scale.set(0.78 * annScale, 1.45, 0.45 * annScale);
+          sf.material.opacity = 0.25 * annScale;
+        }
+      });
+
+      // Small-angle boundary plane & tilt indicator
+      if (gbPlane) {
+        const gbOp = smooth(0.55, 0.85, pPoly);
+        gbPlane.grp.visible = gbOp > 0.02;
+        gbPlane.mesh.material.opacity = 0.22 * gbOp;
+        gbPlane.line.material.opacity = 0.9 * gbOp;
+      }
+      if (tiltGroup) tiltGroup.visible = pPoly > 0.72;
+    }
+
+    function updateCoal() {
+      if (!coalWallAB || !coalMeshB) return;
+      // Phases for coalescence:
+      // 0.00 - 0.16: hold initial 3 tilted subgrains (A: +10°, B: -6°, C: -14°) with 2 low-angle walls
+      // 0.16 - 0.82: dislocations climb/glide out of A–B wall; subgrain B rotates to +10° & blends into A
+      // 0.82 - 1.00: hold coalesced large subgrain (A + B) next to C
+      const pCoal = smooth(0.16, 0.82, u);
+      const thB = COAL_THB0 + (COAL_THA - COAL_THB0) * pCoal;
+      const cxB = COAL_XAB + 0.34 * (1 - pCoal);
+      const cB = Math.cos(thB), sB = Math.sin(thB);
+
+      // Update rotating subgrain B positions and blend color from COL.face -> COL.corner
+      coalPtsB = [];
+      const M4 = new THREE.Matrix4();
+      let ib = 0;
+      for (let m = 1; m <= 3; m++) {
+        for (let n = -2; n <= 2; n++) {
+          const x = cxB + COAL_A * (m * cB - n * sB);
+          const z = COAL_A * (m * sB + n * cB);
+          coalPtsB.push({ m, n, x, z });
+          for (let j = 0; j < COAL_NY; j++) {
+            const y = (j - 0.5) * COAL_A;
+            M4.makeScale(0.24, 0.24, 0.24);
+            M4.setPosition(x, y, z);
+            coalMeshB.setMatrixAt(ib++, M4);
+          }
+        }
+      }
+      coalMeshB.count = ib;
+      coalMeshB.instanceMatrix.needsUpdate = true;
+      const colF = new THREE.Color(COL.face), colC = new THREE.Color(COL.corner);
+      coalMeshB.material.color.copy(colF).lerp(colC, smooth(0.55, 0.96, pCoal));
+
+      // Update dynamic bonds (intra-subgrain + cross-boundary bonds between A and B when aligned)
+      let bi = 0;
+      const pushBond = (x1, y1, z1, x2, y2, z2) => {
+        if (bi + 6 > COAL_MAX_BONDS * 6) return;
+        coalBondArr[bi++] = x1; coalBondArr[bi++] = y1; coalBondArr[bi++] = z1;
+        coalBondArr[bi++] = x2; coalBondArr[bi++] = y2; coalBondArr[bi++] = z2;
+      };
+      const linkGrain = pts => {
+        for (let a = 0; a < pts.length; a++) {
+          const pa = pts[a];
+          for (let j = 0; j < COAL_NY; j++) {
+            const y = (j - 0.5) * COAL_A;
+            if (j === 0) pushBond(pa.x, -0.5 * COAL_A, pa.z, pa.x, 0.5 * COAL_A, pa.z);
+            for (let b = a + 1; b < pts.length; b++) {
+              const pb = pts[b];
+              const dx = pa.x - pb.x, dz = pa.z - pb.z;
+              if (dx * dx + dz * dz < (COAL_A * 1.15) ** 2) {
+                pushBond(pa.x, y, pa.z, pb.x, y, pb.z);
+              }
+            }
+          }
+        }
+      };
+      linkGrain(coalPtsA);
+      linkGrain(coalPtsB);
+      linkGrain(coalPtsC);
+      // Cross-boundary A (m=0) <-> B (m=1) bonds snap together cleanly as B aligns with A
+      if (pCoal > 0.25) {
+        const rightA = coalPtsA.filter(p => p.m === 0);
+        const leftB = coalPtsB.filter(p => p.m === 1);
+        rightA.forEach(pa => {
+          leftB.forEach(pb => {
+            const dx = pa.x - pb.x, dz = pa.z - pb.z;
+            if (dx * dx + dz * dz < (COAL_A * 1.12) ** 2) {
+              for (let j = 0; j < COAL_NY; j++) {
+                const y = (j - 0.5) * COAL_A;
+                pushBond(pa.x, y, pa.z, pb.x, y, pb.z);
+              }
+            }
+          });
+        });
+      }
+      coalBondGeo.setDrawRange(0, bi / 3);
+      coalBondAttr.needsUpdate = true;
+
+      // Wall A–B fades out smoothly during coalescence
+      const abOp = 1 - pCoal;
+      coalWallAB.grp.visible = abOp > 0.02;
+      coalWallAB.mesh.material.opacity = 0.28 * abOp;
+      coalWallAB.line.material.opacity = 0.9 * abOp;
+
+      // Dislocations in Wall A–B move out toward outer high-angle boundaries
+      coalWallRods.forEach((r, idx) => {
+        const vis = pCoal < 0.92;
+        r.mesh.visible = vis;
+        if (vis) {
+          const dir = idx < 2 ? -1 : 1;
+          const zShift = dir * 1.55 * pCoal;
+          r.mesh.position.set(-1.12, 0, r.z0 + zShift);
+          const sc = 1 - smooth(0.72, 1.0, pCoal);
+          r.mesh.scale.set(0.055 * sc, 1.85, 0.055 * sc);
+        }
+      });
+
+      coalArrows.forEach(a => {
+        a.visible = pCoal > 0.06 && pCoal < 0.80;
+      });
+
+      if (coalLabels.length >= 2) {
+        coalLabels[0].visible = pCoal < 0.72;
+        coalLabels[1].visible = pCoal >= 0.72;
+      }
+    }
+
+    function update() {
+      if (mode === 'poly') updatePoly();
+      else updateCoal();
+      uS.value = Math.round(u * 1000);
+      v.dirty = true;
+      stepText(false);
+    }
+
+    v.rebuild = () => {
+      v.clear(); const g = v.root;
+      if (mode === 'poly') {
+        hostM = new THREE.InstancedMesh(GEO.sphere, mStd(COL.corner), TOT_A);
+        hostM.frustumCulled = false; g.add(hostM);
+        extraM = new THREE.InstancedMesh(GEO.sphere, mStd(COL.body), TOT_A);
+        extraM.frustumCulled = false; g.add(extraM);
+        bondGeo = new THREE.BufferGeometry();
+        bondAttr = new THREE.BufferAttribute(bondArr, 3);
+        bondGeo.setAttribute('position', bondAttr);
+        const lines = new THREE.LineSegments(bondGeo, new THREE.LineBasicMaterial({ color: T.edge3d, transparent: true, opacity: 0.48 }));
+        lines.frustumCulled = false; g.add(lines);
+
+        disRods = [0, 1, 2].map(() => {
+          const r = new THREE.Mesh(GEO.cyl, mStd(T.hi));
+          r.scale.set(0.072, 2.8, 0.072); g.add(r); return r;
+        });
+        annRods = [T.hi, COL.plane].map(col => {
+          const r = new THREE.Mesh(GEO.cyl, mStd(col));
+          r.scale.set(0.065, 2.75, 0.065); g.add(r); return r;
+        });
+        annArrows = [0, 1].map(idx => {
+          const ag = new THREE.Group();
+          const dir = idx === 0 ? V3(0.75, 0, 0) : V3(-0.75, 0, 0);
+          arrow(ag, V3(0, 0, 0), dir, 0.045, T.hi, { basic: true });
+          g.add(ag); return ag;
+        });
+
+        sfComp = [0, 1, 2].map(() => {
+          const m = new THREE.Mesh(GEO.sphere, mBasic(COL.face, { opacity: 0.28, depthWrite: false }));
+          m.renderOrder = 2; g.add(m); return m;
+        });
+        sfTens = [0, 1, 2].map(() => {
+          const m = new THREE.Mesh(GEO.sphere, mBasic(COL.body, { opacity: 0.28, depthWrite: false }));
+          m.renderOrder = 2; g.add(m); return m;
+        });
+        sfAnn = [COL.face, COL.body, COL.body, COL.face].map(col => {
+          const m = new THREE.Mesh(GEO.sphere, mBasic(col, { opacity: 0.25, depthWrite: false }));
+          m.renderOrder = 2; g.add(m); return m;
+        });
+
+        gbPlane = makeWall(g, [V3(0, -1.3, -2.5), V3(0, 1.3, -2.5), V3(0, 1.3, 3.3), V3(0, -1.3, 3.3)], COL.plane, 0.22);
+        tiltGroup = new THREE.Group();
+        label(tiltGroup, tx('small-angle boundary (θ)', '小角度晶界（θ）'), V3(0, 0, 3.85), { size: 0.26, color: COL.plane });
+        g.add(tiltGroup);
+      } else {
+        // Build static subgrains A and C + dynamic rotating subgrain B (3D ball-and-stick)
+        coalPtsA = makeGrainPts(COAL_XAB, COAL_THA, -4, 0, -2, 2);
+        coalPtsC = makeGrainPts(COAL_XBC, COAL_THC, 0, 3, -2, 2);
+
+        const buildStaticMesh = (pts, color) => {
+          const mesh = new THREE.InstancedMesh(GEO.sphere, mStd(color), pts.length * COAL_NY);
+          mesh.frustumCulled = false;
+          const M4 = new THREE.Matrix4();
+          let k = 0;
+          pts.forEach(p => {
+            for (let j = 0; j < COAL_NY; j++) {
+              M4.makeScale(0.24, 0.24, 0.24);
+              M4.setPosition(p.x, (j - 0.5) * COAL_A, p.z);
+              mesh.setMatrixAt(k++, M4);
+            }
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+          g.add(mesh);
+          return mesh;
+        };
+
+        coalMeshA = buildStaticMesh(coalPtsA, COL.corner);
+        coalMeshB = new THREE.InstancedMesh(GEO.sphere, mStd(COL.face), 15 * COAL_NY);
+        coalMeshB.frustumCulled = false;
+        g.add(coalMeshB);
+        coalMeshC = buildStaticMesh(coalPtsC, COL.body);
+
+        coalBondGeo = new THREE.BufferGeometry();
+        coalBondAttr = new THREE.BufferAttribute(coalBondArr, 3);
+        coalBondGeo.setAttribute('position', coalBondAttr);
+        const bondLines = new THREE.LineSegments(coalBondGeo, new THREE.LineBasicMaterial({ color: T.edge3d, transparent: true, opacity: 0.52 }));
+        bondLines.frustumCulled = false;
+        g.add(bondLines);
+
+        // Tight outer high-angle boundary box around the flat elongated grain (unchanged during recovery)
+        const bx0 = -5.45, bx1 = 5.45, by0 = -0.82, by1 = 0.82, bz0 = -2.72, bz1 = 2.72;
+        const boxPts = [
+          V3(bx0, by0, bz0), V3(bx1, by0, bz0), V3(bx1, by0, bz0), V3(bx1, by0, bz1), V3(bx1, by0, bz1), V3(bx0, by0, bz1), V3(bx0, by0, bz1), V3(bx0, by0, bz0),
+          V3(bx0, by1, bz0), V3(bx1, by1, bz0), V3(bx1, by1, bz0), V3(bx1, by1, bz1), V3(bx1, by1, bz1), V3(bx0, by1, bz1), V3(bx0, by1, bz1), V3(bx0, by1, bz0),
+          V3(bx0, by0, bz0), V3(bx0, by1, bz0), V3(bx1, by0, bz0), V3(bx1, by1, bz0), V3(bx1, by0, bz1), V3(bx1, by1, bz1), V3(bx0, by0, bz1), V3(bx0, by1, bz1)
+        ];
+        g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(boxPts), new THREE.LineBasicMaterial({ color: T.ink, transparent: true, opacity: 0.35 })));
+        label(g, tx('High-angle grain boundary (unchanged)', '大角度晶界（外型不變）'), V3(0, 0, 3.12), { size: 0.24, color: T.ink });
+
+        // Low-angle subgrain walls: Wall A-B (at x = -1.12, disappears) and Wall B-C (at x = +1.68, remains)
+        coalWallAB = makeWall(g, [V3(-1.12, -0.82, -2.55), V3(-1.12, 0.82, -2.55), V3(-1.12, 0.82, 2.55), V3(-1.12, -0.82, 2.55)], COL.plane, 0.28);
+        coalWallBC = makeWall(g, [V3(1.68, -0.82, -2.55), V3(1.68, 0.82, -2.55), V3(1.68, 0.82, 2.55), V3(1.68, -0.82, 2.55)], COL.plane, 0.24);
+
+        // Permanent dislocation rods in Wall B-C (shows B-C wall stays intact)
+        [-1.35, -0.45, 0.45, 1.35].forEach(z0 => {
+          const r = new THREE.Mesh(GEO.cyl, mStd(T.hi));
+          r.scale.set(0.055, 1.85, 0.055);
+          r.position.set(1.68, 0, z0);
+          g.add(r);
+        });
+
+        // Migrating dislocation rods in Wall A-B
+        coalWallRods = [-1.35, -0.45, 0.45, 1.35].map(z0 => {
+          const mesh = new THREE.Mesh(GEO.cyl, mStd(T.hi));
+          mesh.scale.set(0.055, 1.85, 0.055);
+          g.add(mesh);
+          return { mesh, z0 };
+        });
+
+        // Arrows showing A-B dislocations climbing/gliding out to outer boundaries
+        coalArrows = [1, -1].map(dir => {
+          const ag = new THREE.Group();
+          arrow(ag, V3(-1.12, -0.95, dir * 0.7), V3(-1.12, -0.95, dir * 2.1), 0.05, T.hi, { basic: true });
+          g.add(ag);
+          return ag;
+        });
+
+        label(g, 'A (+10°)', V3(-3.3, 0, -3.12), { size: 0.24, color: COL.corner });
+        const lbB = label(g, tx('B (rotates)', 'B（轉動對齊）'), V3(0.25, 0, -3.12), { size: 0.24, color: COL.face });
+        const lbAB = label(g, tx('A + B coalesced (+10°)', 'A + B 合併成大次晶粒'), V3(-1.3, 0, -3.12), { size: 0.24, color: COL.corner });
+        label(g, 'C (−14°)', V3(3.6, 0, -3.12), { size: 0.24, color: COL.body });
+        coalLabels = [lbB, lbAB];
+      }
+      update();
+    };
+
+    function legend() {
+      $('#rec-legend').innerHTML = mode === 'poly'
+        ? tx(
+          '<span><i style="background:var(--c-corner)"></i>Crystal lattice</span><span><i style="background:var(--c-body)"></i>Extra half-plane</span><span><i class="sq" style="background:var(--hi)"></i>Dislocation ⊥</span><span><i class="sq" style="background:var(--c-face)"></i>Compression</span><span><i class="sq" style="background:var(--c-body)"></i>Tension</span>',
+          '<span><i style="background:var(--c-corner)"></i>晶格原子</span><span><i style="background:var(--c-body)"></i>多餘半原子面</span><span><i class="sq" style="background:var(--hi)"></i>差排線 ⊥</span><span><i class="sq" style="background:var(--c-face)"></i>壓縮應力區</span><span><i class="sq" style="background:var(--c-body)"></i>拉伸應力區</span>'
+        )
+        : tx(
+          '<span><i style="background:var(--c-corner)"></i>Subgrain A</span><span><i style="background:var(--c-face)"></i>Subgrain B (rotates)</span><span><i style="background:var(--c-body)"></i>Subgrain C</span><span><i class="sq" style="background:var(--c-plane)"></i>Subgrain wall</span><span><i class="sq" style="background:var(--hi)"></i>Dislocations</span>',
+          '<span><i style="background:var(--c-corner)"></i>次晶粒 A</span><span><i style="background:var(--c-face)"></i>次晶粒 B（轉動）</span><span><i style="background:var(--c-body)"></i>次晶粒 C</span><span><i class="sq" style="background:var(--c-plane)"></i>次晶界</span><span><i class="sq" style="background:var(--hi)"></i>差排</span>'
+        );
+    }
+
+    function stepText(force) {
+      const pCoal = smooth(0.16, 0.82, u);
+      const misori = (16 * (1 - pCoal)).toFixed(1);
+      const st = mode === 'poly'
+        ? (u < 0.12 ? 0 : u < 0.76 ? 1 : 2)
+        : (u < 0.16 ? 0 : u < 0.82 ? 1 : 2);
+      if (!force && mode === 'poly' && st === shown) return;
+      shown = st;
+      const stages = mode === 'poly' ? [
+        [
+          tx('(a) Bent cold-worked lattice', '(a) 冷加工彎曲晶格'),
+          tx('Extra half-planes (⊥) and an opposite pair (⊥/⊤) are scattered through the bent lattice. Their tensile and compressive lobes overlap, storing high residual stress.', '多餘半原子面（⊥）與異號差排對（⊥/⊤）散落在彎曲晶格中，拉伸與壓縮應力雲大面積重疊，累積高殘留應力。'),
+          tx('<dl class="stats"><dt>Residual stress</dt><dd>High (scattered fields)</dd><dt>Lattice shape</dt><dd>Continuously bent</dd><dt>Strength</dt><dd>High (cold-worked)</dd></dl>', '<dl class="stats"><dt>殘留應力</dt><dd>高（應力場雜亂重疊）</dd><dt>晶格形狀</dt><dd>連續彎曲</dd><dt>強度</dt><dd>高（冷加工態）</dd></dl>')
+        ],
+        [
+          tx('Annihilation + glide & climb', '異號抵消＋滑移與攀移'),
+          tx('As temperature rises (T < T<sub>recrystal</sub>), opposite dislocations (⊥ + ⊤) annihilate, while the three ⊥ glide and climb toward the center to lower elastic strain energy.', '加熱提供熱能（T < T<sub>再結晶</sub>）後，異號差排（⊥ 與 ⊤）相遇抵消，其餘三個 ⊥ 藉滑移與攀移向中央靠攏以降低彈性應變能。'),
+          tx('<dl class="stats"><dt>Residual stress</dt><dd>Dropping rapidly</dd><dt>Mechanism</dt><dd>Glide + thermally aided climb</dd><dt>Grain shape</dt><dd>Unchanged (flat)</dd></dl>', '<dl class="stats"><dt>殘留應力</dt><dd>快速下降中</dd><dt>微觀機制</dt><dd>滑移＋熱活化攀移</dd><dt>巨觀晶粒外型</dt><dd>不變（仍扁平）</dd></dl>')
+        ],
+        [
+          tx('(b) Polygonized subgrains', '(b) 多邊形化完成'),
+          tx('The ⊥ dislocations align vertically into a small-angle tilt boundary (θ). Adjacent tensile/compressive lobes cancel, straightening the bent lattice into strain-free tilted blocks.', '三個 ⊥ 垂直排成小角度傾角晶界（θ）。上下差排的拉伸與壓縮場互相抵消，彎曲晶格拉直成兩塊幾乎無應變的次晶粒。'),
+          tx('<dl class="stats"><dt>Residual stress</dt><dd>Relieved (fields cancelled)</dd><dt>Lattice shape</dt><dd>2 straight tilted subgrains</dd><dt>Strength</dt><dd>Drops only slightly</dd></dl>', '<dl class="stats"><dt>殘留應力</dt><dd>大幅消除（應力場互抵）</dd><dt>晶格形狀</dt><dd>兩段平直微傾次晶粒</dd><dt>強度與硬度</dt><dd>僅略微下降</dd></dl>')
+        ]
+      ] : [
+        [
+          tx('(b) Three tilted subgrains after polygonization', '(b) 多邊形化後的 3 顆次晶粒'),
+          tx('Inside the elongated outer grain, subgrains A (+10°), B (−6°) and C (−14°) are separated by two low-angle walls made of dislocations.', '在扁平的大角度晶粒內部，次晶粒 A（+10°）、B（−6°）與 C（−14°）被兩道由差排組成的小角度次晶界隔開。'),
+          tx(`<dl class="stats"><dt>A–B misorientation Δθ</dt><dd>${misori}°</dd><dt>Subgrains</dt><dd>3 (A, B, C)</dd><dt>Outer grain</dt><dd>Elongated (unchanged)</dd></dl>`, `<dl class="stats"><dt>A–B 方位差 Δθ</dt><dd>${misori}°</dd><dt>次晶粒數</dt><dd>3 顆（A, B, C）</dd><dt>外層晶粒</dt><dd>扁平不變</dd></dl>`)
+        ],
+        [
+          tx('Subgrain B rotates into alignment', '差排移出，次晶粒 B 轉動對齊'),
+          tx('Dislocations on the A–B wall climb and glide out to the outer boundaries. As the wall thins out, subgrain B rotates smoothly to match A’s lattice orientation.', 'A–B 次晶界上的差排向大角度晶界移出。隨著該道次晶界消失，次晶粒 B 的整個晶格平滑轉動以對齊 A 的方向。'),
+          tx(`<dl class="stats"><dt>A–B misorientation Δθ</dt><dd>${misori}° → 0°</dd><dt>Subgrains</dt><dd>3 → merging to 2</dd><dt>Boundary energy</dt><dd>Decreasing</dd></dl>`, `<dl class="stats"><dt>A–B 方位差 Δθ</dt><dd>${misori}° → 0°</dd><dt>次晶粒數</dt><dd>3 → 正在合併為 2</dd><dt>總界面能</dt><dd>持續降低</dd></dl>`)
+        ],
+        [
+          tx('(c) Coalesced subgrain A + B', '(c) 次晶粒合併完成（A + B）'),
+          tx('The A–B wall is gone and A + B now share one continuous +10° crystal lattice, leaving only the B–C boundary. The outer cold-rolled grain still has not recrystallized.', 'A–B 小角度晶界完全消失，A 與 B 融合成一塊連續的 +10° 單一晶格，只剩右側的 B–C 次晶界。外層冷軋晶粒依然尚未再結晶。'),
+          tx(`<dl class="stats"><dt>A–B misorientation Δθ</dt><dd>${misori}° (aligned)</dd><dt>Subgrains</dt><dd>2 larger subgrains (A+B, C)</dd><dt>Recrystallization</dt><dd>Not started yet</dd></dl>`, `<dl class="stats"><dt>A–B 方位差 Δθ</dt><dd>${misori}°（已對齊）</dd><dt>次晶粒數</dt><dd>2 顆較大次晶粒（A+B, C）</dd><dt>再結晶狀態</dt><dd>尚未發生</dd></dl>`)
+        ]
+      ];
+      info.innerHTML = `<p><b>${stages[st][0]}</b></p><p>${stages[st][1]}</p>${stages[st][2]}`;
+    }
+
+    function controls() {
+      playB.textContent = playing ? tx('Pause', '暫停') : tx('Play', '播放');
+      playB.setAttribute('aria-pressed', String(playing));
+      if (sfCtl) sfCtl.hidden = mode !== 'poly';
+      legend();
+    }
+
+    v.anim = t => {
+      if (!playing) { last = t; return; }
+      const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
+      u += dt / DUR; if (u >= 1) u -= 1;
+      update();
+    };
+    seg(modeEl, m => {
+      mode = m;
+      u = REDUCED ? 0.85 : 0;
+      shown = -1;
+      v.rebuild();
+      v.frame(V3(0, 0, 0), mode === 'poly' ? 6.2 : 5.8);
+      controls(); stepText(true);
+    });
+    sfEl && seg(sfEl, s => { showSF = s === 'on'; update(); });
+    uS.addEventListener('input', () => { playing = false; u = +uS.value / 1000; controls(); update(); });
+    playB.addEventListener('click', () => { playing = !playing; controls(); });
+    v.lazy(() => { v.rebuild(); v.frame(V3(0, 0, 0.2), 6.2); });
+    controls(); stepText(true);
+    onLang(() => { v.rebuild(); controls(); stepText(true); });
+  }
+
+  /* =====================================================================
+     09-1 Grain sliding and rotation (3D), with scratch lines carried by each grain
+     Grains are slabs in the x–z plane, extruded along y. Each frame the grain outlines are recomputed:
+     shear mode clips each moving hexagon (plus the cluster core) by the bisectors to the other grains,
+     tensile mode takes the Voronoi cells of moving grain centres inside the shrinking cross-section.
+     ===================================================================== */
+  function secGS() {
+    let mode = 'shear', u = REDUCED ? 0.9 : 0, playing = !REDUCED, last = 0, shown = '';
+    const v = new Viewer($('#v-gs'), {
+      view: [0.28, -1, 0.3],
+      label: () => (mode === 'shear'
+        ? tx('3D model of four grains sliding along their boundaries and rotating under shear, with scratch lines that break and tilt', '四顆晶粒在剪應力下沿晶界滑動並轉動的 3D 模型，刻痕線隨之錯開、傾斜')
+        : tx('3D model of a specimen cross-section stretching by grain boundary sliding and grain rotation, with scratch lines that break and tilt', '試片截面靠晶界滑移與晶粒轉動拉長的 3D 模型，刻痕線隨之錯開、傾斜'))
+    });
+    const modeEl = $('#gs-m'), playB = $('#gs-play'), uS = $('#gs-u'), info = $('#gs-info');
+    const DUR = 9, DEPTH = 0.9, R3 = Math.sqrt(3), MAXV = 9000, MAXL = 6000;
+    const prog = () => smooth(0.14, 0.8, u);
+
+    // ---------- 2D polygon helpers (points are [x, z]) ----------
+    function hull(P) {
+      const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], hi = [];
+      for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+      for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length > 1 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+      return lo.slice(0, -1).concat(hi.slice(0, -1)); // counter-clockwise
+    }
+    // keep the part with n·p ≤ c
+    function clip(poly, nx, nz, c) {
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const fa = nx * a[0] + nz * a[1] - c, fb = nx * b[0] + nz * b[1] - c;
+        if (fa <= 0) out.push(a);
+        if (fa * fb < 0) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+      }
+      // drop coincident vertices (zero-length edges would upset lineIn)
+      return out.filter((q, i) => { const r = out[(i + 1) % out.length]; return out.length < 2 || Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-9; });
+    }
+    const bisect = (poly, s, o) => {
+      const nx = o[0] - s[0], nz = o[1] - s[1];
+      return clip(poly, nx, nz, nx * (s[0] + o[0]) / 2 + nz * (s[1] + o[1]) / 2);
+    };
+    // length of the boundary a cell shares with neighbour o (edges lying on their bisector)
+    function sharedLen(poly, s, o) {
+      const nx = o[0] - s[0], nz = o[1] - s[1], L = Math.hypot(nx, nz), c = (nx * (s[0] + o[0]) / 2 + nz * (s[1] + o[1]) / 2) / L;
+      let sum = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        if (Math.abs((nx * a[0] + nz * a[1]) / L - c) < 1e-6 && Math.abs((nx * b[0] + nz * b[1]) / L - c) < 1e-6) sum += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      }
+      return sum;
+    }
+    // Cyrus–Beck: the part of the line p0 + t·d inside a counter-clockwise convex polygon
+    function lineIn(poly, p0, d, lo = -1e9, hi = 1e9) {
+      let t0 = lo, t1 = hi;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length], nx = b[1] - a[1], nz = a[0] - b[0]; // outward normal
+        const num = nx * (p0[0] - a[0]) + nz * (p0[1] - a[1]), den = nx * d[0] + nz * d[1];
+        if (Math.abs(den) < 1e-12) { if (num > 1e-9) return null; continue; }
+        const t = -num / den; if (den > 0) t1 = Math.min(t1, t); else t0 = Math.max(t0, t);
+        if (t0 > t1) return null;
+      }
+      return [[p0[0] + d[0] * t0, p0[1] + d[1] * t0], [p0[0] + d[0] * t1, p0[1] + d[1] * t1]];
+    }
+    const hexPts = (c, r, th) => [0, 1, 2, 3, 4, 5].map(k => [c[0] + r * Math.cos(th + k * Math.PI / 3), c[1] + r * Math.sin(th + k * Math.PI / 3)]);
+    const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+    // ---------- shear mode: grains A, B, C, D (hexagon circumradius 1, as on the slide) ----------
+    const SH = [
+      { n: 'A', s0: [0.75, 0.75 * R3], s1: [R3 / 4, 0.75], col: COL.corner },
+      { n: 'B', s0: [-0.75, R3 / 4], s1: [-0.75 * R3, 0.75], col: COL.body },
+      { n: 'C', s0: [-0.75, -0.75 * R3], s1: [-R3 / 4, -0.75], col: COL.corner },
+      { n: 'D', s0: [0.75, -R3 / 4], s1: [0.75 * R3, -0.75], col: COL.body }
+    ];
+    const ROT = Math.PI / 6; // every grain turns 30° with the shear, so the end state is again a hexagon tiling
+    function shearCells(p) {
+      const seeds = SH.map(g => lerp2(g.s0, g.s1, p)), th = ROT * p;
+      return SH.map((g, i) => {
+        let poly = hull(hexPts(seeds[i], 1, th).concat(seeds.filter((_, j) => j !== i)));
+        seeds.forEach((o, j) => { if (j !== i && poly.length) poly = bisect(poly, seeds[i], o); });
+        return { poly, seed: seeds[i], col: g.col, rot: th };
+      });
+    }
+
+    // ---------- tensile mode: 4 layers × 8 grains → 2 layers × 16 grains, same area ----------
+    const TR = 0.36, TS = R3 * TR, L0 = 8 * TS, H0 = 6 * TR, L1 = 16 * TS, AREA = L0 * H0;
+    const TG = [];
+    {
+      const r = rng(73);
+      for (let row = 0; row < 4; row++) for (let c = 0; c < 8; c++) {
+        const off0 = row % 2 ? 0.75 : 0.25, z0 = (1.5 - row) * 1.5 * TR;
+        const top = row < 2, k = 2 * c + (row % 2), off1 = top ? 0.25 : 0.75, z1 = (top ? 0.5 : -0.5) * 1.5 * TR;
+        TG.push({
+          s0: [-L0 / 2 + (c + off0) * TS, z0], s1: [-L1 / 2 + (k + off1) * TS, z1],
+          col: row === 0 || row === 3 ? COL.corner : COL.body, emerge: row === 1 || row === 2,
+          dphi: (r() - 0.5) * 0.9,
+          jit: [(r() - 0.5) * 0.7 * TS, (r() - 0.5) * 0.7 * TR] // transient wander, zero at both ends
+        });
+      }
+    }
+    const tensDims = p => { const L = L0 + (L1 - L0) * p; return [L, AREA / L]; };
+    function tensCells(p) {
+      const [L, H] = tensDims(p), w = Math.sin(Math.PI * p);
+      const seeds = TG.map(g => {
+        const q = lerp2(g.s0, g.s1, p);
+        return [Math.max(-L / 2 + 0.1 * TS, Math.min(L / 2 - 0.1 * TS, q[0] + w * g.jit[0])), Math.max(-H / 2 + 0.1 * TR, Math.min(H / 2 - 0.1 * TR, q[1] + w * g.jit[1]))];
+      });
+      const rect = [[-L / 2, -H / 2], [L / 2, -H / 2], [L / 2, H / 2], [-L / 2, H / 2]];
+      return TG.map((g, i) => {
+        let poly = rect; const s = seeds[i];
+        for (let j = 0; j < seeds.length && poly.length; j++) {
+          if (j === i) continue; const o = seeds[j];
+          if (Math.abs(o[0] - s[0]) > 4 * TS || Math.abs(o[1] - s[1]) > 4 * TR) continue; // too far to matter
+          poly = bisect(poly, s, o);
+        }
+        return { poly, seed: s, col: g.col, rot: g.dphi * p };
+      });
+    }
+
+    // ---------- dynamic buffers ----------
+    let meshGeo, posA, nrmA, colA, lineGeo, lineA, ribGeo, ribA, marks = [], labels = [], moveArrows = [], sigma = [], obsLbl = null, obsArrow = null;
+    const CC = new Map(); const colOf = c => { if (!CC.has(c)) CC.set(c, new THREE.Color(c)); return CC.get(c); };
+    function fill(cells) {
+      let nv = 0, nl = 0; const yf = -DEPTH / 2, yb = DEPTH / 2;
+      const put = (x, y, z, nx, ny, nz, c) => {
+        if (nv >= MAXV) return; const k = nv * 3;
+        posA[k] = x; posA[k + 1] = y; posA[k + 2] = z; nrmA[k] = nx; nrmA[k + 1] = ny; nrmA[k + 2] = nz;
+        colA[k] = c.r; colA[k + 1] = c.g; colA[k + 2] = c.b; nv++;
+      };
+      const seg = (arr, n, a, b) => { if (n >= MAXL) return n; const k = n * 6; arr[k] = a[0]; arr[k + 1] = a[1]; arr[k + 2] = a[2]; arr[k + 3] = b[0]; arr[k + 4] = b[1]; arr[k + 5] = b[2]; return n + 1; };
+      for (const cell of cells) {
+        const P = cell.poly, m = P.length; if (m < 3) continue;
+        const c = colOf(cell.col);
+        for (let i = 1; i < m - 1; i++) {
+          put(P[0][0], yf, P[0][1], 0, -1, 0, c); put(P[i][0], yf, P[i][1], 0, -1, 0, c); put(P[i + 1][0], yf, P[i + 1][1], 0, -1, 0, c);
+          put(P[0][0], yb, P[0][1], 0, 1, 0, c); put(P[i + 1][0], yb, P[i + 1][1], 0, 1, 0, c); put(P[i][0], yb, P[i][1], 0, 1, 0, c);
+        }
+        for (let i = 0; i < m; i++) {
+          const a = P[i], b = P[(i + 1) % m], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez) || 1, nx = ez / L, nz = -ex / L;
+          put(a[0], yf, a[1], nx, 0, nz, c); put(b[0], yf, b[1], nx, 0, nz, c); put(b[0], yb, b[1], nx, 0, nz, c);
+          put(a[0], yf, a[1], nx, 0, nz, c); put(b[0], yb, b[1], nx, 0, nz, c); put(a[0], yb, a[1], nx, 0, nz, c);
+          nl = seg(lineA, nl, [a[0], yf - 0.004, a[1]], [b[0], yf - 0.004, b[1]]);
+          nl = seg(lineA, nl, [a[0], yb + 0.004, a[1]], [b[0], yb + 0.004, b[1]]);
+        }
+      }
+      meshGeo.setDrawRange(0, nv); meshGeo.attributes.position.needsUpdate = true; meshGeo.attributes.normal.needsUpdate = true; meshGeo.attributes.color.needsUpdate = true;
+      meshGeo.computeBoundingSphere();
+      lineGeo.setDrawRange(0, nl * 2); lineGeo.attributes.position.needsUpdate = true;
+      // scratch lines: each piece is carried rigidly by its grain (slide + rotate), then trimmed to the grain's current outline
+      let nr = 0; const yr = yf - 0.012, hw = mode === 'shear' ? 0.04 : 0.032;
+      for (const mk of marks) {
+        const cell = cells[mk.i]; if (!cell || cell.poly.length < 3) continue;
+        const c = Math.cos(cell.rot), sn = Math.sin(cell.rot);
+        const tf = q => [cell.seed[0] + c * q[0] - sn * q[1], cell.seed[1] + sn * q[0] + c * q[1]];
+        const A = tf(mk.a), B = tf(mk.b), sg = lineIn(cell.poly, A, [B[0] - A[0], B[1] - A[1]], 0, 1);
+        if (!sg || nr * 18 + 18 > ribA.length) continue;
+        const dx = sg[1][0] - sg[0][0], dz = sg[1][1] - sg[0][1], L = Math.hypot(dx, dz); if (L < 1e-4) continue;
+        const ox = -dz / L * hw, oz = dx / L * hw;
+        const q = [[sg[0][0] - ox, sg[0][1] - oz], [sg[1][0] - ox, sg[1][1] - oz], [sg[1][0] + ox, sg[1][1] + oz], [sg[0][0] + ox, sg[0][1] + oz]];
+        [0, 1, 2, 0, 2, 3].forEach(k => { ribA[nr * 3] = q[k][0]; ribA[nr * 3 + 1] = yr; ribA[nr * 3 + 2] = q[k][1]; nr++; });
+      }
+      ribGeo.setDrawRange(0, nr); ribGeo.attributes.position.needsUpdate = true;
+    }
+    // cut the scratch lines into one piece per grain, in each grain's own frame (relative to its starting centre)
+    function makeMarks() {
+      const c0 = mode === 'shear' ? shearCells(0) : tensCells(0);
+      const lines = mode === 'shear'
+        ? [[[-3, 1.0], [1, 0]], [[-3, 0.05], [1, 0]], [[-3, -0.95], [1, 0]], [[0.1, -3], [0, 1]]]
+        : [-2.6, -0.55, 1.45, 3.45].map(k => [[k * TS, -3], [0, 1]]);
+      marks = [];
+      c0.forEach((cell, i) => lines.forEach(([p0, d]) => {
+        const sg = lineIn(cell.poly, p0, d); if (!sg) return;
+        const rel = q => [q[0] - cell.seed[0], q[1] - cell.seed[1]];
+        if (Math.hypot(sg[1][0] - sg[0][0], sg[1][1] - sg[0][1]) > 1e-3) marks.push({ i, a: rel(sg[0]), b: rel(sg[1]) });
+      }));
+    }
+
+    let cells = [];
+    function update() {
+      const p = prog();
+      cells = mode === 'shear' ? shearCells(p) : tensCells(p);
+      fill(cells);
+      const yl = -DEPTH / 2 - 0.12;
+      if (mode === 'shear') {
+        cells.forEach((c, i) => {
+          labels[i].position.set(c.seed[0] - 0.32, yl, c.seed[1] + 0.3);
+          moveArrows[i].position.set(c.seed[0], yl, c.seed[1] - 0.12);
+          moveArrows[i].visible = u < 0.8;
+        });
+      } else {
+        const [L, H] = tensDims(p);
+        sigma[0].position.set(-L / 2 - 0.15, 0, 0); sigma[1].position.set(L / 2 + 0.15, 0, 0);
+        obsLbl.position.set(0, 0, H / 2 + 0.72); obsArrow.position.set(0, 0, H / 2);
+      }
+      uS.value = Math.round(u * 1000);
+      v.dirty = true;
+      stepText(false);
+    }
+
+    v.rebuild = () => {
+      v.clear(); const g = v.root;
+      meshGeo = new THREE.BufferGeometry();
+      posA = new Float32Array(MAXV * 3); nrmA = new Float32Array(MAXV * 3); colA = new Float32Array(MAXV * 3);
+      meshGeo.setAttribute('position', new THREE.BufferAttribute(posA, 3));
+      meshGeo.setAttribute('normal', new THREE.BufferAttribute(nrmA, 3));
+      meshGeo.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+      const mesh = new THREE.Mesh(meshGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.04, side: THREE.DoubleSide }));
+      mesh.frustumCulled = false; g.add(mesh);
+      lineGeo = new THREE.BufferGeometry(); lineA = new Float32Array(MAXL * 6);
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(lineA, 3));
+      const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: T.ink }));
+      lines.frustumCulled = false; g.add(lines);
+      ribGeo = new THREE.BufferGeometry(); ribA = new Float32Array(MAXV * 3);
+      ribGeo.setAttribute('position', new THREE.BufferAttribute(ribA, 3));
+      const rib = new THREE.Mesh(ribGeo, mBasic(COL.face, { side: THREE.DoubleSide }));
+      rib.frustumCulled = false; rib.renderOrder = 4; g.add(rib);
+      makeMarks();
+      labels = []; moveArrows = []; sigma = []; obsLbl = obsArrow = null;
+      const yl = -DEPTH / 2 - 0.12;
+      if (mode === 'shear') {
+        SH.forEach(gr => {
+          labels.push(label(g, gr.n, V3(0, 0, 0), { size: 0.3, color: T.ink }));
+          const ag = new THREE.Group(), dx = gr.s1[0] - gr.s0[0], dz = gr.s1[1] - gr.s0[1], L = Math.hypot(dx, dz), k = 0.42 / L;
+          arrow(ag, V3(-dx * k, 0, -dz * k), V3(dx * k, 0, dz * k), 0.045, T.ink, { basic: true });
+          g.add(ag); moveArrows.push(ag);
+        });
+        // shear: top surface pushed left, bottom pushed right (as on the slide)
+        arrow(g, V3(1.4, yl, 2.65), V3(-1.4, yl, 2.65), 0.05, T.hi, { basic: true });
+        arrow(g, V3(-1.4, yl, -2.65), V3(1.4, yl, -2.65), 0.05, T.hi, { basic: true });
+        label(g, tx('shear direction', '剪切方向'), V3(0, yl, 3.0), { size: 0.24, color: T.hi });
+        label(g, 'τ', V3(1.75, yl, 2.65), { size: 0.3, color: T.hi });
+        label(g, 'τ', V3(-1.75, yl, -2.65), { size: 0.3, color: T.hi });
+      } else {
+        sigma = [-1, 1].map(s => {
+          const ag = new THREE.Group();
+          arrow(ag, V3(0, 0, 0), V3(s * 0.7, 0, 0), 0.05, T.hi, { basic: true });
+          label(ag, 'σ', V3(s * 0.98, 0, 0.02), { size: 0.42, color: T.hi });
+          g.add(ag); return ag;
+        });
+        obsArrow = new THREE.Group();
+        arrow(obsArrow, V3(0, 0, 0.45), V3(0, 0, 0.04), 0.035, T.ink, { basic: true });
+        g.add(obsArrow);
+        obsLbl = label(g, tx('plane of observation (surface)', '觀察面（表面）'), V3(0, 0, 0), { size: 0.34, color: T.ink });
+      }
+      update();
+    };
+
+    function legend() {
+      const mk = tx('<span><i style="background:var(--c-face)"></i>Scratch lines</span>', '<span><i style="background:var(--c-face)"></i>刻痕線</span>');
+      $('#gs-legend').innerHTML = (mode === 'shear'
+        ? tx('<span><i class="sq" style="background:var(--c-corner)"></i>Grains A, C</span><span><i class="sq" style="background:var(--c-body)"></i>Grains B, D</span><span><i style="background:var(--ink)"></i>Grain boundaries</span><span><i style="background:var(--hi)"></i>Shear stress</span>',
+          '<span><i class="sq" style="background:var(--c-corner)"></i>晶粒 A、C</span><span><i class="sq" style="background:var(--c-body)"></i>晶粒 B、D</span><span><i style="background:var(--ink)"></i>晶界</span><span><i style="background:var(--hi)"></i>剪應力</span>')
+        : tx('<span><i class="sq" style="background:var(--c-corner)"></i>A: on a surface at the start</span><span><i class="sq" style="background:var(--c-body)"></i>B: inside at the start</span><span><i style="background:var(--ink)"></i>Grain boundaries</span><span><i style="background:var(--hi)"></i>Tensile stress</span>',
+          '<span><i class="sq" style="background:var(--c-corner)"></i>A：一開始在表面</span><span><i class="sq" style="background:var(--c-body)"></i>B：一開始在內部</span><span><i style="background:var(--ink)"></i>晶界</span><span><i style="background:var(--hi)"></i>拉應力</span>')) + mk;
+    }
+
+    function stepText(force) {
+      const st = u < 0.14 ? 0 : u < 0.8 ? 1 : 2;
+      const p = prog();
+      let head, body, stats;
+      if (mode === 'shear') {
+        const rel = (i, j) => { if (!cells.length) return 0; const a = SH[i].s0, b = SH[j].s0, c = cells[i].seed, d = cells[j].seed; return Math.hypot((c[0] - d[0]) - (a[0] - b[0]), (c[1] - d[1]) - (a[1] - b[1])); };
+        const rot = (30 * p).toFixed(0);
+        stats = tx(`<dl class="stats"><dt>Each grain has rotated</dt><dd>${rot}°</dd><dt>A slid past B by</dt><dd>${rel(0, 1).toFixed(2)} edge</dd><dt>B slid past D by</dt><dd>${rel(1, 3).toFixed(2)} edge</dd></dl>`,
+          `<dl class="stats"><dt>每顆晶粒轉了</dt><dd>${rot}°</dd><dt>A 相對 B 滑動</dt><dd>${rel(0, 1).toFixed(2)} 邊長</dd><dt>B 相對 D 滑動</dt><dd>${rel(1, 3).toFixed(2)} 邊長</dd></dl>`);
+        [head, body] = [
+          [tx('(a) Before: straight scratches across four grains', '(a) 開始：直刻痕橫越四顆晶粒'),
+            tx('Four equiaxed grains with straight green scratches drawn across them. The shear pushes the upper side left and the lower side right; the black arrows show where each grain will slide, as on the slide.', '四顆等軸晶粒，上面畫了橫越晶粒的綠色直刻痕。剪應力把上側往左推、下側往右推；黑色箭頭是每顆晶粒要滑動的方向，和投影片一樣。')],
+          [tx('Sliding and rotating', '滑動與轉動'),
+            tx('Each grain moves as a nearly rigid block. Watch the scratches: they break at the boundaries and their pieces shift apart (sliding), and every piece tilts with its grain (rotation). Where the grains would overlap or open a gap, atoms diffuse along the boundaries, so for a moment the outlines change.', '每顆晶粒幾乎像剛體一樣移動。看刻痕：它在晶界處斷開、兩邊錯位，這是晶界滑移；每一段都跟著自己的晶粒傾斜，這是晶粒轉動。晶粒會重疊或裂開的地方，由原子沿晶界擴散補上，所以外形中途會短暫改變。')],
+          [tx('(b) After: same grains, slid and turned 30°', '(b) 結束：同樣的晶粒，滑開並轉了 30°'),
+            tx('The scratches are now broken pieces, offset at every boundary and tilted 30°: the record of sliding and rotation. The grains are the same equiaxed hexagons, but the group has been sheared, and the sliding has switched neighbours: B and D are apart and A and C now touch. Turn this frame back 30° and it is the last frame on the slide.', '刻痕已經變成一段段碎片，在每條晶界錯開、都傾斜 30°，記錄了滑動和轉動。晶粒還是同樣的等軸六角形，整組卻被剪切了；滑動的結果是交換了鄰居：B、D 分開，A、C 相接。把這個畫面轉回 30°，就是投影片的最後一格。')]
+        ][st];
+      } else {
+        const [L, H] = tensDims(p);
+        let ar = 0, n = 0, rt = 0;
+        cells.forEach(c => { if (c.poly.length < 3) return; const xs = c.poly.map(q => q[0]), zs = c.poly.map(q => q[1]); ar += (Math.max(...xs) - Math.min(...xs)) / (Math.max(...zs) - Math.min(...zs)); rt += Math.abs(c.rot); n++; });
+        ar = n ? ar / n : 1; rt = n ? rt / n * 180 / Math.PI : 0;
+        const el = ((L / L0 - 1) * 100).toFixed(0);
+        stats = tx(`<dl class="stats"><dt>Elongation</dt><dd>${el} %</dd><dt>Mean grain rotation</dt><dd>${rt.toFixed(0)}°</dd><dt>Specimen length / thickness</dt><dd>${(L / H).toFixed(1)}</dd><dt>Mean grain length / thickness</dt><dd>${ar.toFixed(2)}</dd></dl>`,
+          `<dl class="stats"><dt>伸長率</dt><dd>${el} %</dd><dt>晶粒平均轉角</dt><dd>${rt.toFixed(0)}°</dd><dt>試片長 / 厚</dt><dd>${(L / H).toFixed(1)}</dd><dt>晶粒平均長 / 厚</dt><dd>${ar.toFixed(2)}</dd></dl>`);
+        [head, body] = [
+          [tx('(a) Before: straight scratches through the thickness', '(a) 開始：直刻痕貫穿厚度'),
+            tx('A cross-section of the gauge with equiaxed grains, 8 along the length and 4 through the thickness, and four straight green scratches across it. Blue A grains sit on the two surfaces, including the plane of observation on top; orange B grains are inside.', '標距段的截面，晶粒等軸，長度方向 8 顆、厚度方向 4 層，上面畫了四條貫穿厚度的綠色直刻痕。藍色的 A 晶粒在上下兩個表面，上表面就是觀察面；橘色的 B 晶粒在內部。')],
+          [tx('Sliding and rotating', '滑動與轉動'),
+            tx('The specimen lengthens and thins, but the grains do not stretch: their length/thickness stays near 1 while the specimen’s climbs. Instead each scratch breaks into pieces that move apart along the length (sliding) and tilt one by one (rotation). B grains slide up between the A grains as these slide apart.', '試片變長變薄，晶粒卻沒被拉長：試片的長厚比一直上升，晶粒的長厚比維持在 1 左右。每條刻痕斷成一段段，沿長度方向彼此拉開（滑動），每段各自傾斜（轉動）。A 晶粒彼此滑開時，B 晶粒從中間滑上來。')],
+          [tx('(b) After: twice as long, made of the same grains', '(b) 結束：長度加倍，晶粒還是那些'),
+            tx('100% elongation, all of it by sliding and rotation: each scratch is now a trail of tilted pieces spread along the specimen, and every grain is still equiaxed. 16 grains along the length, 2 through the thickness; on the observed surface A and B grains alternate, because the inner grains have slid up into view.', '伸長 100%，全部來自滑動和轉動：每條刻痕變成沿試片散開、各自傾斜的一串碎片，每顆晶粒仍是等軸。長度方向 16 顆、厚度方向 2 層；觀察面上 A、B 晶粒交錯，因為內部晶粒滑上來了。')]
+        ][st];
+      }
+      const html = `<p><b>${head}</b></p><p>${body}</p>${stats}`;
+      if (force || html !== shown) { shown = html; info.innerHTML = html; }
+    }
+
+    function controls() {
+      playB.textContent = playing ? tx('Pause', '暫停') : tx('Play', '播放');
+      playB.setAttribute('aria-pressed', String(playing));
+      legend();
+    }
+    const fit = () => (mode === 'shear' ? v.frame(V3(0, 0, 0.1), 3.4) : v.frame(V3(0, 0, 0.1), v.cam.aspect < 1.25 ? 6.6 : 5.0)); // narrow stages must fit the full 100% length
+
+    v.anim = t => {
+      if (!playing) { last = t; return; }
+      const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
+      u += dt / DUR; if (u >= 1) u -= 1;
+      update();
+    };
+    seg(modeEl, m => {
+      mode = m; u = REDUCED ? 0.9 : 0;
+      v.applyLang(); v.rebuild(); fit(); controls(); stepText(true);
+    });
+    uS.addEventListener('input', () => { playing = false; u = +uS.value / 1000; controls(); update(); });
+    playB.addEventListener('click', () => { playing = !playing; controls(); });
+    v.lazy(() => { v.rebuild(); fit(); });
+    controls(); stepText(true);
+    onLang(() => { v.rebuild(); controls(); stepText(true); });
+  }
+
+  /* =====================================================================
      09 Superplasticity: three conditions at once (2D)
      ===================================================================== */
   function secSP() {
@@ -1982,7 +2943,7 @@
 
   function boot() {
     if (GL) {
-      [heroScene, secForm, secBar, secSlip, secDSlip, secSchmid].forEach(f => { try { f(); } catch (e) { console.error(e); } });
+      [heroScene, secForm, secBar, secSlip, secDSlip, secSchmid, secRec, secGS].forEach(f => { try { f(); } catch (e) { console.error(e); } });
       requestAnimationFrame(loop);
     } else {
       const fallback = () => $$('.stage').forEach(s => { s.innerHTML = tx('<div class="stage-fallback">This browser cannot show 3D (WebGL). Please use a recent version of Chrome, Safari, Edge or Firefox.</div>', '<div class="stage-fallback">這個瀏覽器無法顯示 3D（WebGL）。請改用新版 Chrome、Safari、Edge 或 Firefox。</div>'); });
@@ -1996,21 +2957,22 @@
     const root = $('#quiz'), sc = $('#quiz-score'); let done = 0, right = 0;
     const verdict = ok => (ok ? tx('<b style="color:var(--ok)">Correct. </b>', '<b style="color:var(--ok)">答對了。</b>') : tx('<b style="color:var(--bad)">Not quite. </b>', '<b style="color:var(--bad)">再想想。</b>'));
     const scoreText = () => { sc.textContent = tx(`Answered ${done} / ${QUIZ.length}, correct ${right}`, `已作答 ${done} / ${QUIZ.length} 題，答對 ${right} 題`); };
-    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
+    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span><span class="qt-body">${q.q}</span></p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
     root.addEventListener('click', e => {
       const b = e.target.closest('.opts button'); if (!b) return; const box = b.closest('.q'), q = QUIZ[+box.dataset.i], j = +b.dataset.j;
       if (box.dataset.done) return; box.dataset.done = '1'; done++; if (j === q.a) right++;
       $$('.opts button', box).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); });
-      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e;
+      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e; renderTeX(ex);
       scoreText();
     });
     onLang(() => {
       $$('.q', root).forEach((box, i) => {
         const q = QUIZ[i];
-        $('.qt', box).lastChild.nodeValue = q.q;
+        $('.qt-body', box).innerHTML = q.q;
         $$('.opts button', box).forEach((x, j) => { x.lastElementChild.textContent = q.o[j]; });
-        if (box.dataset.pick) $('.explain', box).innerHTML = verdict(+box.dataset.pick === q.a) + q.e;
+        if (box.dataset.pick) { const ex = $('.explain', box); ex.innerHTML = verdict(+box.dataset.pick === q.a) + q.e; renderTeX(ex); }
       });
+      renderTeX(root);
       scoreText();
     });
     scoreText();
@@ -2078,6 +3040,6 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
   new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  boot(); syncChrome(); syncTheme();
+  boot(); syncChrome(); syncTheme(); renderTeX(); onLang(() => renderTeX());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTheme);
 })();

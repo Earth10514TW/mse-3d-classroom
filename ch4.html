@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Kalam:wght@400&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 /* Layout: a lab notebook on lattice paper. Each unit has a narrow margin column (unit number, notation, side notes, labels)
    beside a reading column; 3D labs, tables and worked examples run the full width. The hero is an X-ray film plate.
@@ -13,7 +14,7 @@
   --accent:#18222C; --accent-ink:#F3F5F5;
   --hi:#D2452F; --ok:#17845A; --bad:#C23A2A;
   --stage:#FBFCFC; --edge3d:#6C7781; --ghost3d:#ADB5BC; --grid:#E2E6E9;
-  --c-corner:#4F7FE0; --c-face:#1FA386; --c-body:#E7962A; --c-plane:#7A5CF0;
+  --c-corner:#4F7FE0; --c-face:#1FA386; --c-body:#E7962A; --c-plane:#7A5CF0; --c-metal:linear-gradient(135deg,#B8C0CA 0%,#8E98A4 50%,#68727E 100%);
   --film:#0C161B; --film-2:#132229; --film-ink:#DDE7EA; --film-muted:#8EA2A9; --film-line:#2A3D45; --film-ring:#A9CBD5; --filmline:#7E959E;
   --f-display:"Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
@@ -337,11 +338,18 @@ footer p{grid-column:2;max-width:56em}
 @media (max-width:520px){#so-plot,#gs-plot{height:320px}#nu-plot{height:290px}#dg-plot{height:300px}}
 .ctl-label b{font-weight:600;color:var(--ink)}
 .unit > .panel{max-width:40em}
+/* formulas: KaTeX */
+.katex{font-size:1.08em;position:relative}
+.katex .katex-mathml{left:0;top:0}
+.eq .katex{font-size:1.12em}
+.unit-tag .katex{font-size:1.15em}
+.legend .katex{font-size:1em}
+.eq{line-height:2.1}
 </style>
 <script>(function(){var l='en';try{if(localStorage.getItem('xtal-lang')==='zh')l='zh';var t=localStorage.getItem('xtal-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}document.documentElement.lang=l==='zh'?'zh-Hant':'en'})();</script>
 
 <header class="hero hc">
-  <nav class="course" aria-label="Chapters" data-ta="1"><span class="course-h" data-t="2">Materials Science and Engineering I</span><a href="ch1.html" data-t="165">Ch 1 · Introduction</a><a href="ch2.html" data-t="166">Ch 2 · Atoms and bonding</a><a href="index.html" data-t="3">Ch 3 · Crystal structures</a><a href="ch4.html" aria-current="page" data-t="4">Ch 4 · Solidification and defects</a><a href="ch5.html" data-t="167">Ch 5 · Diffusion</a><a href="ch6.html" data-t="169">Ch 6 · Mechanical properties</a></nav>
+  <nav class="course" aria-label="Chapters" data-ta="1"><span class="course-h" data-t="2">Materials Science and Engineering I</span><a href="ch1.html" data-t="165">Ch 1 · Introduction</a><a href="ch2.html" data-t="166">Ch 2 · Atoms and bonding</a><a href="index.html" data-t="3">Ch 3 · Crystal structures</a><a href="ch4.html" aria-current="page" data-t="4">Ch 4 · Solidification and defects</a><a href="ch5.html" data-t="167">Ch 5 · Diffusion</a><a href="ch6.html" data-t="169">Ch 6 · Mechanical properties</a><a href="ch7.html" data-t="170">Ch 7 · Fracture, fatigue, creep</a></nav>
   <div class="hero-in">
     <div class="hero-text" data-t="5">
       <h1>Solidification &amp; Defects<br><span class="d">3D</span> Classroom</h1>
@@ -349,6 +357,7 @@ footer p{grid-column:2;max-width:56em}
       <p class="lede">On a computer, drag a model with the mouse. On a phone, tap the model first, then turn it with a finger.</p>
       <ul class="palette" aria-label="Color key for this chapter">
         <li class="palette-h">Colors mean the same thing on every page of this chapter</li>
+        <li><i style="background:var(--c-metal)"></i><span><b>Steel grey</b> solid metal · single crystal · probe tip</span></li>
         <li><i style="background:var(--c-corner)"></i><span><b>Blue</b>host atoms · layer A</span></li>
         <li><i style="background:var(--c-body)"></i><span><b>Orange</b>solute atoms · the extra half-plane · layer B</span></li>
         <li><i style="background:var(--c-face)"></i><span><b>Green</b>a third element · layer C</span></li>
@@ -402,7 +411,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="legend" data-t="25">
         <span><i style="background:var(--ghost3d)"></i>Liquid atoms (no order, always moving)</span>
         <span><i style="background:var(--c-corner)"></i>Solid atoms (lined up in a lattice)</span>
-        <span><i class="sq" style="background:var(--accent)"></i>Mold wall</span>
+        <span><i class="sq" style="background:var(--c-metal)"></i>Mold wall</span>
       </div>
     </div>
     <div class="panel">
@@ -444,14 +453,14 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <h3 data-t="156"><span class="h3-no">1-1</span><span>Why the liquid has to be colder than T<sub>m</sub>: the driving force</span></h3>
   <div class="prose" data-t="157">
-    <p>Pure water in a clean bottle can sit in a freezer below 0 °C and stay liquid. Tap the bottle and it turns to ice within seconds. Tiny droplets of pure water stay liquid down to about −40 °C. A liquid below its melting point is <span class="term">undercooled</span>, and how far below is the <span class="term">undercooling ΔT = T<sub>m</sub> − T</span>. To see why undercooling matters, compare the free energy of the two phases.</p>
-    <p>General chemistry gave the rule: at fixed temperature and pressure, the phase with the lower Gibbs free energy <span class="idx wrap">G = H − TS</span> is the stable one. Plot G against T for the solid and for the liquid. Near T<sub>m</sub> both are close to straight lines.</p>
+    <p>Pure water in a clean bottle can sit in a freezer below 0 °C and stay liquid. Tap the bottle and it turns to ice within seconds. Tiny droplets of pure water stay liquid down to about −40 °C. A liquid below its melting point is <span class="term">undercooled</span>, and how far below is the <span class="term">undercooling \(\Delta T = T_m - T\)</span>. To see why undercooling matters, compare the free energy of the two phases.</p>
+    <p>General chemistry gave the rule: at fixed temperature and pressure, the phase with the lower Gibbs free energy \(G = H - TS\) is the stable one. Plot G against T for the solid and for the liquid. Near T<sub>m</sub> both are close to straight lines.</p>
     <dl class="defs">
       <dt>Both lines slope down</dt><dd>A higher T makes the −TS term more negative. The slope of each line is −S.</dd>
       <dt>The liquid line is steeper</dt><dd>Liquid atoms are disordered, so the liquid has more entropy than the solid.</dd>
       <dt>They cross at T<sub>m</sub></dt><dd>There the two phases have the same G, so ΔG = 0 and they can coexist. Above T<sub>m</sub> the liquid line is lower and the liquid is stable. Below T<sub>m</sub> the solid line is lower.</dd>
     </dl>
-    <p>At T<sub>m</sub>, ΔG = ΔH<sub>f</sub> − T<sub>m</sub>ΔS = 0, so ΔS = ΔH<sub>f</sub> / T<sub>m</sub>. This is the same step general chemistry uses for a boiling point, T<sub>b</sub> = ΔH<sub>vap</sub> / ΔS<sub>vap</sub>. Below T<sub>m</sub>, the gap between the two lines is the driving force for freezing. Two straight lines that cross move apart in proportion to the distance from the crossing: the gap is the difference in slope times ΔT, that is ΔS · ΔT. Put in ΔS and you get the formula on the slides. Drag the temperature and watch the gap.</p>
+    <p>At \(T_m\), \(\Delta G = \Delta H_f - T_m\Delta S = 0\), so \(\Delta S = \Delta H_f / T_m\). This is the same step general chemistry uses for a boiling point, \(T_b = \Delta H_\text{vap} / \Delta S_\text{vap}\). Below \(T_m\), the gap between the two lines is the driving force for freezing. Two straight lines that cross move apart in proportion to the distance from the crossing: the gap is the difference in slope times \(\Delta T\), that is \(\Delta S \cdot \Delta T\). Put in ΔS and you get the formula on the slides. Drag the temperature and watch the gap.</p>
   </div>
   <aside class="mnote" data-t="158"><span class="lbl">AN ANALOGY</span><p>Two roads leave the same junction, one steeper than the other. At the junction they are at the same height. Walk a distance ΔT and they differ in height by (difference in slope) × ΔT. The further you walk, the larger the difference.</p></aside>
   <div class="lab wide">
@@ -460,7 +469,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="legend" data-t="160">
         <span><i class="sq" style="background:var(--c-corner)"></i>G<sub>S</sub>, solid</span>
         <span><i class="sq" style="background:var(--edge3d)"></i>G<sub>L</sub>, liquid</span>
-        <span><i class="sq" style="background:var(--accent)"></i>Gap between them = |ΔG<sub>v</sub>|</span>
+        <span><i class="sq" style="background:var(--accent)"></i>Gap between them = \(|\Delta G_v|\)</span>
       </div>
     </div>
     <div class="panel">
@@ -475,8 +484,8 @@ footer p{grid-column:2;max-width:56em}
   <div class="key" data-t="164"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>The phase with the lower G is stable. The G lines of solid and liquid cross at T<sub>m</sub>. The liquid line is steeper because the liquid has more entropy.</li>
-      <li>At T<sub>m</sub>: ΔS = ΔH<sub>f</sub> / T<sub>m</sub>. Below T<sub>m</sub>: <span class="idx wrap">|ΔG<sub>v</sub>| ≈ ΔS · ΔT = ΔH<sub>f</sub> ΔT / T<sub>m</sub></span>. The driving force grows in proportion to the undercooling.</li>
-      <li>Watch the sign. The slides write ΔG<sub>v</sub> ≈ ΔH<sub>f</sub> ΔT / T<sub>m</sub>, the size of the gap, with the latent heat ΔH<sub>f</sub> taken as positive. For liquid → solid, ΔG<sub>v</sub> = G<sub>S</sub> − G<sub>L</sub> is negative, so Unit 2 writes ΔG<sub>v</sub> ≈ −ΔH<sub>f</sub> ΔT / T<sub>m</sub>.</li>
+      <li>At \(T_m\): \(\Delta S = \Delta H_f / T_m\). Below \(T_m\): \(|\Delta G_v| \approx \Delta S \cdot \Delta T = \frac{\Delta H_f\,\Delta T}{T_m}\). The driving force grows in proportion to the undercooling.</li>
+      <li>Watch the sign. The slides write \(\Delta G_v \approx \Delta H_f\,\Delta T / T_m\), the size of the gap, with the latent heat \(\Delta H_f\) taken as positive. For liquid → solid, \(\Delta G_v = G_S - G_L\) is negative, so Unit 2 writes \(\Delta G_v \approx -\Delta H_f\,\Delta T / T_m\).</li>
       <li>Watch the units. ΔH<sub>f</sub> here is per unit volume (J/cm³), so ΔG<sub>v</sub> comes out in J/cm³. The “entropy of fusion ≈ R” on the slides counts the same entropy per mole instead.</li>
       <li>The straight lines assume ΔH and ΔS do not change with temperature, which holds while ΔT is small compared with T<sub>m</sub>. A driving force alone still does not make the liquid freeze. Unit 2 shows the price a new crystal has to pay first.</li>
     </ul>
@@ -485,12 +494,12 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 02 ======================= -->
 <section class="unit" id="s2">
-  <header class="unit-head" data-t="36"><p class="unit-no">02</p><h2>Why a nucleus has to be big enough</h2><p class="unit-tag">ΔG<sub>T</sub> = volume term + surface term</p></header>
+  <header class="unit-head" data-t="36"><p class="unit-no">02</p><h2>Why a nucleus has to be big enough</h2><p class="unit-tag">\(\Delta G_T = \text{volume term} + \text{surface term}\)</p></header>
   <div class="prose" data-t="37">
     <p>Below the melting point the solid has the lower energy, so one might expect the liquid to freeze at once. It does not, because a small crystal has to pay for its surface.</p>
     <dl class="defs">
-      <dt>Volume term<small>negative</small></dt><dd>Every bit of liquid that turns solid releases energy. For a sphere of radius r this is (4/3)πr³ · ΔG<sub>v</sub>, and ΔG<sub>v</sub> is negative.</dd>
-      <dt>Surface term<small>positive</small></dt><dd>The new boundary between solid and liquid costs energy γ per unit area. For the same sphere this is 4πr² · γ.</dd>
+      <dt>Volume term<small>negative</small></dt><dd>Every bit of liquid that turns solid releases energy. For a sphere of radius \(r\) this is \(\frac{4}{3}\pi r^3\,\Delta G_v\), and \(\Delta G_v\) is negative.</dd>
+      <dt>Surface term<small>positive</small></dt><dd>The new boundary between solid and liquid costs energy γ per unit area. For the same sphere this is \(4\pi r^2 \gamma\).</dd>
     </dl>
     <p>A tiny cluster is almost all surface, so the cost wins and the cluster dissolves again. Such a cluster is an <span class="term">embryo</span>. Volume grows as r³ and surface only as r², so beyond a certain size the gain wins and the cluster keeps growing. That size is the <span class="term">critical radius r*</span>, and a cluster larger than r* is a nucleus.</p>
     <p>Cooling further below the melting point makes ΔG<sub>v</sub> more negative, which makes r* smaller. The amount of cooling below the melting point is the <span class="term">undercooling ΔT</span>. Move the two sliders and watch the same thing in the model and on the curve.</p>
@@ -521,21 +530,21 @@ footer p{grid-column:2;max-width:56em}
   <div class="plot wide" id="nu-plot"><canvas id="nu-cv" role="img" aria-label="Free energy of a cluster against its radius" data-ta="45"></canvas></div>
   <div class="key" data-t="46"><span class="key-tag">FORMULAS</span>
     <dl>
-      <dt>Total energy change</dt><dd><span class="idx wrap">ΔG<sub>T</sub> = (4/3)πr³ ΔG<sub>v</sub> + 4πr² γ</span></dd>
-      <dt>Critical radius</dt><dd><span class="idx wrap">r* = −2γ / ΔG<sub>v</sub> = 2γ T<sub>m</sub> / (ΔH<sub>f</sub> ΔT)</span>, found by setting d(ΔG<sub>T</sub>)/dr = 0</dd>
-      <dt>Energy barrier</dt><dd><span class="idx wrap">ΔG* = 16πγ³ / (3 ΔG<sub>v</sub>²)</span></dd>
-      <dt>Driving force</dt><dd><span class="idx wrap">ΔG<sub>v</sub> ≈ −ΔH<sub>f</sub> ΔT / T<sub>m</sub></span> for small undercooling. ΔH<sub>f</sub> is the latent heat of fusion per unit volume.</dd>
+      <dt>Total energy change</dt><dd>\(\Delta G_T = \frac{4}{3}\pi r^3 \Delta G_v + 4\pi r^2 \gamma\)</dd>
+      <dt>Critical radius</dt><dd>\(r^* = \frac{-2\gamma}{\Delta G_v} = \frac{2\gamma T_m}{\Delta H_f\,\Delta T}\), found by setting \(d(\Delta G_T)/dr = 0\)</dd>
+      <dt>Energy barrier</dt><dd>\(\Delta G^* = \frac{16\pi\gamma^3}{3\,\Delta G_v^2}\)</dd>
+      <dt>Driving force</dt><dd>\(\Delta G_v \approx -\frac{\Delta H_f\,\Delta T}{T_m}\) for small undercooling. ΔH<sub>f</sub> is the latent heat of fusion per unit volume.</dd>
     </dl>
   </div>
 </section>
 
 <!-- ======================= 03 ======================= -->
 <section class="unit" id="s3">
-  <header class="unit-head" data-t="47"><p class="unit-no">03</p><h2>Nucleating on a surface</h2><p class="unit-tag">ΔG*<sub>het</sub> = ΔG*<sub>hom</sub> · f(θ)</p></header>
+  <header class="unit-head" data-t="47"><p class="unit-no">03</p><h2>Nucleating on a surface</h2><p class="unit-tag">\(\Delta G^*_\text{het} = \Delta G^*_\text{hom} \cdot f(\theta)\)</p></header>
   <div class="prose" data-t="48">
     <p>The last unit assumed the nucleus forms alone in the middle of the liquid. This is <span class="term">homogeneous nucleation</span>, and for copper it needs an undercooling of more than 200 K. Real castings freeze after only a few degrees of undercooling, because the nucleus forms on something that is already there: the mold wall, an insoluble impurity, a grain refiner. This is <span class="term">heterogeneous nucleation</span>, and the surface it uses is called a <span class="term">nucleating agent</span>.</p>
     <p>On a surface the nucleus is a cap cut from a sphere. The cap has the same radius of curvature r* as the full sphere, yet it holds far fewer atoms, so far fewer atoms have to come together by chance.</p>
-    <p>How much of the sphere is left depends on the <span class="term">contact angle θ</span> between the solid and the surface. The angle comes from a balance of three surface energies (Young's equation): <span class="idx wrap">γ<sub>na–L</sub> = γ<sub>na–S</sub> + γ<sub>SL</sub> cos θ</span>. The better the solid wets the nucleating agent, the smaller θ is and the flatter the cap. Surface energy and surface tension are the same quantity here: the energy per unit area equals the force per unit length of edge.</p>
+    <p>How much of the sphere is left depends on the <span class="term">contact angle θ</span> between the solid and the surface. The angle comes from a balance of three surface energies (Young's equation): \(\gamma_\text{na–L} = \gamma_\text{na–S} + \gamma_{SL}\cos\theta\). The better the solid wets the nucleating agent, the smaller θ is and the flatter the cap. Surface energy and surface tension are the same quantity here: the energy per unit area equals the force per unit length of edge.</p>
   </div>
   <div class="lab flip wide">
     <div class="stage-col">
@@ -543,7 +552,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="legend" data-t="49">
         <span><i style="background:var(--c-corner)"></i>Atoms of the cap-shaped nucleus</span>
         <span><i style="background:var(--c-plane);opacity:.45"></i>The full sphere of the same radius r*</span>
-        <span><i class="sq" style="background:var(--ghost3d)"></i>Nucleating agent (mold wall, impurity)</span>
+        <span><i class="sq" style="background:var(--c-metal)"></i>Nucleating agent (mold wall, impurity)</span>
       </div>
     </div>
     <div class="panel">
@@ -556,8 +565,8 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="key" data-t="52"><span class="key-tag">KEY POINTS</span>
     <ul>
-      <li>Shape factor: <span class="idx wrap">f(θ) = (2 − 3 cos θ + cos³ θ) / 4</span>. It runs from 0 (θ = 0°) to 1 (θ = 180°).</li>
-      <li>Homogeneous and heterogeneous nucleation have the same r*. The heterogeneous nucleus has fewer atoms, N*<sub>het</sub> = N*<sub>hom</sub> · f(θ), and a lower barrier, ΔG*<sub>het</sub> = ΔG*<sub>hom</sub> · f(θ).</li>
+      <li>Shape factor: \(f(\theta) = \frac{2 - 3\cos\theta + \cos^3\theta}{4}\). It runs from 0 (θ = 0°) to 1 (θ = 180°).</li>
+      <li>Homogeneous and heterogeneous nucleation have the same r*. The heterogeneous nucleus has fewer atoms, \(N^*_\text{het} = N^*_\text{hom} \cdot f(\theta)\), and a lower barrier, \(\Delta G^*_\text{het} = \Delta G^*_\text{hom} \cdot f(\theta)\).</li>
       <li>At θ = 180° the solid does not wet the surface at all, and the surface gives no help.</li>
     </ul>
   </div>
@@ -593,9 +602,9 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <h3 data-t="56"><span class="h3-no">4-1</span>Mixing many elements: configurational entropy</h3>
   <div class="prose" data-t="57">
-    <p>Mixing is decided by <span class="idx wrap">ΔG<sub>mix</sub> = ΔH<sub>mix</sub> − T ΔS<sub>mix</sub></span>. The more ways there are to arrange the atoms, the larger the entropy ΔS<sub>mix</sub>, and the lower the free energy of the mixed state. For n elements in equal amounts, the entropy from arrangement alone is <span class="idx wrap">ΔS<sub>conf</sub> = R ln n</span>, with R = 8.31 J/mol·K.</p>
+    <p>Mixing is decided by \(\Delta G_\text{mix} = \Delta H_\text{mix} - T\Delta S_\text{mix}\). The more ways there are to arrange the atoms, the larger the entropy ΔS<sub>mix</sub>, and the lower the free energy of the mixed state. For n elements in equal amounts, the entropy from arrangement alone is \(\Delta S_\text{conf} = R\ln n\), with \(R = 8.31\ \text{J/(mol}\cdot\text{K)}\).</p>
     <p>A <span class="term">high-entropy alloy</span> (HEA) has at least 5 main elements, each between 5 and 35 atomic percent. The entropy is then large enough to favor one mixed solid solution over a set of separate compounds.</p>
-    <p>When the amounts are not equal, the formula is <span class="idx wrap">ΔS<sub>conf</sub> = −R Σ x<sub>i</sub> ln x<sub>i</sub></span>, where x<sub>i</sub> is the atomic fraction of each element. By this measure most traditional alloys are low-entropy. 7-3 brass is 0.61R and 304 stainless steel is 0.96R. Nickel-base superalloys such as Inconel 718 reach 1.31R, which counts as medium.</p>
+    <p>When the amounts are not equal, the formula is \(\Delta S_\text{conf} = -R\sum x_i\ln x_i\), where x<sub>i</sub> is the atomic fraction of each element. By this measure most traditional alloys are low-entropy. 7-3 brass is 0.61R and 304 stainless steel is 0.96R. Nickel-base superalloys such as Inconel 718 reach 1.31R, which counts as medium.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -613,7 +622,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="key" data-t="61"><span class="key-tag">FOUR CORE EFFECTS</span>
     <dl>
-      <dt>High entropy</dt><dd>A large T ΔS<sub>mix</sub> lowers ΔG<sub>mix</sub> and favors a solid solution.</dd>
+      <dt>High entropy</dt><dd>A large \(T\Delta S_\text{mix}\) lowers \(\Delta G_\text{mix}\) and favors a solid solution.</dd>
       <dt>Sluggish diffusion</dt><dd>Phase changes are slow, so precipitates stay at nanometer to sub-micrometer size.</dd>
       <dt>Lattice distortion</dt><dd>Atoms of many sizes share one lattice. Electrical and thermal conductivity drop.</dd>
       <dt>Cocktail effect</dt><dd>The elements interact, and the alloy can have properties beyond a simple average.</dd>
@@ -656,7 +665,7 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 05 ======================= -->
 <section class="unit" id="s5">
-  <header class="unit-head" data-t="71"><p class="unit-no">05</p><h2>Point defects</h2><p class="unit-tag">n<sub>v</sub> / N = C · exp(−E<sub>v</sub> / kT)</p></header>
+  <header class="unit-head" data-t="71"><p class="unit-no">05</p><h2>Point defects</h2><p class="unit-tag">\(n_v / N = C\exp(-E_v / kT)\)</p></header>
   <div class="prose" data-t="72">
     <p>No real crystal is perfect. Defects are sorted by how many dimensions they extend in:</p>
     <ul>
@@ -701,7 +710,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <h3 data-t="81"><span class="h3-no">5-1</span>How many vacancies there are</h3>
   <div class="prose" data-t="82">
-    <p>Vacancies are the one defect a crystal cannot get rid of. Making a vacancy costs an energy E<sub>v</sub> of about 1 eV, but a few vacancies raise the entropy, so at any temperature above absolute zero some are always present. Their fraction rises steeply with temperature: <span class="idx wrap">n<sub>v</sub> / N = C · exp(−E<sub>v</sub> / kT)</span>, where n<sub>v</sub> is the number of vacancies, N is the number of atom sites and k = 8.62 × 10⁻⁵ eV/K.</p>
+    <p>Vacancies are the one defect a crystal cannot get rid of. Making a vacancy costs an energy E<sub>v</sub> of about 1 eV, but a few vacancies raise the entropy, so at any temperature above absolute zero some are always present. Their fraction rises steeply with temperature: \(\frac{n_v}{N} = C\exp\!\left(-\frac{E_v}{kT}\right)\), where \(n_v\) is the number of vacancies, \(N\) is the number of atom sites and \(k = 8.62\times 10^{-5}\ \text{eV/K}\).</p>
   </div>
   <div class="panel">
     <div class="ctl">
@@ -718,7 +727,7 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 06 ======================= -->
 <section class="unit" id="s6">
-  <header class="unit-head" data-t="87"><p class="unit-no">06</p><h2>Dislocations: line defects</h2><p class="unit-tag">edge: b ⟂ line&emsp;screw: b ∥ line</p></header>
+  <header class="unit-head" data-t="87"><p class="unit-no">06</p><h2>Dislocations: line defects</h2><p class="unit-tag">edge: \(\mathbf{b} \perp \text{line}\)&emsp;screw: \(\mathbf{b} \parallel \text{line}\)</p></header>
   <div class="prose" data-t="88">
     <p>To bend a metal, one part of the crystal has to slide over another. If a whole plane of atoms had to slide at once, every bond across that plane would break at the same moment, and metals would be far stronger than they are. Real crystals slide one row at a time. The boundary between the part that has already slipped and the part that has not is a line, and that line is a <span class="term">dislocation</span>. Dislocations form during solidification, during plastic deformation, and when vacancies collapse together.</p>
     <dl class="defs">
@@ -773,6 +782,7 @@ footer p{grid-column:2;max-width:56em}
     <div class="stage-col">
       <div class="stage" id="v-sch"></div>
       <div class="legend" data-t="102">
+        <span><i class="sq" style="background:var(--c-metal)"></i>Single-crystal rod</span>
         <span><i class="sq" style="background:var(--accent)"></i>Pulling force F</span>
         <span><i class="sq" style="background:var(--c-plane)"></i>Slip plane and its normal n</span>
         <span><i class="sq" style="background:var(--hi)"></i>Slip direction</span>
@@ -803,8 +813,8 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="key" data-t="112"><span class="key-tag">SCHMID'S LAW</span>
     <ul>
-      <li><span class="idx wrap">τ<sub>r</sub> = (F cos λ) / (A<sub>0</sub> / cos φ) = σ cos λ cos φ</span>. Slip starts when τ<sub>r</sub> reaches the CRSS.</li>
-      <li>cos λ cos φ is at most 0.5, reached when φ = λ = 45°. A plane at 45° to the pull slips first.</li>
+      <li>\(\tau_r = \frac{F\cos\lambda}{A_0 / \cos\phi} = \sigma\cos\lambda\cos\phi\). Slip starts when \(\tau_r\) reaches the CRSS.</li>
+      <li>\(\cos\lambda\cos\phi\) is at most 0.5, reached when \(\phi = \lambda = 45^\circ\). A plane at \(45^\circ\) to the pull slips first.</li>
       <li>A trace of impurity raises the CRSS of titanium from 13.7 to 90.1 MPa. Solute atoms pin dislocations.</li>
     </ul>
   </div>
@@ -869,7 +879,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="key" data-t="126"><span class="key-tag">KEY POINTS</span>
     <ul>
-      <li>Low-angle tilt boundary: dislocation spacing <span class="idx wrap">D = b / θ</span> (θ in radians). The spacing falls and the dislocation density rises as the tilt angle grows.</li>
+      <li>Low-angle tilt boundary: dislocation spacing \(D = b / \theta\) (θ in radians). The spacing falls and the dislocation density rises as the tilt angle grows.</li>
       <li>Twin: <span class="idx wrap">ABCABC<b style="color:var(--hi)">A</b>CBA<b style="color:var(--hi)">C</b>AB</span>. The order reverses at each marked layer.</li>
       <li>The slides show copper nanowires filled with coherent twin boundaries (Huang et al., 2018). The closer the twins, the fewer atomic steps on the surface, which becomes a zig-zag of low-index facets. Under TEM they look unchanged after a year in air, while nanocrystalline wires develop voids within days.</li>
     </ul>
@@ -878,15 +888,15 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 08 ======================= -->
 <section class="unit" id="s8">
-  <header class="unit-head" data-t="127"><p class="unit-no">08</p><h2>Grain size and strength</h2><p class="unit-tag">N = 2<sup>n−1</sup>&emsp;σ<sub>y</sub> = σ<sub>0</sub> + k / √d</p></header>
+  <header class="unit-head" data-t="127"><p class="unit-no">08</p><h2>Grain size and strength</h2><p class="unit-tag">\(N = 2^{n-1}\)&emsp;\(\sigma_y = \sigma_0 + k/\sqrt{d}\)</p></header>
   <div class="prose" data-t="128">
     <p>To see grains under an optical microscope, the sample is ground and polished flat and then etched with a chemical. The etchant attacks grain boundaries faster than the grains and leaves a small groove at each one. The groove scatters light away from the lens, so the boundary shows as a dark line. Grains of different orientation are also etched at different rates, so some grains look darker than others.</p>
     <p>Two numbers describe the grain size.</p>
     <dl class="defs">
-      <dt>ASTM grain size number n</dt><dd>Count the grains in one square inch of a micrograph taken at 100×. If the count is N, then <span class="idx wrap">N = 2<sup>n−1</sup></span>. A larger n means finer grains.</dd>
-      <dt>Average grain diameter d</dt><dd>Draw a line of known length on the micrograph and count the grains it crosses. With n<sub>L</sub> grains per unit length of line and a magnification M, <span class="idx wrap">d = C / (n<sub>L</sub> M)</span>, with C = 1.5.</dd>
+      <dt>ASTM grain size number n</dt><dd>Count the grains in one square inch of a micrograph taken at 100×. If the count is N, then \(N = 2^{n-1}\). A larger n means finer grains.</dd>
+      <dt>Average grain diameter d</dt><dd>Draw a line of known length on the micrograph and count the grains it crosses. With n<sub>L</sub> grains per unit length of line and a magnification M, \(d = \frac{C}{n_L M}\), with C = 1.5.</dd>
     </dl>
-    <p>A grain boundary stops dislocations, because the slip plane does not continue into the next grain. Smaller grains mean more boundary area per volume and a stronger metal. The <span class="term">Hall–Petch equation</span> fits this: <span class="idx wrap">σ<sub>y</sub> = σ<sub>0</sub> + k / √d</span>. Many small grains pointing in random directions also make the properties the same in every direction.</p>
+    <p>A grain boundary stops dislocations, because the slip plane does not continue into the next grain. Smaller grains mean more boundary area per volume and a stronger metal. The <span class="term">Hall–Petch equation</span> fits this: \(\sigma_y = \sigma_0 + \frac{k}{\sqrt{d} }\). Many small grains pointing in random directions also make the properties the same in every direction.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -935,8 +945,8 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <h3 data-t="140"><span class="h3-no">9-1</span>Why electrons see more than light</h3>
   <div class="prose" data-t="141">
-    <p>An electron is also a wave. Its wavelength is <span class="idx wrap">λ = h / p = h / √(2mE)</span>, so the higher the accelerating voltage, the shorter the wavelength. In an SEM the beam is scanned over a small area and the signal is drawn on a much larger screen. The magnification is simply the width of the screen divided by the width of the scanned area. A 10 cm screen showing a 10 µm scan is 10,000×.</p>
-    <p>A TEM does not reach its wavelength, because magnetic lenses are far from perfect. The resolution is about <span class="idx wrap">Δx = 0.6 C<sub>s</sub><sup>1/4</sup> λ<sup>3/4</sup></span>, where C<sub>s</sub> measures the spherical aberration of the lens. At 100 keV this gives about 2 Å, which is still enough to see rows of atoms.</p>
+    <p>An electron is also a wave. Its wavelength is \(\lambda = \frac{h}{p} = \frac{h}{\sqrt{2mE} }\), so the higher the accelerating voltage, the shorter the wavelength. In an SEM the beam is scanned over a small area and the signal is drawn on a much larger screen. The magnification is simply the width of the screen divided by the width of the scanned area. A 10 cm screen showing a 10 µm scan is 10,000×.</p>
+    <p>A TEM does not reach its wavelength, because magnetic lenses are far from perfect. The resolution is about \(\Delta x = 0.6\,C_s^{1/4}\lambda^{3/4}\), where C<sub>s</sub> measures the spherical aberration of the lens. At 100 keV this gives about 2 Å, which is still enough to see rows of atoms.</p>
   </div>
   <div class="panel">
     <div class="ctl">
@@ -987,10 +997,8 @@ footer p{grid-column:2;max-width:56em}
 <footer class="wrap" data-t="155">
   <span class="lbl">SOURCES</span>
   <p>Lecture slides for Ch.4 of Materials Science and Engineering I, National Tsing Hua University; W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering</i>, 6th ed., McGraw-Hill, 2019. The copper values used in Section 1-1 and Units 2 and 3 (T<sub>m</sub> = 1083 °C, ΔH<sub>f</sub> = 1826 J/cm³, γ = 177 × 10⁻⁷ J/cm², maximum undercooling 236 K), the Hall–Petch constants in Unit 8 and the interstitial sizes of iron in Unit 4 come from the textbook, not from the slides.</p>
-  <span class="lbl">MODELS</span>
-  <p>The dislocation models move the atoms of a simple cubic crystal by the displacement field of a straight dislocation in an elastic solid. The grain boundary, point defect and STM models are geometric sketches with hard spheres. They show where atoms sit, not exact relaxed positions.</p>
   <span class="lbl">NOTE</span>
-  <p>Slide 66 gives λ = 0.037 Å for 100 keV electrons next to λ = h / √(2mE). That formula gives 0.0388 Å. The value 0.0370 Å includes the relativistic correction, which matters at this energy.</p>
+  <p>Slide 66 gives \(\lambda = 0.037\text{ \AA}\) for 100 keV electrons next to \(\lambda = h/\sqrt{2mE}\). That formula gives 0.0388 Å. The value 0.0370 Å includes the relativistic correction, which matters at this energy.</p>
 </footer>
 
 <script>
@@ -1007,6 +1015,7 @@ window.XI18N=(function(){
       <p class="lede">電腦上用滑鼠拖曳模型；手機上先點一下模型，再用手指轉。</p>
       <ul class="palette" aria-label="本章顏色約定">
         <li class="palette-h">這一章的顏色都照這個約定</li>
+        <li><i style="background:var(--c-metal)"></i><span><b>金屬灰</b>　實心金屬・單晶棒・探針</span></li>
         <li><i style="background:var(--c-corner)"></i><span><b>藍</b>　基底原子・A 層</span></li>
         <li><i style="background:var(--c-body)"></i><span><b>橘</b>　溶質原子・多出來的半片原子面・B 層</span></li>
         <li><i style="background:var(--c-face)"></i><span><b>綠</b>　第三種元素・C 層</span></li>
@@ -1045,7 +1054,7 @@ window.XI18N=(function(){
 25:`
         <span><i style="background:var(--ghost3d)"></i>液體原子（沒有秩序，一直在動）</span>
         <span><i style="background:var(--c-corner)"></i>固體原子（排成晶格）</span>
-        <span><i class="sq" style="background:var(--accent)"></i>模壁</span>
+        <span><i class="sq" style="background:var(--c-metal)"></i>模壁</span>
       `,
 26:`晶核出現在哪裡`,
 27:`少數幾個晶核`,
@@ -1074,12 +1083,12 @@ window.XI18N=(function(){
       <li>等軸晶出現在晶核多的地方，例如模壁。柱狀晶順著熱流方向長。</li>
     </ul>
   `,
-36:`<p class="unit-no">02</p><h2>晶核為什麼要夠大</h2><p class="unit-tag">ΔG<sub>T</sub> ＝ 體積項 ＋ 表面項</p>`,
+36:`<p class="unit-no">02</p><h2>晶核為什麼要夠大</h2><p class="unit-tag">\\(\\Delta G_T = \\text{體積項} + \\text{表面項}\\)</p>`,
 37:`
     <p>溫度低於熔點時，固體的能量比較低，照理說液體應該立刻凝固。實際上不會，因為小晶體得先付出表面的代價。</p>
     <dl class="defs">
-      <dt>體積項<small>負值</small></dt><dd>每一小塊液體變成固體都會放出能量。半徑 r 的球放出 (4/3)πr³ · ΔG<sub>v</sub>，其中 ΔG<sub>v</sub> 是負的。</dd>
-      <dt>表面項<small>正值</small></dt><dd>固體和液體之間多出一層新界面，每單位面積要花能量 γ。同一顆球要花 4πr² · γ。</dd>
+      <dt>體積項<small>負值</small></dt><dd>每一小塊液體變成固體都會放出能量。半徑 \\(r\\) 的球放出 \\(\\frac{4}{3}\\pi r^3\\,\\Delta G_v\\)，其中 \\(\\Delta G_v\\) 是負的。</dd>
+      <dt>表面項<small>正值</small></dt><dd>固體和液體之間多出一層新界面，每單位面積要花能量 γ。同一顆球要花 \\(4\\pi r^2\\gamma\\)。</dd>
     </dl>
     <p>很小的原子團幾乎全是表面，代價比較大，所以會再溶回去。這種原子團叫<span class="term">晶胚</span>。體積隨 r³ 增加，表面只隨 r² 增加，超過某個大小之後就是賺的，原子團會一直長下去。這個大小叫<span class="term">臨界半徑 r*</span>，比 r* 大的原子團才算晶核。</p>
     <p>溫度比熔點低得越多，ΔG<sub>v</sub> 越負，r* 就越小。比熔點低多少度，叫做<span class="term">過冷度 ΔT</span>。拉動兩支滑桿，模型和曲線講的是同一件事。</p>
@@ -1098,29 +1107,29 @@ window.XI18N=(function(){
 45:`原子團的自由能對半徑的關係`,
 46:`<span class="key-tag">公式</span>
     <dl>
-      <dt>總能量變化</dt><dd><span class="idx wrap">ΔG<sub>T</sub> = (4/3)πr³ ΔG<sub>v</sub> + 4πr² γ</span></dd>
-      <dt>臨界半徑</dt><dd><span class="idx wrap">r* = −2γ / ΔG<sub>v</sub> = 2γ T<sub>m</sub> / (ΔH<sub>f</sub> ΔT)</span>，由 d(ΔG<sub>T</sub>)/dr = 0 得到</dd>
-      <dt>能量障礙</dt><dd><span class="idx wrap">ΔG* = 16πγ³ / (3 ΔG<sub>v</sub>²)</span></dd>
-      <dt>驅動力</dt><dd>過冷度不大時 <span class="idx wrap">ΔG<sub>v</sub> ≈ −ΔH<sub>f</sub> ΔT / T<sub>m</sub></span>。ΔH<sub>f</sub> 是每單位體積的熔化潛熱。</dd>
+      <dt>總能量變化</dt><dd>\\(\\Delta G_T = \\frac{4}{3}\\pi r^3 \\Delta G_v + 4\\pi r^2 \\gamma\\)</dd>
+      <dt>臨界半徑</dt><dd>\\(r^* = \\frac{-2\\gamma}{\\Delta G_v} = \\frac{2\\gamma T_m}{\\Delta H_f\\,\\Delta T}\\)，由 \\(d(\\Delta G_T)/dr = 0\\) 得到</dd>
+      <dt>能量障礙</dt><dd>\\(\\Delta G^* = \\frac{16\\pi\\gamma^3}{3\\,\\Delta G_v^2}\\)</dd>
+      <dt>驅動力</dt><dd>過冷度不大時 \\(\\Delta G_v \\approx -\\frac{\\Delta H_f\\,\\Delta T}{T_m}\\)。ΔH<sub>f</sub> 是每單位體積的熔化潛熱。</dd>
     </dl>
   `,
-47:`<p class="unit-no">03</p><h2>在表面上成核</h2><p class="unit-tag">ΔG*<sub>het</sub> = ΔG*<sub>hom</sub> · f(θ)</p>`,
+47:`<p class="unit-no">03</p><h2>在表面上成核</h2><p class="unit-tag">\\(\\Delta G^*_\\text{het} = \\Delta G^*_\\text{hom} \\cdot f(\\theta)\\)</p>`,
 48:`
     <p>上一單元假設晶核獨自在液體中間形成，這叫<span class="term">均質成核</span>，銅需要兩百多度的過冷才辦得到。真實的鑄件只過冷幾度就開始凝固，因為晶核長在現成的東西上：模壁、不溶的雜質、晶粒細化劑。這叫<span class="term">異質成核</span>，被借用的表面叫<span class="term">成核劑</span>。</p>
     <p>長在表面上的晶核是從球切下來的一塊球冠。它的曲率半徑和完整的球一樣是 r*，原子數卻少很多，所以需要碰巧湊在一起的原子少很多。</p>
-    <p>球還剩多少，看固體和表面之間的<span class="term">接觸角 θ</span>。這個角度由三種界面能的平衡決定（楊氏方程式）：<span class="idx wrap">γ<sub>na–L</sub> = γ<sub>na–S</sub> + γ<sub>SL</sub> cos θ</span>。固體越容易潤濕成核劑，θ 越小，球冠越扁。這裡的界面能和表面張力是同一個量：每單位面積的能量，等於每單位邊長上的力。</p>
+    <p>球還剩多少，看固體和表面之間的<span class="term">接觸角 θ</span>。這個角度由三種界面能的平衡決定（楊氏方程式）：\\(\\gamma_\\text{na–L} = \\gamma_\\text{na–S} + \\gamma_{SL}\\cos\\theta\\)。固體越容易潤濕成核劑，θ 越小，球冠越扁。這裡的界面能和表面張力是同一個量：每單位面積的能量，等於每單位邊長上的力。</p>
   `,
 49:`
         <span><i style="background:var(--c-corner)"></i>球冠形晶核的原子</span>
         <span><i style="background:var(--c-plane);opacity:.45"></i>同樣半徑 r* 的完整球</span>
-        <span><i class="sq" style="background:var(--ghost3d)"></i>成核劑（模壁、雜質）</span>
+        <span><i class="sq" style="background:var(--c-metal)"></i>成核劑（模壁、雜質）</span>
       `,
 50:`接觸角 θ`,
 51:`接觸角`,
 52:`<span class="key-tag">重點</span>
     <ul>
-      <li>形狀因子：<span class="idx wrap">f(θ) = (2 − 3 cos θ + cos³ θ) / 4</span>，從 0（θ = 0°）到 1（θ = 180°）。</li>
-      <li>均質和異質成核的 r* 相同。異質晶核的原子數比較少，N*<sub>het</sub> = N*<sub>hom</sub> · f(θ)；能量障礙也比較低，ΔG*<sub>het</sub> = ΔG*<sub>hom</sub> · f(θ)。</li>
+      <li>形狀因子：\\(f(\\theta) = \\frac{2 - 3\\cos\\theta + \\cos^3\\theta}{4}\\)，從 0（θ = 0°）到 1（θ = 180°）。</li>
+      <li>均質和異質成核的 r* 相同。異質晶核的原子數比較少，\\(N^*_\\text{het} = N^*_\\text{hom} \\cdot f(\\theta)\\)；能量障礙也比較低，\\(\\Delta G^*_\\text{het} = \\Delta G^*_\\text{hom} \\cdot f(\\theta)\\)。</li>
       <li>θ = 180° 時固體完全不潤濕表面，表面幫不上忙。</li>
     </ul>
   `,
@@ -1152,16 +1161,16 @@ window.XI18N=(function(){
   `,
 56:`<span class="h3-no">4-1</span>混合很多種元素：組態熵`,
 57:`
-    <p>能不能混合看 <span class="idx wrap">ΔG<sub>mix</sub> = ΔH<sub>mix</sub> − T ΔS<sub>mix</sub></span>。原子的排法越多，熵 ΔS<sub>mix</sub> 越大，混合狀態的自由能越低。n 種元素等量混合時，光是排列方式帶來的熵就是 <span class="idx wrap">ΔS<sub>conf</sub> = R ln n</span>，R = 8.31 J/mol·K。</p>
+    <p>能不能混合看 \\(\\Delta G_\\text{mix} = \\Delta H_\\text{mix} - T\\Delta S_\\text{mix}\\)。原子的排法越多，熵 ΔS<sub>mix</sub> 越大，混合狀態的自由能越低。n 種元素等量混合時，光是排列方式帶來的熵就是 \\(\\Delta S_\\text{conf} = R\\ln n\\)，\\(R = 8.31\\ \\text{J/(mol}\\cdot\\text{K)}\\)。</p>
     <p><span class="term">高熵合金</span>（HEA）至少有 5 種主要元素，每一種佔 5 到 35 原子百分比。這時熵夠大，合金傾向形成單一的固溶體，而不是分成好幾種化合物。</p>
-    <p>各元素不等量時，公式是 <span class="idx wrap">ΔS<sub>conf</sub> = −R Σ x<sub>i</sub> ln x<sub>i</sub></span>，x<sub>i</sub> 是每種元素的原子分率。照這個標準，傳統合金大多是低熵：七三黃銅 0.61R，304 不鏽鋼 0.96R。Inconel 718 這類鎳基超合金到 1.31R，算中熵。</p>
+    <p>各元素不等量時，公式是 \\(\\Delta S_\\text{conf} = -R\\sum x_i\\ln x_i\\)，x<sub>i</sub> 是每種元素的原子分率。照這個標準，傳統合金大多是低熵：七三黃銅 0.61R，304 不鏽鋼 0.96R。Inconel 718 這類鎳基超合金到 1.31R，算中熵。</p>
   `,
 58:`元素數目 n`,
 59:`元素數目`,
 60:`重新打散原子`,
 61:`<span class="key-tag">四個核心效應</span>
     <dl>
-      <dt>高熵效應</dt><dd>T ΔS<sub>mix</sub> 很大，把 ΔG<sub>mix</sub> 壓低，有利於形成固溶體。</dd>
+      <dt>高熵效應</dt><dd>\\(T\\Delta S_\\text{mix}\\) 很大，把 \\(\\Delta G_\\text{mix}\\) 壓低，有利於形成固溶體。</dd>
       <dt>遲緩擴散</dt><dd>相變進行得慢，析出物停留在奈米到次微米大小。</dd>
       <dt>晶格扭曲</dt><dd>大小不同的原子共用一套晶格，導電和導熱都變差。</dd>
       <dt>雞尾酒效應</dt><dd>元素之間互相作用，合金可能出現超過單純平均的性質。</dd>
@@ -1182,7 +1191,7 @@ window.XI18N=(function(){
 68:`四面體`,
 69:` 真實大小的硬球`,
 70:` 顯示晶胞裡所有這種間隙`,
-71:`<p class="unit-no">05</p><h2>點缺陷</h2><p class="unit-tag">n<sub>v</sub> / N = C · exp(−E<sub>v</sub> / kT)</p>`,
+71:`<p class="unit-no">05</p><h2>點缺陷</h2><p class="unit-tag">\\(n_v / N = C\\exp(-E_v / kT)\\)</p>`,
 72:`
     <p>真實的晶體沒有完美的。缺陷依照延伸的維度分類：</p>
     <ul>
@@ -1210,13 +1219,13 @@ window.XI18N=(function(){
 80:`法蘭克`,
 81:`<span class="h3-no">5-1</span>空位有多少`,
 82:`
-    <p>空位是晶體唯一甩不掉的缺陷。產生一個空位要花能量 E<sub>v</sub>，大約 1 eV；但有幾個空位會讓熵變大，所以只要溫度高於絕對零度，就一定有空位。空位的比例隨溫度急遽上升：<span class="idx wrap">n<sub>v</sub> / N = C · exp(−E<sub>v</sub> / kT)</span>，其中 n<sub>v</sub> 是空位數，N 是原子位置數，k = 8.62 × 10⁻⁵ eV/K。</p>
+    <p>空位是晶體唯一甩不掉的缺陷。產生一個空位要花能量 E<sub>v</sub>，大約 1 eV；但有幾個空位會讓熵變大，所以只要溫度高於絕對零度，就一定有空位。空位的比例隨溫度急遽上升：\\(\\frac{n_v}{N} = C\\exp\\!\\left(-\\frac{E_v}{kT}\\right)\\)，其中 \\(n_v\\) 是空位數，\\(N\\) 是原子位置數，\\(k = 8.62\\times 10^{-5}\\ \\text{eV/K}\\)。</p>
   `,
 83:`溫度 T`,
 84:`溫度`,
 85:`形成能 E<sub>v</sub>`,
 86:`空位形成能`,
-87:`<p class="unit-no">06</p><h2>差排：線缺陷</h2><p class="unit-tag">刃：b ⟂ 差排線　螺旋：b ∥ 差排線</p>`,
+87:`<p class="unit-no">06</p><h2>差排：線缺陷</h2><p class="unit-tag">刃：\\(\\mathbf{b} \\perp \\text{差排線}\\)　螺旋：\\(\\mathbf{b} \\parallel \\text{差排線}\\)</p>`,
 88:`
     <p>要把金屬弄彎，晶體的一部分得滑過另一部分。如果整個原子面必須同時滑動，面上所有的鍵要在同一瞬間斷開，金屬會比實際上強得多。真實的晶體一次只滑一排。已經滑過的區域和還沒滑的區域之間有一條分界線，這條線就是<span class="term">差排</span>。差排在凝固時產生，塑性變形時產生，空位聚集崩塌時也會產生。</p>
     <dl class="defs">
@@ -1254,6 +1263,7 @@ window.XI18N=(function(){
     <p>用拉應力 σ 拉一顆晶體，只有一部分會變成某個滑移系統上的剪應力。有多少由兩個角度決定：拉力和滑移面法線的夾角 φ，以及拉力和滑移方向的夾角 λ。</p>
   `,
 102:`
+        <span><i class="sq" style="background:var(--c-metal)"></i>單晶棒</span>
         <span><i class="sq" style="background:var(--accent)"></i>拉力 F</span>
         <span><i class="sq" style="background:var(--c-plane)"></i>滑移面和它的法線 n</span>
         <span><i class="sq" style="background:var(--hi)"></i>滑移方向</span>
@@ -1269,8 +1279,8 @@ window.XI18N=(function(){
 111:`Ti，純度 99.9% <small>90.1 MPa</small>`,
 112:`<span class="key-tag">施密特定律</span>
     <ul>
-      <li><span class="idx wrap">τ<sub>r</sub> = (F cos λ) / (A<sub>0</sub> / cos φ) = σ cos λ cos φ</span>。τ<sub>r</sub> 達到 CRSS 就開始滑移。</li>
-      <li>cos λ cos φ 最大是 0.5，出現在 φ = λ = 45°。和拉力夾 45° 的面最先滑移。</li>
+      <li>\\(\\tau_r = \\frac{F\\cos\\lambda}{A_0 / \\cos\\phi} = \\sigma\\cos\\lambda\\cos\\phi\\)。\\(\\tau_r\\) 達到 CRSS 就開始滑移。</li>
+      <li>\\(\\cos\\lambda\\cos\\phi\\) 最大是 0.5，出現在 \\(\\phi = \\lambda = 45^\\circ\\)。和拉力夾 \\(45^\\circ\\) 的面最先滑移。</li>
       <li>只多一點點雜質，鈦的 CRSS 就從 13.7 升到 90.1 MPa。溶質原子會釘住差排。</li>
     </ul>
   `,
@@ -1309,20 +1319,20 @@ window.XI18N=(function(){
 125:`雙晶`,
 126:`<span class="key-tag">重點</span>
     <ul>
-      <li>小角度傾斜晶界：差排間距 <span class="idx wrap">D = b / θ</span>（θ 用弧度）。傾斜角越大，間距越小，差排密度越高。</li>
+      <li>小角度傾斜晶界：差排間距 \\(D = b / \\theta\\)（θ 用弧度）。傾斜角越大，間距越小，差排密度越高。</li>
       <li>雙晶：<span class="idx wrap">ABCABC<b style="color:var(--hi)">A</b>CBA<b style="color:var(--hi)">C</b>AB</span>。順序在每個標紅的那一層反轉。</li>
       <li>投影片介紹了布滿共格雙晶界的銅奈米線（Huang 等人，2018）。雙晶界排得越密，表面的原子台階越少，表面變成低指數晶面組成的鋸齒狀小平面。在 TEM 下，放在空氣中一年看起來沒有變化；奈米晶的銅線幾天內就出現孔洞。</li>
     </ul>
   `,
-127:`<p class="unit-no">08</p><h2>晶粒大小與強度</h2><p class="unit-tag">N = 2<sup>n−1</sup>　σ<sub>y</sub> = σ<sub>0</sub> + k / √d</p>`,
+127:`<p class="unit-no">08</p><h2>晶粒大小與強度</h2><p class="unit-tag">\\(N = 2^{n-1}\\)　\\(\\sigma_y = \\sigma_0 + k/\\sqrt{d}\\)</p>`,
 128:`
     <p>要在光學顯微鏡下看到晶粒，試片得先研磨、拋光到平整，再用化學藥品腐蝕。腐蝕液侵蝕晶界比晶粒內部快，在每條晶界留下一道小溝。溝會把光散射到鏡頭外，晶界看起來就是一條暗線。方向不同的晶粒被腐蝕的快慢也不同，所以有些晶粒看起來比較暗。</p>
     <p>晶粒大小用兩個數字描述。</p>
     <dl class="defs">
-      <dt>ASTM 晶粒度號數 n</dt><dd>在 100 倍的顯微照片上，數一平方英吋裡有幾顆晶粒。如果是 N 顆，那麼 <span class="idx wrap">N = 2<sup>n−1</sup></span>。n 越大，晶粒越細。</dd>
-      <dt>平均晶粒直徑 d</dt><dd>在照片上畫一條已知長度的線，數它穿過幾顆晶粒。每單位長度穿過 n<sub>L</sub> 顆、放大倍率 M，則 <span class="idx wrap">d = C / (n<sub>L</sub> M)</span>，C = 1.5。</dd>
+      <dt>ASTM 晶粒度號數 n</dt><dd>在 100 倍的顯微照片上，數一平方英吋裡有幾顆晶粒。如果是 N 顆，那麼 \\(N = 2^{n-1}\\)。n 越大，晶粒越細。</dd>
+      <dt>平均晶粒直徑 d</dt><dd>在照片上畫一條已知長度的線，數它穿過幾顆晶粒。每單位長度穿過 n<sub>L</sub> 顆、放大倍率 M，則 \\(d = \\frac{C}{n_L M}\\)，C = 1.5。</dd>
     </dl>
-    <p>晶界會擋住差排，因為滑移面到了隔壁晶粒就接不下去。晶粒越小，單位體積裡的晶界面積越多，金屬越強。<span class="term">霍爾–貝曲方程式</span>描述這個關係：<span class="idx wrap">σ<sub>y</sub> = σ<sub>0</sub> + k / √d</span>。許多方向隨機的小晶粒，也讓材料在每個方向的性質都一樣。</p>
+    <p>晶界會擋住差排，因為滑移面到了隔壁晶粒就接不下去。晶粒越小，單位體積裡的晶界面積越多，金屬越強。<span class="term">霍爾–貝曲方程式</span>描述這個關係：\\(\\sigma_y = \\sigma_0 + \\frac{k}{\\sqrt{d} }\\)。許多方向隨機的小晶粒，也讓材料在每個方向的性質都一樣。</p>
   `,
 129:`模擬的金屬腐蝕後顯微照片，上面有一條測試線`,
 130:`
@@ -1354,8 +1364,8 @@ window.XI18N=(function(){
   `,
 140:`<span class="h3-no">9-1</span>電子為什麼看得比光清楚`,
 141:`
-    <p>電子也是波，波長是 <span class="idx wrap">λ = h / p = h / √(2mE)</span>，所以加速電壓越高，波長越短。SEM 讓電子束掃過一小塊區域，再把訊號畫在大得多的螢幕上。放大倍率就是螢幕的寬度除以掃描區域的寬度。10 cm 的螢幕顯示 10 µm 的掃描範圍，就是一萬倍。</p>
-    <p>TEM 的解析度到不了電子的波長，因為磁透鏡離完美還很遠。解析度大約是 <span class="idx wrap">Δx = 0.6 C<sub>s</sub><sup>1/4</sup> λ<sup>3/4</sup></span>，C<sub>s</sub> 代表透鏡的球面像差。100 keV 時大約 2 Å，還是足以看到一排排原子。</p>
+    <p>電子也是波，波長是 \\(\\lambda = \\frac{h}{p} = \\frac{h}{\\sqrt{2mE} }\\)，所以加速電壓越高，波長越短。SEM 讓電子束掃過一小塊區域，再把訊號畫在大得多的螢幕上。放大倍率就是螢幕的寬度除以掃描區域的寬度。10 cm 的螢幕顯示 10 µm 的掃描範圍，就是一萬倍。</p>
+    <p>TEM 的解析度到不了電子的波長，因為磁透鏡離完美還很遠。解析度大約是 \\(\\Delta x = 0.6\\,C_s^{1/4}\\lambda^{3/4}\\)，C<sub>s</sub> 代表透鏡的球面像差。100 keV 時大約 2 Å，還是足以看到一排排原子。</p>
   `,
 142:`加速電壓`,
 143:`加速電壓`,
@@ -1375,28 +1385,26 @@ window.XI18N=(function(){
 155:`
   <span class="lbl">資料來源</span>
   <p>國立清華大學「材料科學與工程導論（一）」第 4 章投影片；W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering</i>, 6th ed., McGraw-Hill, 2019。1-1 節與第 2、3 單元用的銅的數值（T<sub>m</sub> = 1083 °C、ΔH<sub>f</sub> = 1826 J/cm³、γ = 177 × 10⁻⁷ J/cm²、最大過冷度 236 K）、第 8 單元的霍爾–貝曲常數、第 4 單元鐵的間隙大小，取自課本，不在投影片裡。</p>
-  <span class="lbl">關於模型</span>
-  <p>差排模型把簡單立方晶體的原子，照彈性體中一條直線差排的位移場移動。晶界、點缺陷和 STM 的模型是用硬球畫的幾何示意，表達原子待在哪裡，不是精確的鬆弛後位置。</p>
   <span class="lbl">備註</span>
-  <p>投影片第 66 頁在 λ = h / √(2mE) 旁邊寫 100 keV 電子的 λ = 0.037 Å。用這條公式算出來是 0.0388 Å；0.0370 Å 是加上相對論修正後的值，在這個能量下修正不能忽略。</p>
+  <p>投影片第 66 頁在 \\(\\lambda = h/\\sqrt{2mE}\\) 旁邊寫 100 keV 電子的 \\(\\lambda = 0.037\\text{ \\AA}\\)。用這條公式算出來是 0.0388 Å；0.0370 Å 是加上相對論修正後的值，在這個能量下修正不能忽略。</p>
 `,
 156:`<span class="h3-no">1-1</span><span>液體為什麼要比 T<sub>m</sub> 更冷：驅動力</span>`,
 157:`
-    <p>乾淨瓶子裝的純水放進冷凍庫，低於 0 °C 還可以是液體；拿出來敲一下，幾秒內就結成冰。很小的純水滴甚至能冷到大約 −40 °C 才結冰。低於熔點還沒凝固的液體叫做<span class="term">過冷</span>液體，比熔點低多少度叫<span class="term">過冷度 ΔT = T<sub>m</sub> − T</span>。要知道過冷為什麼重要，得比較兩個相的自由能。</p>
-    <p>普化學過：溫度和壓力固定時，吉布斯自由能 <span class="idx wrap">G = H − TS</span> 比較低的相比較穩定。把固體和液體的 G 對溫度 T 作圖，在 T<sub>m</sub> 附近兩條都很接近直線。</p>
+    <p>乾淨瓶子裝的純水放進冷凍庫，低於 0 °C 還可以是液體；拿出來敲一下，幾秒內就結成冰。很小的純水滴甚至能冷到大約 −40 °C 才結冰。低於熔點還沒凝固的液體叫做<span class="term">過冷</span>液體，比熔點低多少度叫<span class="term">過冷度 \\(\\Delta T = T_m - T\\)</span>。要知道過冷為什麼重要，得比較兩個相的自由能。</p>
+    <p>普化學過：溫度和壓力固定時，吉布斯自由能 \\(G = H - TS\\) 比較低的相比較穩定。把固體和液體的 G 對溫度 T 作圖，在 T<sub>m</sub> 附近兩條都很接近直線。</p>
     <dl class="defs">
       <dt>兩條線都往下斜</dt><dd>溫度越高，−TS 這一項越負。每條線的斜率就是 −S。</dd>
       <dt>液體那條比較陡</dt><dd>液體的原子排得亂，熵比固體大。</dd>
       <dt>兩條線在 T<sub>m</sub> 相交</dt><dd>交點上兩相的 G 一樣，ΔG = 0，可以共存。高於 T<sub>m</sub>，液體的線比較低，液體穩定；低於 T<sub>m</sub>，固體的線比較低。</dd>
     </dl>
-    <p>在 T<sub>m</sub>，ΔG = ΔH<sub>f</sub> − T<sub>m</sub>ΔS = 0，所以 ΔS = ΔH<sub>f</sub> / T<sub>m</sub>。普化算沸點用的 T<sub>b</sub> = ΔH<sub>vap</sub> / ΔS<sub>vap</sub> 是同一步。低於 T<sub>m</sub> 時，兩條線之間的距離就是凝固的驅動力。兩條相交的直線，離交點越遠分得越開，距離和離交點多遠成正比：距離＝斜率差 × ΔT，也就是 ΔS · ΔT。把 ΔS 代進去，就是投影片上的公式。拖動溫度，看這段距離怎麼變。</p>
+    <p>在 \\(T_m\\)，\\(\\Delta G = \\Delta H_f - T_m\\Delta S = 0\\)，所以 \\(\\Delta S = \\Delta H_f / T_m\\)。普化算沸點用的 \\(T_b = \\Delta H_\\text{vap} / \\Delta S_\\text{vap}\\) 是同一步。低於 \\(T_m\\) 時，兩條線之間的距離就是凝固的驅動力。兩條相交的直線，離交點越遠分得越開，距離和離交點多遠成正比：距離＝斜率差 × \\(\\Delta T\\)，也就是 \\(\\Delta S \\cdot \\Delta T\\)。把 ΔS 代進去，就是投影片上的公式。拖動溫度，看這段距離怎麼變。</p>
   `,
 158:`<span class="lbl">打個比方</span><p>兩條路從同一個路口出發，一條比較陡。在路口兩條一樣高；往前走 ΔT，高度就差（坡度差）× ΔT。走得越遠，差得越多。</p>`,
 159:`銅的固體與液體自由能對溫度的關係`,
 160:`
         <span><i class="sq" style="background:var(--c-corner)"></i>G<sub>S</sub>，固體</span>
         <span><i class="sq" style="background:var(--edge3d)"></i>G<sub>L</sub>，液體</span>
-        <span><i class="sq" style="background:var(--accent)"></i>兩線之間的距離 = |ΔG<sub>v</sub>|</span>
+        <span><i class="sq" style="background:var(--accent)"></i>兩線之間的距離 = \\(|\\Delta G_v|\\)</span>
       `,
 161:`溫度 T`,
 162:`溫度`,
@@ -1404,8 +1412,8 @@ window.XI18N=(function(){
 164:`<span class="key-tag">重點</span>
     <ul>
       <li>G 比較低的相比較穩定。固體和液體的 G 線在 T<sub>m</sub> 相交；液體的熵比較大，所以那條線比較陡。</li>
-      <li>在 T<sub>m</sub>：ΔS = ΔH<sub>f</sub> / T<sub>m</sub>。低於 T<sub>m</sub>：<span class="idx wrap">|ΔG<sub>v</sub>| ≈ ΔS · ΔT = ΔH<sub>f</sub> ΔT / T<sub>m</sub></span>。驅動力和過冷度成正比。</li>
-      <li>注意正負號。投影片寫 ΔG<sub>v</sub> ≈ ΔH<sub>f</sub> ΔT / T<sub>m</sub>，是距離的大小，潛熱 ΔH<sub>f</sub> 取正值。從液體變固體，ΔG<sub>v</sub> = G<sub>S</sub> − G<sub>L</sub> 是負的，所以第 2 單元寫成 ΔG<sub>v</sub> ≈ −ΔH<sub>f</sub> ΔT / T<sub>m</sub>。</li>
+      <li>在 \\(T_m\\)：\\(\\Delta S = \\Delta H_f / T_m\\)。低於 \\(T_m\\)：\\(|\\Delta G_v| \\approx \\Delta S \\cdot \\Delta T = \\frac{\\Delta H_f\\,\\Delta T}{T_m}\\)。驅動力和過冷度成正比。</li>
+      <li>注意正負號。投影片寫 \\(\\Delta G_v \\approx \\Delta H_f\\,\\Delta T / T_m\\)，是距離的大小，潛熱 \\(\\Delta H_f\\) 取正值。從液體變固體，\\(\\Delta G_v = G_S - G_L\\) 是負的，所以第 2 單元寫成 \\(\\Delta G_v \\approx -\\Delta H_f\\,\\Delta T / T_m\\)。</li>
       <li>注意單位。這裡的 ΔH<sub>f</sub> 是每單位體積（J/cm³），算出來的 ΔG<sub>v</sub> 也是 J/cm³。投影片上「熔化熵 ≈ R」是同一個熵，只是改成每莫耳來算。</li>
       <li>畫成直線，等於假設 ΔH 和 ΔS 不隨溫度變；ΔT 比 T<sub>m</sub> 小很多時成立。光有驅動力，液體還是不會凝固，第 2 單元說明新晶體得先付出什麼代價。</li>
     </ul>
@@ -1414,6 +1422,7 @@ window.XI18N=(function(){
 166:`第 2 章・原子與鍵結`,
 167:`第 5 章・擴散`,
 169:`第 6 章・機械性質`,
+170:`第 7 章・斷裂、疲勞、潛變`,
 168:`<a href="ch5.html">下一章，第 5 章：固體中的擴散 3D 教室 →</a>`
   }, KEY='xtal-lang';
   function stored(){try{return localStorage.getItem(KEY)==='zh'?'zh':'en'}catch(e){return 'en'}}
@@ -1429,8 +1438,10 @@ window.XI18N=(function(){
   return {stored:stored,save:save,apply:apply};
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="ch4.js?v=20261026-1"></script>
+<script src="ch4.js?v=20261205-1"></script>
 
 </body></html>

@@ -444,6 +444,23 @@
     return out;
   }
   const slide = (id, f) => { const e = $(id); e.addEventListener('input', f); return e; };
+  /* formulas: KaTeX renders \( … \) in the static text, and TeX`…` / TeXd`…` (display size) in generated text */
+  const tex = (t, disp) => (typeof katex === 'undefined' ? t : katex.renderToString((disp ? '\\displaystyle ' : '') + t, { throwOnError: false }));
+  const TeX = (str, ...v) => tex(String.raw(str, ...v)), TeXd = (str, ...v) => tex(String.raw(str, ...v), true);
+  const sciT = (x, d = 2) => {
+    if (!x) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x))), m = (x / 10 ** e).toFixed(d);
+    if (Math.abs(+m) >= 10) { e++; m = (x / 10 ** e).toFixed(d); }
+    return e === 0 ? m : `${m}\\times10^{${e}}`;
+  };
+  const renderTeX = (root = document.body) => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false
+      });
+    }
+  };
 
   /* =====================================================================
      Dislocation in a simple cubic block (hero and unit 06)
@@ -467,6 +484,29 @@
     cloud(g, host, 0.47, COL.corner); cloud(g, extra, 0.47, COL.body);
     return W;
   }
+
+  const METAL = '#8E98A4';
+  let ENV;
+  function metalEnv() {
+    if (ENV !== undefined) return ENV;
+    ENV = null;
+    if (!GL) return ENV;
+    try {
+      const sc = new THREE.Scene(), sg = new THREE.SphereGeometry(10, 32, 16), cols = [], P = sg.attributes.position;
+      const lo = new THREE.Color('#404954'), mid = new THREE.Color('#737d89'), hiC = new THREE.Color('#a2acb8'), c = new THREE.Color();
+      for (let i = 0; i < P.count; i++) { const t = P.getZ(i) / 10; if (t < 0) c.copy(mid).lerp(lo, Math.min(1, -t * 1.6)); else c.copy(mid).lerp(hiC, Math.min(1, t * 1.3)); cols.push(c.r, c.g, c.b); }
+      sg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      sc.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+      const pm = new THREE.PMREMGenerator(GL); ENV = pm.fromScene(sc, 0.12).texture; pm.dispose(); sg.dispose();
+    } catch (e) { ENV = null; }
+    return ENV;
+  }
+  function metalize(mat, o = {}) {
+    mat.metalness = o.metalness ?? 0.18; mat.roughness = o.rough ?? 0.78;
+    const env = metalEnv(); if (env) { mat.envMap = env; mat.envMapIntensity = o.env ?? 0.25; }
+    mat.needsUpdate = true; return mat;
+  }
+  const mMetal = (color, o = {}) => metalize(mStd(color, o), o);
 
   function heroScene() {
     const v = new Viewer($('#v-hero'), { view: [0.5, -1, 0.42], label: () => tx('Hard-sphere model of a crystal with an edge dislocation', '含有一條刃差排的晶體硬球模型'), clear: 0 });
@@ -534,7 +574,7 @@
         x.fill();
       }
       x.globalAlpha = 1;
-      x.strokeStyle = T.accent; x.lineWidth = 5; x.beginPath(); x.moveTo(2.5, 0); x.lineTo(2.5, H - 2.5); x.lineTo(W - 2.5, H - 2.5); x.lineTo(W - 2.5, 0); x.stroke();
+      x.strokeStyle = METAL; x.lineWidth = 6; x.beginPath(); x.moveTo(2.5, 0); x.lineTo(2.5, H - 2.5); x.lineTo(W - 2.5, H - 2.5); x.lineTo(W - 2.5, 0); x.stroke();
       M.frac = solid / Math.max(1, M.atoms.length);
     }
     function text() {
@@ -637,7 +677,7 @@
       const dTs = c.dT < 0 ? `(−${-c.dT})` : `${c.dT}`;
       $('#dg-T-v').textContent = c.t + ' K';
       const st = c.dT > 0 ? 'S' : c.dT < 0 ? 'L' : '0';
-      const eq = `ΔS = ΔH<sub>f</sub> / T<sub>m</sub> = 1826 / 1356 = ${s.toFixed(2)} J/(cm³·K)<br>ΔG<sub>v</sub> ≈ −ΔS · ΔT = −${s.toFixed(2)} × ${dTs} = ${minus(c.Gv)} J/cm³`;
+      const eq = `${TeXd`\Delta S = \frac{\Delta H_f}{T_m} = \frac{1826}{1356} = ${s.toFixed(2)}\ \text{J/(cm}^3\cdot\text{K)}`}<br>${TeXd`\Delta G_v \approx -\Delta S\cdot\Delta T = -${s.toFixed(2)}\times ${dTs} = ${minus(c.Gv)}\ \text{J/cm}^3`}`;
       info.innerHTML = tx(`<p>${st === 'S' ? '<span class="pill ok">Solid is stable</span> Below T<sub>m</sub> the solid line is lower. Freezing would lower G by the gap.' : st === 'L' ? '<span class="pill bad">Liquid is stable</span> Above T<sub>m</sub> the liquid line is lower. A solid here would melt.' : '<span class="pill">Equilibrium</span> The lines cross. Solid and liquid can coexist, and nothing drives freezing or melting.'}</p>
         <dl class="stats"><dt>Undercooling ΔT</dt><dd>${minus(c.dT)} K</dd><dt>Driving force ΔG<sub>v</sub></dt><dd>${minus(c.Gv)} J/cm³</dd><dt>ΔG<sub>v</sub> per kelvin of ΔT</dt><dd>−${s.toFixed(2)} J/(cm³·K), at every T</dd></dl>
         <div class="eq">${eq}</div>
@@ -712,11 +752,11 @@
       const cnt = GL && !v.init ? n : Math.round(4 / 3 * Math.PI * c.r ** 3 * 4 / CU.a ** 3) || 1;
       info.innerHTML = tx(`<p>${ok ? '<span class="pill ok">Nucleus</span> Adding atoms now lowers the energy, so this cluster keeps growing.' : '<span class="pill bad">Embryo</span> Adding atoms still raises the energy, so this cluster shrinks and dissolves.'}</p>
         <dl class="stats"><dt>Critical radius r*</dt><dd>${c.rs.toFixed(2)} nm</dd><dt>Atoms in a critical nucleus</dt><dd>about ${Math.round(Ns / 10) * 10}</dd><dt>Energy barrier ΔG*</dt><dd>${c.Gs.toFixed(1)} eV</dd><dt>This cluster</dt><dd>${cnt} atom${cnt > 1 ? 's' : ''}, ΔG = ${c.G(c.r).toFixed(1)} eV</dd></dl>
-        <div class="eq">ΔG<sub>v</sub> = −ΔH<sub>f</sub> ΔT / T<sub>m</sub> = −1826 × ${c.dT} / 1356 = ${c.Gv.toFixed(0)} J/cm³<br>r* = −2γ / ΔG<sub>v</sub> = 2 × 177 × 10⁻⁷ / ${(-c.Gv).toFixed(0)} = ${sci(c.rs * 1e-7, 2)} cm</div>
+        <div class="eq">${TeXd`\Delta G_v = -\frac{\Delta H_f\,\Delta T}{T_m} = -\frac{1826\times ${c.dT}}{1356} = ${c.Gv.toFixed(0)}\ \text{J/cm}^3`}<br>${TeXd`r^* = \frac{-2\gamma}{\Delta G_v} = \frac{2\times 177\times 10^{-7}}{${(-c.Gv).toFixed(0)}} = ${sciT(c.rs * 1e-7, 2)}\ \text{cm}`}</div>
         <p class="note">Copper can be undercooled by at most about 236 K before it nucleates on its own. At that point a critical nucleus is about 1.1 nm in radius.</p>`,
         `<p>${ok ? '<span class="pill ok">晶核</span>　再加原子，能量會下降，所以這個原子團會一直長下去。' : '<span class="pill bad">晶胚</span>　再加原子，能量還在上升，所以這個原子團會縮小、溶回去。'}</p>
         <dl class="stats"><dt>臨界半徑 r*</dt><dd>${c.rs.toFixed(2)} nm</dd><dt>臨界晶核的原子數</dt><dd>約 ${Math.round(Ns / 10) * 10} 個</dd><dt>能量障礙 ΔG*</dt><dd>${c.Gs.toFixed(1)} eV</dd><dt>這個原子團</dt><dd>${cnt} 個原子，ΔG = ${c.G(c.r).toFixed(1)} eV</dd></dl>
-        <div class="eq">ΔG<sub>v</sub> = −ΔH<sub>f</sub> ΔT / T<sub>m</sub> = −1826 × ${c.dT} / 1356 = ${c.Gv.toFixed(0)} J/cm³<br>r* = −2γ / ΔG<sub>v</sub> = 2 × 177 × 10⁻⁷ / ${(-c.Gv).toFixed(0)} = ${sci(c.rs * 1e-7, 2)} cm</div>
+        <div class="eq">${TeXd`\Delta G_v = -\frac{\Delta H_f\,\Delta T}{T_m} = -\frac{1826\times ${c.dT}}{1356} = ${c.Gv.toFixed(0)}\ \text{J/cm}^3`}<br>${TeXd`r^* = \frac{-2\gamma}{\Delta G_v} = \frac{2\times 177\times 10^{-7}}{${(-c.Gv).toFixed(0)}} = ${sciT(c.rs * 1e-7, 2)}\ \text{cm}`}</div>
         <p class="note">銅最多能過冷大約 236 K，再低就會自己成核。這時臨界晶核的半徑大約 1.1 nm。</p>`);
     }
     const draw = canvas2d($('#nu-cv'), paint);
@@ -740,7 +780,7 @@
       const pts = fccPts(CU.a, R * 2, (x, y, z) => z > 0 && x * x + y * y + (z - zc) ** 2 <= R * R, Ra);
       cloud(g, pts, Ra, COL.corner); n = pts.length;
       shell(g, V3(0, 0, zc), R, COL.plane, 0.13);
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.6, 0.16), mStd(T.ghost3d, { opacity: 0.55 })); slab.position.set(0, 0, -0.08); slab.renderOrder = 4; g.add(slab);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.6, 0.16), mMetal(METAL, { opacity: 0.72 })); slab.position.set(0, 0, -0.08); slab.renderOrder = 4; g.add(slab);
     };
     function text() {
       const d = +th.value, t = d * D2R, ft = f(t), N = 4 / 3 * Math.PI * R ** 3 * 4 / CU.a ** 3, cnt = v && !v.init ? n : Math.round(N * ft);
@@ -778,11 +818,11 @@
       const cls = n >= 5 ? tx('high entropy', '高熵') : n >= 3 ? tx('medium entropy', '中熵') : tx('low entropy', '低熵');
       legend.innerHTML = C.slice(0, n).map((c, i) => `<span><i style="background:${c}"></i>${tx('Element', '元素')} ${i + 1}${n > 1 ? `, ${(100 / n).toFixed(0)}%` : ''}</span>`).join('');
       info.innerHTML = tx(`<h4>${n === 1 ? 'A pure metal' : n + ' elements in equal amounts'}</h4>
-        <div class="eq">ΔS<sub>conf</sub> = R ln ${n} = ${S.toFixed(2)} R = ${(S * 8.31).toFixed(1)} J/mol·K</div>
+        <div class="eq">${TeXd`\Delta S_\text{conf} = R\ln ${n} = ${S.toFixed(2)}\,R = ${(S * 8.31).toFixed(1)}\ \text{J/(mol}\cdot\text{K)}`}</div>
         <p><span class="pill ${n >= 5 ? 'ok' : 'bad'}">${cls}</span> ${n === 1 ? 'Every site holds the same atom. There is only one way to arrange them, so the entropy is zero.' : n >= 5 ? 'Every site could hold any of the elements. The number of arrangements is enormous, and that is what holds the solid solution together.' : 'Low: below 1R. Medium: 1R to 1.5R. High: 1.5R and above, which takes 5 or more elements.'}</p>
         <p class="note">All the atoms are drawn the same size. In a real alloy they differ, which is the lattice distortion effect.</p>`,
         `<h4>${n === 1 ? '純金屬' : n + ' 種元素等量混合'}</h4>
-        <div class="eq">ΔS<sub>conf</sub> = R ln ${n} = ${S.toFixed(2)} R = ${(S * 8.31).toFixed(1)} J/mol·K</div>
+        <div class="eq">${TeXd`\Delta S_\text{conf} = R\ln ${n} = ${S.toFixed(2)}\,R = ${(S * 8.31).toFixed(1)}\ \text{J/(mol}\cdot\text{K)}`}</div>
         <p><span class="pill ${n >= 5 ? 'ok' : 'bad'}">${cls}</span>　${n === 1 ? '每個位置都是同一種原子，排法只有一種，所以熵是零。' : n >= 5 ? '每個位置都可能是任何一種元素，排法多到數不清，固溶體就是靠這個穩定下來。' : '低熵：小於 1R。中熵：1R 到 1.5R。高熵：1.5R 以上，要 5 種以上元素才到得了。'}</p>
         <p class="note">這裡所有原子畫成一樣大。真實合金裡大小不同，這就是晶格扭曲效應。</p>`);
     }
@@ -981,10 +1021,10 @@
     const up = () => {
       const Tk = +T_.value, E = +E_.value, f = Math.exp(-E / (8.617e-5 * Tk));
       $('#pv-T-v').textContent = `${Tk} K (${Tk - 273} °C)`; $('#pv-E-v').textContent = E.toFixed(2) + ' eV';
-      out.innerHTML = tx(`<div class="eq">n<sub>v</sub> / N = exp(−${E.toFixed(2)} / (8.62 × 10⁻⁵ × ${Tk})) = <b>${sci(f)}</b>&emsp;(taking C = 1)</div>
+      out.innerHTML = tx(`<div class="eq">${TeXd`\frac{n_v}{N} = \exp\!\left(-\frac{${E.toFixed(2)}}{8.62\times 10^{-5}\times ${Tk}}\right) = ${sciT(f)}`}&emsp;(taking ${TeX`C = 1`})</div>
         <dl class="stats"><dt>One vacancy for every</dt><dd>${sci(1 / f)} atom sites</dd><dt>In 1 cm³ of copper (8.49 × 10²² atoms)</dt><dd>${sci(f * 8.49e22)} vacancies</dd></dl>
         <p class="note">With E<sub>v</sub> = 1 eV the fraction is 1.6 × 10⁻¹⁷ at 300 K and 9 × 10⁻⁶ at 1000 K, the two values on the slide. Heating by 700 K raises it about 10¹¹ times.</p>`,
-        `<div class="eq">n<sub>v</sub> / N = exp(−${E.toFixed(2)} / (8.62 × 10⁻⁵ × ${Tk})) = <b>${sci(f)}</b>&emsp;（取 C = 1）</div>
+        `<div class="eq">${TeXd`\frac{n_v}{N} = \exp\!\left(-\frac{${E.toFixed(2)}}{8.62\times 10^{-5}\times ${Tk}}\right) = ${sciT(f)}`}　（取 ${TeX`C = 1`}）</div>
         <dl class="stats"><dt>每多少個原子位置有一個空位</dt><dd>${sci(1 / f)}</dd><dt>1 cm³ 的銅（8.49 × 10²² 個原子）</dt><dd>${sci(f * 8.49e22)} 個空位</dd></dl>
         <p class="note">E<sub>v</sub> = 1 eV 時，300 K 是 1.6 × 10⁻¹⁷，1000 K 是 9 × 10⁻⁶，就是投影片上的兩個數字。升溫 700 K，空位比例增加大約 10¹¹ 倍。</p>`);
     };
@@ -1059,8 +1099,10 @@
     const phi = $('#sm-phi'), be = $('#sm-be'), sig = $('#sm-sig'), info = $('#sm-info'), st = { crss: 13.7 };
     v.rebuild = () => {
       v.clear(); const g = v.root, p = +phi.value * D2R, b = +be.value * D2R, R = 0.6, H = 2.4, O = V3(0, 0, 0);
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * H, 48, 1, true), mStd(T.ghost3d, { opacity: 0.22 })); cyl.rotation.x = Math.PI / 2; cyl.material.side = THREE.DoubleSide; g.add(cyl);
-      [-H, H].forEach(z => { const pts = []; for (let i = 0; i <= 48; i++) pts.push(V3(R * Math.cos(i * Math.PI / 24), R * Math.sin(i * Math.PI / 24), z)); g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: T.edge3d }))); });
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * H, 48, 1, true), mMetal(METAL, { opacity: 0.24 }));
+      cyl.material.side = THREE.DoubleSide; cyl.material.depthWrite = false; cyl.renderOrder = 2;
+      cyl.rotation.x = Math.PI / 2; g.add(cyl);
+      [-H, H].forEach(z => { const pts = []; for (let i = 0; i <= 48; i++) pts.push(V3(R * Math.cos(i * Math.PI / 24), R * Math.sin(i * Math.PI / 24), z)); path(g, pts, 0.015, mMetal(METAL)); });
       const el = []; for (let i = 0; i < 48; i++) { const t = i * Math.PI / 24; el.push(V3(R * Math.cos(t), R * Math.sin(t), -Math.tan(p) * R * Math.cos(t))); }
       poly(g, el, COL.plane, 0.5, true);
       const n = V3(Math.sin(p), 0, Math.cos(p)), d = V3(-Math.cos(p), 0, Math.sin(p)).multiplyScalar(Math.cos(b)).add(V3(0, -Math.sin(b), 0)), z = V3(0, 0, 1);
@@ -1076,11 +1118,11 @@
       const p = +phi.value, b = +be.value, s = +sig.value, cl = Math.sin(p * D2R) * Math.cos(b * D2R), lam = Math.acos(cl) / D2R, m = Math.cos(p * D2R) * cl, tau = s * m, go = tau >= st.crss;
       $('#sm-phi-v').textContent = p + '°'; $('#sm-be-v').textContent = b + '°'; $('#sm-sig-v').textContent = s + ' MPa';
       info.innerHTML = tx(`<dl class="stats"><dt>φ (pull to plane normal)</dt><dd>${p}°</dd><dt>λ (pull to slip direction)</dt><dd>${lam.toFixed(1)}°</dd><dt>cos φ cos λ</dt><dd>${m.toFixed(3)}</dd></dl>
-        <div class="eq">τ<sub>r</sub> = σ cos λ cos φ = ${s} × ${m.toFixed(3)} = <b>${tau.toFixed(1)} MPa</b></div>
+        <div class="eq">${TeXd`\tau_r = \sigma\cos\lambda\cos\phi = ${s}\times ${m.toFixed(3)} = ${tau.toFixed(1)}\ \text{MPa}`}</div>
         <p>${go ? `<span class="pill ok">Slips</span> τ<sub>r</sub> has reached the CRSS of ${st.crss} MPa. Dislocations on this slip system start to move.` : `<span class="pill bad">Does not slip</span> τ<sub>r</sub> is below the CRSS of ${st.crss} MPa. ${m > 0.01 ? `Slip would need σ = ${(st.crss / m).toFixed(0)} MPa.` : ''}`}</p>
         <p class="note">φ + λ = 90° only when the slip direction is the steepest line in the plane (second slider at 0°). Turn it and λ grows, so less of the pull acts along the slip direction.</p>`,
         `<dl class="stats"><dt>φ（拉力對滑移面法線）</dt><dd>${p}°</dd><dt>λ（拉力對滑移方向）</dt><dd>${lam.toFixed(1)}°</dd><dt>cos φ cos λ</dt><dd>${m.toFixed(3)}</dd></dl>
-        <div class="eq">τ<sub>r</sub> = σ cos λ cos φ = ${s} × ${m.toFixed(3)} = <b>${tau.toFixed(1)} MPa</b></div>
+        <div class="eq">${TeXd`\tau_r = \sigma\cos\lambda\cos\phi = ${s}\times ${m.toFixed(3)} = ${tau.toFixed(1)}\ \text{MPa}`}</div>
         <p>${go ? `<span class="pill ok">會滑移</span>　τ<sub>r</sub> 達到 CRSS ${st.crss} MPa，這個滑移系統上的差排開始移動。` : `<span class="pill bad">不會滑移</span>　τ<sub>r</sub> 還低於 CRSS ${st.crss} MPa。${m > 0.01 ? `要到 σ = ${(st.crss / m).toFixed(0)} MPa 才會滑。` : ''}`}</p>
         <p class="note">只有滑移方向是面上最陡的那條線時（第二支滑桿在 0°），φ + λ 才等於 90°。把它轉開，λ 變大，拉力沿滑移方向的分量就變小。</p>`);
     }
@@ -1122,11 +1164,11 @@
       $('#gb-th-v').textContent = d.toFixed(1) + '°';
       info.innerHTML = tx(`<h4>${d <= 15 ? 'Low-angle boundary' : 'High-angle boundary'}</h4>
         <dl class="stats"><dt>Tilt angle θ</dt><dd>${d.toFixed(1)}° = ${t.toFixed(3)} rad</dd><dt>Dislocation spacing D</dt><dd>${D.toFixed(1)} atom spacings</dd><dt>In copper (b = 0.256 nm)</dt><dd>${(D * b).toFixed(2)} nm</dd></dl>
-        <div class="eq">D = b / (2 sin(θ/2)) ≈ b / θ = ${b} / ${t.toFixed(3)} = ${(b / t).toFixed(2)} nm</div>
+        <div class="eq">${TeXd`D = \frac{b}{2\sin(\theta/2)} \approx \frac{b}{\theta} = \frac{${b}}{${t.toFixed(3)}} = ${(b / t).toFixed(2)}\ \text{nm}`}</div>
         <p>${d <= 15 ? 'Follow the dark lines upward. Every so often one more line starts at the boundary. Each start is the edge of an extra half-plane, an edge dislocation, and between them the two lattices fit well.' : 'Above about 15° the dislocations are only a few atoms apart and their cores overlap. The boundary is better described as a thin disordered layer.'}</p>`,
         `<h4>${d <= 15 ? '小角度晶界' : '大角度晶界'}</h4>
         <dl class="stats"><dt>傾斜角 θ</dt><dd>${d.toFixed(1)}° = ${t.toFixed(3)} rad</dd><dt>差排間距 D</dt><dd>${D.toFixed(1)} 個原子間距</dd><dt>換成銅（b = 0.256 nm）</dt><dd>${(D * b).toFixed(2)} nm</dd></dl>
-        <div class="eq">D = b / (2 sin(θ/2)) ≈ b / θ = ${b} / ${t.toFixed(3)} = ${(b / t).toFixed(2)} nm</div>
+        <div class="eq">${TeXd`D = \frac{b}{2\sin(\theta/2)} \approx \frac{b}{\theta} = \frac{${b}}{${t.toFixed(3)}} = ${(b / t).toFixed(2)}\ \text{nm}`}</div>
         <p>${d <= 15 ? '順著深色的線往上看。每隔一段距離，晶界上就多冒出一條線。每個起點都是半片原子面的邊，也就是一個刃差排；差排和差排之間，兩邊的晶格接得很好。' : '超過大約 15° 之後，差排之間只隔幾個原子，核心互相重疊。這時把晶界看成一層很薄的混亂區比較貼切。'}</p>`);
     }
     th.addEventListener('input', () => { v.rebuild(); text(); });
@@ -1188,7 +1230,7 @@
         let P = [[-W, -H], [2 * W, -H], [2 * W, 2 * H], [-W, 2 * H]];
         for (const o of seeds) { if (o === s) continue; const dx = o[0] - s[0], dy = o[1] - s[1]; if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue; P = clip(P, (s[0] + o[0]) / 2, (s[1] + o[1]) / 2, dx, dy); if (P.length < 3) return; }
         x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath();
-        x.globalAlpha = 0.08 + 0.42 * s[2]; x.fillStyle = T.ghost3d; x.fill(); x.globalAlpha = 1; x.stroke();
+        x.globalAlpha = 0.14 + 0.46 * s[2]; x.fillStyle = METAL; x.fill(); x.globalAlpha = 1; x.stroke();
       });
       // test line across the middle: count the grains it passes through
       const y = H * 0.5, near = px => { let k = 0, d = 1e9; for (let i = 0; i < seeds.length; i++) { const e = (seeds[i][0] - px) ** 2 + (seeds[i][1] - y) ** 2; if (e < d) { d = e; k = i; } } return k; };
@@ -1208,11 +1250,11 @@
       const cls = n <= 3 ? tx('coarse-grained', '粗晶粒') : n <= 6 ? tx('medium-grained', '中等晶粒') : n <= 9 ? tx('fine-grained', '細晶粒') : tx('ultrafine-grained', '超細晶粒');
       info.innerHTML = tx(`<h4>n = ${n}: ${cls}</h4>
         <dl class="stats"><dt>Grains per in² at 100×</dt><dd>N = 2<sup>${n - 1}</sup> = ${N}</dd><dt>Test line</dt><dd>${L.toFixed(2)} in, crosses ${cnt} grains</dd><dt>n<sub>L</sub></dt><dd>${nL.toFixed(1)} grains per inch</dd></dl>
-        <div class="eq">d = C / (n<sub>L</sub> M) = 1.5 / (${nL.toFixed(1)} × 100) = ${dIn.toFixed(4)} in = <b>${d.toFixed(0)} µm</b><br>σ<sub>y</sub> = ${s0} + ${k} / √(${sci(d * 1e-6)} m) = <b>${sy.toFixed(0)} MPa</b></div>
+        <div class="eq">${TeXd`d = \frac{C}{n_L M} = \frac{1.5}{${nL.toFixed(1)}\times 100} = ${dIn.toFixed(4)}\ \text{in} = ${d.toFixed(0)}\ \mu\text{m}`}<br>${TeXd`\sigma_y = ${s0} + \frac{${k}}{\sqrt{${sciT(d * 1e-6)}\ \text{m}}} = ${sy.toFixed(0)}\ \text{MPa}`}</div>
         <p class="note">Each step up in n doubles the number of grains. The Hall–Petch constants are typical textbook values (σ<sub>0</sub> in MPa, k in MPa·m<sup>1/2</sup>), so read the strength as an estimate.</p>`,
         `<h4>n = ${n}：${cls}</h4>
         <dl class="stats"><dt>100 倍下每平方英吋的晶粒數</dt><dd>N = 2<sup>${n - 1}</sup> = ${N}</dd><dt>測試線</dt><dd>長 ${L.toFixed(2)} 英吋，穿過 ${cnt} 顆晶粒</dd><dt>n<sub>L</sub></dt><dd>每英吋 ${nL.toFixed(1)} 顆</dd></dl>
-        <div class="eq">d = C / (n<sub>L</sub> M) = 1.5 / (${nL.toFixed(1)} × 100) = ${dIn.toFixed(4)} in = <b>${d.toFixed(0)} µm</b><br>σ<sub>y</sub> = ${s0} + ${k} / √(${sci(d * 1e-6)} m) = <b>${sy.toFixed(0)} MPa</b></div>
+        <div class="eq">${TeXd`d = \frac{C}{n_L M} = \frac{1.5}{${nL.toFixed(1)}\times 100} = ${dIn.toFixed(4)}\ \text{in} = ${d.toFixed(0)}\ \mu\text{m}`}<br>${TeXd`\sigma_y = ${s0} + \frac{${k}}{\sqrt{${sciT(d * 1e-6)}\ \text{m}}} = ${sy.toFixed(0)}\ \text{MPa}`}</div>
         <p class="note">n 每加 1，晶粒數就加倍。霍爾–貝曲常數用的是課本上的典型值（σ<sub>0</sub> 單位 MPa，k 單位 MPa·m<sup>1/2</sup>），算出來的強度當作估計值看。</p>`);
     }
     const draw = canvas2d($('#gs-cv'), paint);
@@ -1228,9 +1270,9 @@
     const up = () => {
       const V = +kv.value * 1000, l0 = 12.264 / Math.sqrt(V), l1 = 12.264 / Math.sqrt(V * (1 + 0.9785e-6 * V));
       $('#em-kv-v').textContent = kv.value + ' kV';
-      out.innerHTML = tx(`<dl class="stats"><dt>λ = h / √(2mE)</dt><dd>${l0.toFixed(4)} Å</dd><dt>With the relativistic correction</dt><dd>${l1.toFixed(4)} Å = ${(l1 * 100).toFixed(2)} pm</dd><dt>Compared with green light (5000 Å)</dt><dd>${sci(5000 / l1)} times shorter</dd></dl>
+      out.innerHTML = tx(`<dl class="stats"><dt>${TeX`\lambda = h / \sqrt{2mE}`}</dt><dd>${l0.toFixed(4)} Å</dd><dt>With the relativistic correction</dt><dd>${l1.toFixed(4)} Å = ${(l1 * 100).toFixed(2)} pm</dd><dt>Compared with green light (5000 Å)</dt><dd>${sci(5000 / l1)} times shorter</dd></dl>
         <p class="note">Atoms in a metal are about 2.5 Å apart. An SEM usually works at 1 to 30 kV and a TEM at 100 to 300 kV. Above about 50 kV the electron moves fast enough that the simple formula is a few percent too large.</p>`,
-        `<dl class="stats"><dt>λ = h / √(2mE)</dt><dd>${l0.toFixed(4)} Å</dd><dt>加上相對論修正</dt><dd>${l1.toFixed(4)} Å = ${(l1 * 100).toFixed(2)} pm</dd><dt>和綠光（5000 Å）相比</dt><dd>短了 ${sci(5000 / l1)} 倍</dd></dl>
+        `<dl class="stats"><dt>${TeX`\lambda = h / \sqrt{2mE}`}</dt><dd>${l0.toFixed(4)} Å</dd><dt>加上相對論修正</dt><dd>${l1.toFixed(4)} Å = ${(l1 * 100).toFixed(2)} pm</dd><dt>和綠光（5000 Å）相比</dt><dd>短了 ${sci(5000 / l1)} 倍</dd></dl>
         <p class="note">金屬裡的原子間距大約 2.5 Å。SEM 通常用 1 到 30 kV，TEM 用 100 到 300 kV。超過大約 50 kV 之後電子速度很快，簡單公式算出來的值會偏大幾個百分點。</p>`);
     };
     kv.addEventListener('input', up); up(); onLang(up);
@@ -1251,7 +1293,7 @@
     v.rebuild = () => {
       v.clear(); const g = v.root, cc = st.m === 'cc', z = cc ? env(st.x, GAP) : zc;
       cloud(g, atoms, 0.5, COL.corner);
-      const cone = new THREE.Mesh(GEO.cone, mStd(T.edge3d)); cone.scale.set(0.75, 2.3, 0.75); cone.quaternion.setFromUnitVectors(UP, V3(0, 0, -1)); cone.position.set(st.x, 0, z + 0.2 + 1.15); g.add(cone);
+      const cone = new THREE.Mesh(GEO.cone, mMetal(METAL)); cone.scale.set(0.75, 2.3, 0.75); cone.quaternion.setFromUnitVectors(UP, V3(0, 0, -1)); cone.position.set(st.x, 0, z + 0.2 + 1.15); g.add(cone);
       atom(g, V3(st.x, 0, z + 0.2), 0.2, T.hi);
       const tr = [], sig = [];
       for (let x = -6; x <= st.x + 1e-6; x += 0.1) { tr.push(V3(x, 0, cc ? env(x, GAP) : zc)); sig.push(V3(x, 0, zc + 3 + 1.3 * (1 - Math.log10(cur(x)) / lmin))); }
@@ -1262,8 +1304,8 @@
     function text() {
       const cc = st.m === 'cc', I = cur(st.x), gap = (GAP + (cc ? 0 : zc - env(st.x, GAP))) * 0.255;
       legend.innerHTML = cc
-        ? tx(`<span><i class="sq" style="background:${T.hi}"></i>Path of the tip = recorded height z</span><span><i style="background:${COL.corner}"></i>Surface atoms, with one vacancy and one step</span>`, `<span><i class="sq" style="background:${T.hi}"></i>探針走過的路徑＝記錄下來的高度 z</span><span><i style="background:${COL.corner}"></i>表面原子，有一個空位和一個台階</span>`)
-        : tx(`<span><i class="sq" style="background:var(--accent)"></i>Path of the tip (level)</span><span><i class="sq" style="background:${T.hi}"></i>Recorded current I, log scale</span><span><i style="background:${COL.corner}"></i>Surface atoms</span>`, `<span><i class="sq" style="background:var(--accent)"></i>探針走過的路徑（水平）</span><span><i class="sq" style="background:${T.hi}"></i>記錄下來的電流 I（對數刻度）</span><span><i style="background:${COL.corner}"></i>表面原子</span>`);
+        ? tx(`<span><i class="sq" style="background:${T.hi}"></i>Path of the tip = recorded height z</span><span><i style="background:${COL.corner}"></i>Surface atoms, with one vacancy and one step</span><span><i class="sq" style="background:var(--c-metal)"></i>Metal tip</span>`, `<span><i class="sq" style="background:${T.hi}"></i>探針走過的路徑＝記錄下來的高度 z</span><span><i style="background:${COL.corner}"></i>表面原子，有一個空位和一個台階</span><span><i class="sq" style="background:var(--c-metal)"></i>金屬探針</span>`)
+        : tx(`<span><i class="sq" style="background:var(--accent)"></i>Path of the tip (level)</span><span><i class="sq" style="background:${T.hi}"></i>Recorded current I, log scale</span><span><i style="background:${COL.corner}"></i>Surface atoms</span><span><i class="sq" style="background:var(--c-metal)"></i>Metal tip</span>`, `<span><i class="sq" style="background:var(--accent)"></i>探針走過的路徑（水平）</span><span><i class="sq" style="background:${T.hi}"></i>記錄下來的電流 I（對數刻度）</span><span><i style="background:${COL.corner}"></i>表面原子</span><span><i class="sq" style="background:var(--c-metal)"></i>金屬探針</span>`);
       info.innerHTML = cc
         ? tx(`<h4>Constant current</h4><p>A feedback loop moves the tip up and down to keep the current fixed, so the gap stays the same. The recorded signal is the height z of the tip, and it traces the surface: a bump over each atom, a dip at the vacancy, a rise at the step.</p><dl class="stats"><dt>Gap</dt><dd>${gap.toFixed(2)} nm (held)</dd><dt>Current</dt><dd>held constant</dd></dl><p class="note">Slower, but safe on rough surfaces because the tip follows the surface.</p>`, `<h4>定電流模式</h4><p>回饋電路讓探針上下移動，把電流維持在固定值，所以空隙寬度不變。記錄的訊號是探針高度 z，它描出表面的形狀：每個原子上方凸起，空位的地方凹下去，台階的地方升高。</p><dl class="stats"><dt>空隙</dt><dd>${gap.toFixed(2)} nm（固定）</dd><dt>電流</dt><dd>維持不變</dd></dl><p class="note">比較慢，但探針會跟著表面走，粗糙的表面也安全。</p>`)
         : tx(`<h4>Constant height</h4><p>The tip travels in a straight level line and the current is recorded. Where the surface is closer the current is far larger, so the upper terrace on the right swamps everything else, and the lower terrace is almost dark.</p><dl class="stats"><dt>Gap here</dt><dd>${gap.toFixed(2)} nm</dd><dt>Current here</dt><dd>${I > 0.095 ? I.toFixed(2) : sci(I)} of the maximum</dd></dl><p class="note">Faster, because nothing moves vertically. It only works on very flat surfaces, and the tip would crash into a taller step.</p>`, `<h4>定高度模式</h4><p>探針沿水平直線前進，記錄電流。表面離得近的地方電流大得多，所以右邊的上層台階蓋過其他一切，下層幾乎沒有訊號。</p><dl class="stats"><dt>這裡的空隙</dt><dd>${gap.toFixed(2)} nm</dd><dt>這裡的電流</dt><dd>最大值的 ${I > 0.095 ? I.toFixed(2) : sci(I)} 倍</dd></dl><p class="note">比較快，因為探針不必上下動。只適合非常平的表面，遇到更高的台階探針會撞上去。</p>`);
@@ -1283,37 +1325,38 @@
      10 Quiz
      ===================================================================== */
   let QUIZ; dataset(() => { QUIZ = [
-    { q: tx('A melt is cooled further below its melting point. What happens to the critical radius r* of a nucleus?', '把熔液冷到比熔點更低的溫度，晶核的臨界半徑 r* 會怎麼變？'), o: [tx('It gets smaller', '變小'), tx('It gets larger', '變大'), tx('It stays the same', '不變'), tx('It becomes zero at once', '馬上變成零')], a: 0, e: tx('r* = 2γT_m / (ΔH_f ΔT). A larger undercooling ΔT gives a smaller r*, so nuclei form more easily.', 'r* = 2γT_m / (ΔH_f ΔT)。過冷度 ΔT 越大，r* 越小，越容易成核。') },
+    { q: tx('A melt is cooled further below its melting point. What happens to the critical radius r* of a nucleus?', '把熔液冷到比熔點更低的溫度，晶核的臨界半徑 r* 會怎麼變？'), o: [tx('It gets smaller', '變小'), tx('It gets larger', '變大'), tx('It stays the same', '不變'), tx('It becomes zero at once', '馬上變成零')], a: 0, e: tx('\\(r^* = \\frac{2\\gamma T_m}{\\Delta H_f\\,\\Delta T}\\). A larger undercooling \\(\\Delta T\\) gives a smaller \\(r^*\\), so nuclei form more easily.', '\\(r^* = \\frac{2\\gamma T_m}{\\Delta H_f\\,\\Delta T}\\)。過冷度 \\(\\Delta T\\) 越大，\\(r^*\\) 越小，越容易成核。') },
     { q: tx('Compared with homogeneous nucleation at the same undercooling, a nucleus that forms on a mold wall has', '在相同的過冷度下，和均質成核相比，長在模壁上的晶核'), o: [tx('a smaller r* and the same number of atoms', 'r* 比較小，原子數相同'), tx('the same r*, fewer atoms and a lower energy barrier', 'r* 相同，原子數比較少，能量障礙比較低'), tx('a larger r* and a higher energy barrier', 'r* 比較大，能量障礙比較高'), tx('the same r* and the same energy barrier', 'r* 相同，能量障礙也相同')], a: 1, e: tx('The cap has the same radius of curvature as the full sphere. Its volume and its barrier are both smaller by the factor f(θ).', '球冠的曲率半徑和完整的球一樣。體積和能量障礙都乘上 f(θ)，所以都比較小。') },
     { q: tx('A little Ti or B is added to molten aluminum before casting. What is the purpose?', '鑄造前在鋁液裡加一點 Ti 或 B，目的是什麼？'), o: [tx('To lower the melting point', '降低熔點'), tx('To grow a single crystal', '長出單晶'), tx('To give many nucleation sites and so a fine grain size', '提供大量成核位置，讓晶粒變細'), tx('To remove grain boundaries', '消除晶界')], a: 2, e: tx('These are grain refiners. More nuclei means more grains, and each grain is smaller.', '這是晶粒細化劑。晶核越多，晶粒越多，每顆就越小。') },
     { q: tx('Why does Pb hardly dissolve in solid Cu (0.1%), while Ni dissolves completely?', 'Pb 幾乎不溶於固態的 Cu（0.1%），Ni 卻能完全互溶，為什麼？'), o: [tx('Pb has a much lower melting point', 'Pb 的熔點低很多'), tx('The atomic radius of Pb differs from Cu by 36.7%, far above 15%', 'Pb 和 Cu 的原子半徑差了 36.7%，遠超過 15%'), tx('Pb is not a metal', 'Pb 不是金屬'), tx('Pb has too many electrons', 'Pb 的電子太多')], a: 1, e: tx('The first Hume-Rothery rule: the radii must differ by no more than 15%. Cu and Ni differ by only 2.3%.', '休姆–羅瑟里法則第一條：原子半徑相差不能超過 15%。Cu 和 Ni 只差 2.3%。') },
     { q: tx('How many octahedral interstitial sites does one FCC unit cell contain?', '一個 FCC 晶胞裡有幾個八面體間隙？'), o: ['2', '4', '8', '12'], a: 1, e: tx('One at the body center, plus 12 edge centers each shared by 4 cells: 1 + 12 × ¼ = 4. There are 8 tetrahedral sites.', '體心 1 個，加上 12 個稜邊中點、每個由 4 個晶胞共用：1 + 12 × ¼ = 4。四面體間隙有 8 個。') },
-    { q: tx('With E_v = 1 eV, the vacancy fraction is 1.6 × 10⁻¹⁷ at 300 K. About what is it at 1000 K?', 'E_v = 1 eV 時，300 K 的空位比例是 1.6 × 10⁻¹⁷。1000 K 時大約是多少？'), o: ['5 × 10⁻¹⁷', '1.6 × 10⁻¹⁴', '9 × 10⁻⁶', '0.3'], a: 2, e: tx('exp(−1 / (8.62 × 10⁻⁵ × 1000)) = 9 × 10⁻⁶. The fraction rises exponentially, here by about 10¹¹ times.', 'exp(−1 / (8.62 × 10⁻⁵ × 1000)) = 9 × 10⁻⁶。空位比例隨溫度呈指數上升，這裡增加了大約 10¹¹ 倍。') },
+    { q: tx('With E_v = 1 eV, the vacancy fraction is 1.6 × 10⁻¹⁷ at 300 K. About what is it at 1000 K?', 'E_v = 1 eV 時，300 K 的空位比例是 1.6 × 10⁻¹⁷。1000 K 時大約是多少？'), o: ['5 × 10⁻¹⁷', '1.6 × 10⁻¹⁴', '9 × 10⁻⁶', '0.3'], a: 2, e: tx('\\(\\exp(-1 / (8.62\\times 10^{-5}\\times 1000)) = 9\\times 10^{-6}\\). The fraction rises exponentially, here by about \\(10^{11}\\) times.', '\\(\\exp(-1 / (8.62\\times 10^{-5}\\times 1000)) = 9\\times 10^{-6}\\)。空位比例隨溫度呈指數上升，這裡增加了大約 \\(10^{11}\\) 倍。') },
     { q: tx('How is the Burgers vector of an edge dislocation oriented?', '刃差排的布格向量是什麼方向？'), o: [tx('Parallel to the dislocation line', '平行於差排線'), tx('Perpendicular to the dislocation line', '垂直於差排線'), tx('At 45° to the dislocation line', '和差排線夾 45°'), tx('It has no fixed relation to the line', '和差排線沒有固定關係')], a: 1, e: tx('Edge: b ⟂ line. Screw: b ∥ line. A mixed dislocation is in between.', '刃差排：b ⟂ 差排線。螺旋差排：b ∥ 差排線。混合差排介於兩者之間。') },
-    { q: tx('A single crystal is pulled with σ = 100 MPa. For one slip system φ = 45° and λ = 45°. What is the resolved shear stress?', '用 σ = 100 MPa 拉一顆單晶。某個滑移系統的 φ = 45°、λ = 45°，分解剪應力是多少？'), o: ['25 MPa', '50 MPa', '71 MPa', '100 MPa'], a: 1, e: tx('τ = σ cos λ cos φ = 100 × 0.707 × 0.707 = 50 MPa. This is the largest value any slip system can have.', 'τ = σ cos λ cos φ = 100 × 0.707 × 0.707 = 50 MPa。這是任何滑移系統能得到的最大值。') },
+    { q: tx('A single crystal is pulled with σ = 100 MPa. For one slip system φ = 45° and λ = 45°. What is the resolved shear stress?', '用 σ = 100 MPa 拉一顆單晶。某個滑移系統的 φ = 45°、λ = 45°，分解剪應力是多少？'), o: ['25 MPa', '50 MPa', '71 MPa', '100 MPa'], a: 1, e: tx('\\(\\tau = \\sigma\\cos\\lambda\\cos\\phi = 100\\times 0.707\\times 0.707 = 50\\text{ MPa}\\). This is the largest value any slip system can have.', '\\(\\tau = \\sigma\\cos\\lambda\\cos\\phi = 100\\times 0.707\\times 0.707 = 50\\text{ MPa}\\)。這是任何滑移系統能得到的最大值。') },
     { q: tx('Which stacking sequence contains a twin boundary?', '下列哪一種堆疊順序裡有雙晶界？'), o: ['ABCABCABC', 'ABABABAB', 'ABCABCBACBA', 'ABCABABCABC'], a: 2, e: tx('In ABCAB<u>C</u>BACBA the order reverses at the underlined C, so the two sides mirror each other. The last option has a stacking fault (one C missing).', 'ABCAB<u>C</u>BACBA 的順序在畫底線的 C 反轉，兩側互為鏡像。最後一個選項是疊差（少了一層 C）。') },
-    { q: tx('A steel has ASTM grain size number n = 5. How many grains are there per square inch at 100×?', '某種鋼的 ASTM 晶粒度號數 n = 5。在 100 倍下每平方英吋有幾顆晶粒？'), o: ['5', '10', '16', '32'], a: 2, e: tx('N = 2^(n−1) = 2⁴ = 16.', 'N = 2^(n−1) = 2⁴ = 16。') }
+    { q: tx('A steel has ASTM grain size number n = 5. How many grains are there per square inch at 100×?', '某種鋼的 ASTM 晶粒度號數 n = 5。在 100 倍下每平方英吋有幾顆晶粒？'), o: ['5', '10', '16', '32'], a: 2, e: tx('\\(N = 2^{n-1} = 2^4 = 16\\).', '\\(N = 2^{n-1} = 2^4 = 16\\)。') }
   ]; });
 
   function secQuiz() {
     const root = $('#quiz'), sc = $('#quiz-score'); let done = 0, right = 0;
     const verdict = ok => (ok ? tx('<b style="color:var(--ok)">Correct. </b>', '<b style="color:var(--ok)">答對了。</b>') : tx('<b style="color:var(--bad)">Not quite. </b>', '<b style="color:var(--bad)">再想想。</b>'));
     const scoreText = () => { sc.textContent = tx(`Answered ${done} / ${QUIZ.length}, correct ${right}`, `已作答 ${done} / ${QUIZ.length} 題，答對 ${right} 題`); };
-    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span>${q.q}</p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
+    root.innerHTML = QUIZ.map((q, i) => `<div class="q" data-i="${i}"><p class="qt"><span>Q${i + 1}</span><span class="qt-body">${q.q}</span></p><div class="opts">${q.o.map((o, j) => `<button type="button" data-j="${j}"><span class="opt-l">${String.fromCharCode(65 + j)}</span><span>${o}</span></button>`).join('')}</div><p class="explain" hidden></p></div>`).join('');
     root.addEventListener('click', e => {
       const b = e.target.closest('.opts button'); if (!b) return; const box = b.closest('.q'), q = QUIZ[+box.dataset.i], j = +b.dataset.j;
       if (box.dataset.done) return; box.dataset.done = '1'; done++; if (j === q.a) right++;
       $$('.opts button', box).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); });
-      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e;
+      box.dataset.pick = j; const ex = $('.explain', box); ex.hidden = false; ex.innerHTML = verdict(j === q.a) + q.e; renderTeX(ex);
       scoreText();
     });
     onLang(() => {
       $$('.q', root).forEach((box, i) => {
         const q = QUIZ[i];
-        $('.qt', box).lastChild.nodeValue = q.q;
+        $('.qt-body', box).innerHTML = q.q;
         $$('.opts button', box).forEach((x, j) => { x.lastElementChild.textContent = q.o[j]; });
-        if (box.dataset.pick) $('.explain', box).innerHTML = verdict(+box.dataset.pick === q.a) + q.e;
+        if (box.dataset.pick) { const ex = $('.explain', box); ex.innerHTML = verdict(+box.dataset.pick === q.a) + q.e; renderTeX(ex); }
       });
+      renderTeX(root);
       scoreText();
     });
     scoreText();
@@ -1394,6 +1437,6 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
   new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  boot(); syncChrome(); syncTheme();
+  boot(); syncChrome(); syncTheme(); renderTeX(); onLang(() => renderTeX());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTheme);
 })();
