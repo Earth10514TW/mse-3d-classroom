@@ -356,13 +356,16 @@ footer p{grid-column:2;max-width:56em}
 #cr-plot{height:360px}
 #dm-plot{height:340px}
 #lm-plot{height:360px}
-@media (max-width:520px){#db-plot{height:430px}#sn-plot{height:310px}#fl-plot{height:440px}#cr-plot{height:320px}#dm-plot{height:320px}#lm-plot{height:330px}}
+#fs-plot{height:340px}
+#yf-plot{height:350px}
+#at-plot{height:340px}
+@media (max-width:520px){#fs-plot{height:470px}#yf-plot{height:300px}#at-plot{height:320px}#db-plot{height:430px}#sn-plot{height:310px}#fl-plot{height:440px}#cr-plot{height:320px}#dm-plot{height:320px}#lm-plot{height:330px}}
 .ctl-label b{font-weight:600;color:var(--ink)}
 .unit > .panel{max-width:40em}
 .seg.multi button{font-size:.8rem}
 </style>
 <header class="hero hc">
-  <nav class="course" aria-label="Chapters" data-ta="140"><span class="course-h" data-t="1">Materials Science and Engineering I</span><a href="ch1.html" data-t="2">Ch 1 · Introduction</a><a href="ch2.html" data-t="3">Ch 2 · Atoms and bonding</a><a href="index.html" data-t="4">Ch 3 · Crystal structures</a><a href="ch4.html" data-t="5">Ch 4 · Solidification and defects</a><a href="ch5.html" data-t="6">Ch 5 · Diffusion</a><a href="ch6.html" data-t="7">Ch 6 · Mechanical properties</a><a href="ch7.html" aria-current="page" data-t="8">Ch 7 · Fracture, fatigue, creep</a></nav>
+  <nav class="course" aria-label="Chapters" data-ta="171"><span class="course-h" data-t="1">Materials Science and Engineering I</span><a href="ch1.html" data-t="2">Ch 1 · Introduction</a><a href="ch2.html" data-t="3">Ch 2 · Atoms and bonding</a><a href="index.html" data-t="4">Ch 3 · Crystal structures</a><a href="ch4.html" data-t="5">Ch 4 · Solidification and defects</a><a href="ch5.html" data-t="6">Ch 5 · Diffusion</a><a href="ch6.html" data-t="7">Ch 6 · Mechanical properties</a><a href="ch7.html" aria-current="page" data-t="8">Ch 7 · Fracture, fatigue, creep</a></nav>
   <div class="hero-in">
     <div class="hero-text" data-t="9">      <h1>Fracture, Fatigue<br>and Creep <span class="d">3D</span> Classroom</h1>
       <p class="lede">Chapter 6 asked how strong a metal is. This chapter asks how it fails: all at once from a crack (fracture), bit by bit under a load that comes and goes (fatigue), or slowly under a steady load at high temperature (creep). Each failure is decided inside the metal, where nobody can watch: voids growing and joining, dislocations piling up, a crack tip opening and closing, atoms creeping from one face of a grain to another. The models here cut the metal open so you can.</p>
@@ -386,7 +389,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
 </header>
 
-<nav class="toc" aria-label="Units" data-ta="141">
+<nav class="toc" aria-label="Units" data-ta="172">
   <div class="toc-in"><ol>
     <li><a href="#s1" data-t="12"><span>01</span>Ductile vs brittle</a></li>
     <li><a href="#s2" data-t="13"><span>02</span>Impact toughness</a></li>
@@ -397,7 +400,7 @@ footer p{grid-column:2;max-width:56em}
     <li><a href="#s7" data-t="18"><span>07</span>Creep mechanisms</a></li>
     <li><a href="#s8" data-t="19"><span>08</span>Larson–Miller</a></li>
     <li><a href="#s9" data-t="20"><span>09</span>Quiz</a></li>
-  </ol><div class="toc-tools"><div class="lang" role="group" aria-label="Language" data-ta="142"><button type="button" id="lang-zh" lang="zh-Hant" aria-pressed="false">中文</button><button type="button" id="lang-en" lang="en" aria-pressed="true">English</button></div><button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark mode" data-ta="143"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg></button></div></div>
+  </ol><div class="toc-tools"><div class="lang" role="group" aria-label="Language" data-ta="173"><button type="button" id="lang-zh" lang="zh-Hant" aria-pressed="false">中文</button><button type="button" id="lang-en" lang="en" aria-pressed="true">English</button></div><button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark mode" data-ta="174"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg></button></div></div>
 </nav>
 
 <main class="wrap">
@@ -405,10 +408,10 @@ footer p{grid-column:2;max-width:56em}
 <!-- ======================= 01 ======================= -->
 <section class="unit" id="s1">
   <header class="unit-head" data-t="21"><p class="unit-no">01</p><h2>Ductile and brittle fracture, seen from inside</h2><p class="unit-tag">ductile: neck → voids → crack → 45° shear · brittle: pile-up → microcrack → cleavage</p></header>
-  <div class="prose" data-t="22">    <p>A <span class="term">ductile fracture</span> needs a lot of plastic deformation and the crack grows slowly. It goes in three steps. A neck forms, and small <span class="term">cavities</span> (voids) open inside it, usually at inclusions. The voids grow and join into a crack in the middle of the bar, which spreads outward perpendicular to the stress. When the crack gets close to the surface it turns to 45°, the direction of maximum shear, and the outer ring shears off. One half ends in a cup, the other in a cone: <span class="term">cup-and-cone fracture</span>.</p>
-    <p>A <span class="term">brittle fracture</span> comes with almost no plastic deformation, and is favoured by high strain rates and low temperature. Dislocations glide along slip planes and pile up at obstacles such as grain boundaries. The stress at the head of the pile-up opens a <span class="term">microcrack</span>, which then runs straight through the grains along flat crystal planes. There is no neck, and the surface is flat and shiny. Pores, cracks, corrosion damage and hydrogen embrittlement all trigger it.</p>
+  <div class="prose" data-t="22">    <p>A <span class="term">ductile fracture</span> needs a lot of plastic deformation and the crack grows slowly. It goes in three steps. A neck forms, and the surrounding metal holds the inside of the neck in <span class="term">triaxial tension</span>, which restricts shear slip there. Instead, small <span class="term">cavities</span> (voids) open, usually at inclusions, grow and join into a crack in the middle of the bar that spreads outward perpendicular (90°) to the load, leaving a rough, fibrous centre. Near the surface there is nothing pressing in from the side: the free surface removes the radial stress, the stress becomes uniaxial (plane stress), and shear peaks on the 45° planes at \(\tau_{\max} = \sigma/2\). The outer ring shears off along them as angled shear lips. One half ends in a cup, the other in a cone: <span class="term">cup-and-cone fracture</span>.</p>
+    <p>A <span class="term">brittle fracture</span> comes with almost no plastic deformation, and is favoured by high strain rates and low temperature. Dislocations cannot move far enough to let the metal yield or neck: they pile up at obstacles such as grain boundaries, and the elastic stress builds until it exceeds the cohesive strength of the atoms. The bonds snap along <span class="term">cleavage planes</span> (transgranular) or along grain boundaries (intergranular). The crack starts at a flaw that concentrates stress, a surface notch or an internal defect, and slices straight across at 90° to the load without turning into 45° shear lips. It is fast and gives little warning. Pores, cracks, corrosion damage and hydrogen embrittlement all trigger it.</p>
     <p>Switch between the two and scrub the timeline. The ductile model is cut in half so you can see the voids on the cut face.</p>
-    <p class="note">Slides p. 3–5.</p>
+    <p class="note">Slides p. 3–6.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -426,15 +429,43 @@ footer p{grid-column:2;max-width:56em}
       <div class="ctl">
         <span class="ctl-label" data-t="26">Animation</span>
         <button type="button" class="btn" id="fr-play"></button>
-        <input type="range" id="fr-u" min="0" max="1000" step="1" value="0" aria-label="Fracture animation timeline" data-ta="144">
+        <input type="range" id="fr-u" min="0" max="1000" step="1" value="0" aria-label="Fracture animation timeline" data-ta="175">
       </div>
       <div class="readout" id="fr-info"></div>
     </div>
   </div>
-  <div class="key" data-t="27"><span class="key-tag">KEY POINTS</span>
+  <h3 data-t="27"><span class="h3-no">1-1</span><span>Reading the broken surface</span></h3>
+  <div class="prose" data-t="28">    <p>The two fractures leave different surfaces, and a failure analyst reads them from the side and end-on. A ductile bar breaks flat (90°) in a fibrous centre ringed by a 45° shear lip. A brittle bar breaks flat all the way across, the surface is bright and granular, and <span class="term">chevron marks</span> on it point back to the origin of the crack. The two halves of a brittle part fit cleanly back together; the halves of a ductile one do not, because the neck has stretched them. Drag the crack across the section and watch the small square at the crack front: it shows the stress that the metal there feels.</p>
+    <p class="note">Slides p. 4 and 6–7.</p>
+  </div>
+  <div class="lab wide">
+    <div class="stage-col">
+      <div class="plot" id="fs-plot"><canvas id="fs-cv" role="img" aria-label="Side view and end-on view of a ductile or brittle fracture surface, with the stress state at the crack front" data-ta="176"></canvas></div>
+      <div class="legend" data-t="29">        <span><i class="sq" style="background:var(--c-metal)"></i>Bar</span>
+        <span><i class="sq" style="background:var(--hi)"></i>Fracture so far</span>
+        <span><i class="sq" style="background:var(--c-plane)"></i>45° shear plane</span>
+        <span><i style="background:var(--c-body)"></i>Stress on the element</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ctl">
+        <span class="ctl-label" data-t="30">Fracture type</span>
+        <div class="seg" id="fs-m">
+          <button type="button" data-v="duct" aria-pressed="true" data-t="31">Ductile</button>
+          <button type="button" data-v="brit" data-t="32">Brittle</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-label"><span data-t="33">Crack progress</span> · <b id="fs-u-v"></b></span>
+        <input type="range" id="fs-u" min="0" max="1" step="0.01" value="0.35" aria-label="Crack progress across the section" data-ta="177">
+      </div>
+      <div class="readout" id="fs-info"></div>
+    </div>
+  </div>
+  <div class="key" data-t="34"><span class="key-tag">KEY POINTS</span>
     <ul>
-      <li>Ductile: voids nucleate in the neck, grow and coalesce into a central crack ⟂ to the load; the rim fails in shear at 45°, giving a cup and a cone.</li>
-      <li>Brittle: blocked dislocations pile up, the stress at the pile-up opens a microcrack, and it cleaves across the grains on flat planes. No neck.</li>
+      <li>Ductile: triaxial tension inside the neck blocks shear, so voids nucleate, grow and coalesce into a central crack ⟂ to the load; at the free surface the stress turns uniaxial and the rim shears at 45° (τ<sub>max</sub> = σ/2), giving a cup and a cone.</li>
+      <li>Brittle: dislocations barely move, so the stress climbs until bonds snap along cleavage planes or grain boundaries. No neck, no shear lip; chevrons point back to the origin.</li>
       <li>The same metal can do either; temperature and loading rate decide (Unit 2).</li>
     </ul>
   </div>
@@ -442,16 +473,16 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 02 ======================= -->
 <section class="unit" id="s2">
-  <header class="unit-head" data-t="28"><p class="unit-no">02</p><h2>Impact toughness and the ductile-to-brittle transition</h2><p class="unit-tag">absorbed energy = \(Mg(h - h')\)</p></header>
-  <div class="prose" data-t="29">    <p><span class="term">Toughness</span> is the energy a material absorbs before it fails. The impact test measures it with a pendulum. A hammer of mass M is released from height h, breaks a notched specimen at the bottom of its swing, and rises on the other side to h′. The energy the specimen took is the difference in potential energy, Mg(h − h′). A tough specimen leaves the hammer with little to spare.</p>
+  <header class="unit-head" data-t="35"><p class="unit-no">02</p><h2>Impact toughness and the ductile-to-brittle transition</h2><p class="unit-tag">absorbed energy = \(Mg(h - h')\)</p></header>
+  <div class="prose" data-t="36">    <p><span class="term">Toughness</span> is the energy a material absorbs before it fails. The impact test measures it with a pendulum. A hammer of mass M is released from height h, breaks a notched specimen at the bottom of its swing, and rises on the other side to h′. The energy the specimen took is the difference in potential energy, Mg(h − h′). A tough specimen leaves the hammer with little to spare.</p>
     <p>Run the test at different temperatures and plot the energy. For low-strength BCC steels the curve is an S: a high <span class="term">upper shelf</span> (ductile, fibrous fracture) and a low <span class="term">lower shelf</span> (brittle, flat fracture), with a steep drop at the <span class="term">ductile-to-brittle transition temperature (DBTT)</span>. FCC and HCP metals of low strength stay tough when cold; high-strength materials are low all the way.</p>
     <p>The Titanic's hull steel had a DBTT of 32 °C in longitudinal specimens and 56 °C in transverse ones. The seawater on the night of the collision was −2 °C.</p>
-    <p class="note">Slides p. 6–8.</p>
+    <p class="note">Slides p. 9–11.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="db-plot"><canvas id="db-cv" role="img" aria-label="An impact pendulum swinging through a specimen beside the impact energy against temperature curve" data-ta="145"></canvas></div>
-      <div class="legend" data-t="30">        <span><i class="sq" style="background:var(--c-corner)"></i>Chosen material</span>
+      <div class="plot" id="db-plot"><canvas id="db-cv" role="img" aria-label="An impact pendulum swinging through a specimen beside the impact energy against temperature curve" data-ta="178"></canvas></div>
+      <div class="legend" data-t="37">        <span><i class="sq" style="background:var(--c-corner)"></i>Chosen material</span>
         <span><i class="sq" style="background:var(--muted)"></i>Other two classes</span>
         <span><i style="background:var(--c-body)"></i>Hammer · absorbed energy</span>
         <span><i class="sq" style="background:var(--hi)"></i>Test temperature</span>
@@ -459,23 +490,23 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="31">Material</span>
+        <span class="ctl-label" data-t="38">Material</span>
         <div class="seg multi" id="db-m">
-          <button type="button" data-v="bcc" aria-pressed="true" data-t="32">BCC steel (Titanic hull)</button>
-          <button type="button" data-v="fcc" data-t="33">FCC / HCP metal</button>
-          <button type="button" data-v="hs" data-t="34">High strength</button>
+          <button type="button" data-v="bcc" aria-pressed="true" data-t="39">BCC steel (Titanic hull)</button>
+          <button type="button" data-v="fcc" data-t="40">FCC / HCP metal</button>
+          <button type="button" data-v="hs" data-t="41">High strength</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="35">Test temperature</span> · <b id="db-T-v"></b></span>
-        <input type="range" id="db-T" min="-60" max="100" step="1" value="-2" aria-label="Test temperature" data-ta="146">
+        <span class="ctl-label"><span data-t="42">Test temperature</span> · <b id="db-T-v"></b></span>
+        <input type="range" id="db-T" min="-60" max="100" step="1" value="-2" aria-label="Test temperature" data-ta="179">
       </div>
       <div class="readout" id="db-info"></div>
     </div>
   </div>
-  <h3 data-t="36"><span class="h3-no">2-1</span><span>How the Charpy impact test works</span></h3>
-  <div class="prose" data-t="37">    <p>A Charpy V-notch impact test breaks a standard square bar with a single swing of a heavy pendulum. Notice which way the notch faces: the hammer strikes the back of the bar so the notch root is pulled open in tension at high strain rate. A pointer records the highest follow-through angle \(h'\), giving the absorbed energy \(E = Mg(h - h')\) directly.</p>
-    <p class="note">Slides p. 6–7 (ASTM E23 standard V-notch specimen and strike direction).</p>
+  <h3 data-t="43"><span class="h3-no">2-1</span><span>How the Charpy impact test works</span></h3>
+  <div class="prose" data-t="44">    <p>A Charpy V-notch impact test breaks a standard square bar with a single swing of a heavy pendulum. Notice which way the notch faces: the hammer strikes the back of the bar so the notch root is pulled open in tension at high strain rate. A pointer records the highest follow-through angle \(h'\), giving the absorbed energy \(E = Mg(h - h')\) directly.</p>
+    <p class="note">Slides p. 9–10 (ASTM E23 standard V-notch specimen and strike direction).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -484,25 +515,25 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="38">Condition</span>
+        <span class="ctl-label" data-t="45">Condition</span>
         <div class="seg multi" id="ch-m">
-          <button type="button" data-v="brit" aria-pressed="true" data-t="39">Brittle (−2 °C)</button>
-          <button type="button" data-v="duct" data-t="40">Ductile (60 °C)</button>
+          <button type="button" data-v="brit" aria-pressed="true" data-t="46">Brittle (−2 °C)</button>
+          <button type="button" data-v="duct" data-t="47">Ductile (60 °C)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="41">Animation</span>
+        <span class="ctl-label" data-t="48">Animation</span>
         <button type="button" class="btn" id="ch-play"></button>
-        <input type="range" id="ch-u" min="0" max="1000" step="1" value="0" aria-label="Charpy impact test timeline" data-ta="147">
+        <input type="range" id="ch-u" min="0" max="1000" step="1" value="0" aria-label="Charpy impact test timeline" data-ta="180">
       </div>
       <div class="readout" id="ch-info"></div>
     </div>
   </div>
-  <h3 data-t="42"><span class="h3-no">2-2</span><span>A tensile test would not have warned anyone</span></h3>
-  <div class="prose" data-t="43">    <p>Pulled slowly at room temperature, the Titanic plate looks as good as a modern SAE 1020 steel. The difference only shows at high strain rate and low temperature, which is exactly what the impact test checks. The microstructure on the slide shows coarse ferrite grains, pearlite colonies and elongated MnS particles, all of which help a cleavage crack start and run.</p>
-    <p class="note">Slide p. 8 (JOM 50(1), 12–18, 1998).</p>
+  <h3 data-t="49"><span class="h3-no">2-2</span><span>A tensile test would not have warned anyone</span></h3>
+  <div class="prose" data-t="50">    <p>Pulled slowly at room temperature, the Titanic plate looks as good as a modern SAE 1020 steel. The difference only shows at high strain rate and low temperature, which is exactly what the impact test checks. The microstructure on the slide shows coarse ferrite grains, pearlite colonies and elongated MnS particles, all of which help a cleavage crack start and run.</p>
+    <p class="note">Slide p. 11 (JOM 50(1), 12–18, 1998).</p>
   </div>
-  <div class="tbl-wrap" data-t="44">    <table>
+  <div class="tbl-wrap" data-t="51">    <table>
       <thead><tr><th>Tensile test</th><th>Titanic</th><th>SAE 1020</th></tr></thead>
       <tbody>
         <tr><td>Yield strength</td><td class="num">193.1 MPa</td><td class="num">206.9 MPa</td></tr>
@@ -512,12 +543,78 @@ footer p{grid-column:2;max-width:56em}
       </tbody>
     </table>
   </div>
-  <div class="prose" data-t="45">    <p class="note">Not on the slides, the usual explanation of why only BCC has a transition: in BCC metals the stress needed to move dislocations rises steeply as temperature falls, while the stress to cleave a grain hardly changes. Above the DBTT the metal yields first and fails by voids; below it cleavage comes first. In FCC metals the yield stress barely depends on temperature, so the crossover never happens (Smith &amp; Hashemi; Callister, Ch. 8).</p>
+  <h3 data-t="52"><span class="h3-no">2-3</span><span>Why there is a transition: the Yoffee diagram</span></h3>
+  <div class="prose" data-t="53">    <p>Why does the same steel bend at room temperature but shatter when it is cold? Pull on it and let the stress climb from zero. Two thresholds stand in its way:</p>
+    <ul>
+      <li><b>Yield stress σ<sub>y</sub></b>: the stress at which dislocations start to glide. Reach it first and the metal deforms plastically, necks and grows voids: a <b>ductile</b> fracture.</li>
+      <li><b>Cleavage stress σ<sub>F</sub></b>: the stress that pulls atomic planes straight apart. Reach it first and the metal splits before it has deformed: a <b>brittle</b> fracture.</li>
+    </ul>
+    <p>The rising stress meets the lower threshold first, so the whole question is: which of σ<sub>y</sub> and σ<sub>F</sub> is lower?</p>
+    <p>Temperature moves only one of them. In a BCC steel, dislocations get much harder to push as it gets colder, so σ<sub>y</sub> climbs steeply. Pulling atomic planes apart hardly depends on temperature, so σ<sub>F</sub> stays almost flat. When warm, σ<sub>y</sub> sits below σ<sub>F</sub>: the steel yields first and is ductile. When cold, σ<sub>y</sub> climbs above σ<sub>F</sub>: cleavage comes first and it is brittle. The temperature where the two lines cross is the DBTT. A plot of the two lines against temperature is the <span class="term">Yoffee diagram</span>.</p>
+    <p><b>How to read it:</b> pick a temperature on the horizontal axis and go straight up from the bottom, as if the stress were rising. Whichever line you hit first, blue or orange, decides how the steel breaks. Drag the temperature slider and watch the arrow.</p>
+    <p class="note">Slide p. 12.</p>
   </div>
-  <div class="key" data-t="46"><span class="key-tag">KEY POINTS</span>
+  <div class="lab wide">
+    <div class="stage-col">
+      <div class="plot" id="yf-plot"><canvas id="yf-cv" role="img" aria-label="Yoffee diagram: yield stress falling with temperature, crossing the cleavage fracture stress at the DBTT" data-ta="181"></canvas></div>
+      <div class="legend" data-t="54">        <span><i class="sq" style="background:var(--c-corner)"></i>Yield stress σ<sub>y</sub></span>
+        <span><i class="sq" style="background:var(--c-body)"></i>Cleavage stress σ<sub>F</sub>, chosen grain size</span>
+        <span><i class="sq" style="background:var(--muted)"></i>σ<sub>F</sub> of the other grain sizes</span>
+        <span><i class="sq" style="background:var(--hi)"></i>DBTT</span>
+        <span><i style="background:var(--ink)"></i>Stress rising at the chosen temperature</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ctl">
+        <span class="ctl-label"><span data-t="55">Temperature</span> · <b id="yf-T-v"></b></span>
+        <input type="range" id="yf-T" min="0" max="1" step="0.01" value="0.6" aria-label="Temperature, low to high" data-ta="182">
+      </div>
+      <div class="ctl">
+        <span class="ctl-label" data-t="56">Grain size</span>
+        <div class="seg multi" id="yf-g">
+          <button type="button" data-v="s" data-t="57">Small</button>
+          <button type="button" data-v="a" aria-pressed="true" data-t="58">Average</button>
+          <button type="button" data-v="l" data-t="59">Large</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-label" data-t="60">Strain rate</span>
+        <div class="seg multi" id="yf-r">
+          <button type="button" data-v="slow" aria-pressed="true" data-t="61">Slow (tensile test)</button>
+          <button type="button" data-v="fast" data-t="62">Fast (impact)</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-label" data-t="63">Notch or impurities</span>
+        <div class="seg multi" id="yf-n">
+          <button type="button" data-v="0" aria-pressed="true" data-t="64">None</button>
+          <button type="button" data-v="1" data-t="65">Present</button>
+        </div>
+      </div>
+      <div class="readout" id="yf-info"></div>
+    </div>
+  </div>
+  <div class="prose" data-t="66">    <p>Anything that moves either line moves the crossing, and with it the DBTT. A lower DBTT is good news: the steel stays ductile in colder weather.</p>
+    <p>Finer grains need a word. Chapter 6's Hall–Petch says they raise σ<sub>y</sub>, so why does the DBTT go down? Because they raise σ<sub>F</sub> even more. σ<sub>y</sub> moves up a little, σ<sub>F</sub> moves up a lot, and the crossing still ends up colder. Pick "Small" grains on the diagram and both lines move.</p>
+  </div>
+  <div class="tbl-wrap" data-t="67">    <table>
+      <thead><tr><th>Change</th><th>Which line moves</th><th>Crossing moves to</th><th>DBTT</th></tr></thead>
+      <tbody>
+        <tr><td>Finer grains</td><td>σ<sub>F</sub> up a lot (σ<sub>y</sub> up a little)</td><td>colder</td><td>↓ lower (better)</td></tr>
+        <tr><td>Faster loading (impact)</td><td>σ<sub>y</sub> up</td><td>warmer</td><td>↑ higher (worse)</td></tr>
+        <tr><td>Notches, impurities</td><td>σ<sub>F</sub> down</td><td>warmer</td><td>↑ higher (worse)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose" data-t="68">    <p>This explains the rest of the unit. The Charpy test is fast <i>and</i> notched, so both effects push the DBTT up: that is why it catches brittleness a slow tensile test misses. The Titanic plate had coarse grains and MnS inclusions, two more pushes in the same direction.</p>
+    <p>The slide's diagram also marks a "Both" band between the DBTT of fine and coarse grains. A real steel has grains of many sizes, so in that band the coarse grains already cleave while the fine ones still yield, and the fracture surface shows both. That is why the impact-energy curve above falls along a slope instead of dropping in a single step.</p>
+    <p class="note">Slides p. 11–12. Not on the slides, added for background (Callister, Ch. 8; Smith &amp; Hashemi): σ<sub>y</sub> of BCC metals rises in the cold because dislocations need thermal vibration to get past the lattice resistance (the Peierls stress). FCC slip planes are close-packed, the resistance is small, and σ<sub>y</sub> stays low at any temperature, below σ<sub>F</sub>: FCC metals have no transition. Finer grains raise σ<sub>F</sub> because a cleavage crack has to restart at every grain boundary; smaller grains mean shorter microcracks, and by K = σ√(πa) in Unit 3 a shorter crack needs a higher stress to open.</p>
+  </div>
+  <div class="key" data-t="69"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>Impact energy Mg(h − h′) measures toughness at a high strain rate.</li>
       <li>Low-strength BCC steels drop from an upper shelf to a lower shelf at the DBTT; FCC metals do not.</li>
+      <li>Rising stress meets the lower threshold first: σ<sub>y</sub> lower → yields, ductile; σ<sub>F</sub> lower → cleaves, brittle. Cooling raises only σ<sub>y</sub>, and the crossing is the DBTT. Finer grains lower it; fast loading, notches and impurities raise it.</li>
       <li>Strength and elongation from a slow tensile test say nothing about the DBTT; the Titanic plate passed one and failed the other.</li>
     </ul>
   </div>
@@ -525,17 +622,17 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 03 ======================= -->
 <section class="unit" id="s3">
-  <header class="unit-head" data-t="47"><p class="unit-no">03</p><h2>Fracture toughness: the stress at a crack tip</h2><p class="unit-tag">\(K_I = Y\sigma\sqrt{\pi a}\) · fracture when \(K_I \ge K_{IC}\)</p></header>
-  <div class="prose" data-t="48">    <p>A crack concentrates stress. Far from the crack the material feels the applied σ, but the stress rises toward the crack tip, and the closer you get the higher it climbs. The whole field near the tip scales with a single number, the <span class="term">stress intensity factor</span>:</p>
+  <header class="unit-head" data-t="70"><p class="unit-no">03</p><h2>Fracture toughness: the stress at a crack tip</h2><p class="unit-tag">\(K_I = Y\sigma\sqrt{\pi a}\) · fracture when \(K_I \ge K_{IC}\)</p></header>
+  <div class="prose" data-t="71">    <p>A crack concentrates stress. Far from the crack the material feels the applied σ, but the stress rises toward the crack tip, and the closer you get the higher it climbs. The whole field near the tip scales with a single number, the <span class="term">stress intensity factor</span>:</p>
     <p class="eq big">\(\displaystyle K_I = Y\sigma\sqrt{\pi a}\)</p>
     <p>with σ the applied stress, a the edge crack length (half the length for an internal crack of length 2a), and Y a geometry factor about 1. The crack runs when K<sub>I</sub> reaches a critical value \(K_{IC}\), the <span class="term">fracture toughness</span>, a material property measured by pulling a specimen with a known crack until it breaks at σ<sub>f</sub>: \(K_{IC} = Y\sigma_f\sqrt{\pi a}\).</p>
     <p>The model is a block 10 mm thick with an edge crack through its whole thickness. Every slice through the thickness carries the same stress, so the surface above the block draws σ<sub>yy</sub> for one slice as height. Where it reaches the yield strength the top is cut flat and turns red: that is the plastic zone. Raise σ or lengthen the crack and watch K<sub>I</sub> climb toward K<sub>IC</sub>.</p>
-    <p class="note">Slides p. 9–12. The thickness rule B ≥ 2.5(K<sub>IC</sub>/σ<sub>y</sub>)² is from ASTM E399, not the slides: K<sub>IC</sub> is measured in sections thick enough to be in plane strain, and a thinner sheet, in plane stress, tests tougher than K<sub>IC</sub>.</p>
+    <p class="note">Slides p. 13–15. The thickness rule B ≥ 2.5(K<sub>IC</sub>/σ<sub>y</sub>)² is from ASTM E399, not the slides: K<sub>IC</sub> is measured in sections thick enough to be in plane strain, and a thinner sheet, in plane stress, tests tougher than K<sub>IC</sub>.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
       <div class="stage" id="v-kic"></div>
-      <div class="legend" data-t="49">        <span><i class="sq" style="background:var(--c-metal)"></i>Block, 10 mm thick</span>
+      <div class="legend" data-t="72">        <span><i class="sq" style="background:var(--c-metal)"></i>Block, 10 mm thick</span>
         <span><i class="sq" style="background:var(--ink)"></i>Crack through the thickness</span>
         <span><i class="sq" style="background:var(--c-corner)"></i>Applied stress far from the crack</span>
         <span><i class="sq" style="background:var(--c-body)"></i>Raised stress near the tip</span>
@@ -544,7 +641,7 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="50">Alloy (Table 7.1)</span>
+        <span class="ctl-label" data-t="73">Alloy (Table 7.1)</span>
         <div class="seg multi" id="kc-m">
           <button type="button" data-v="al" aria-pressed="true">Al 2024-T851</button>
           <button type="button" data-v="al7">Al 7075-T651</button>
@@ -553,23 +650,23 @@ footer p{grid-column:2;max-width:56em}
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="51">Applied stress σ</span> · <b id="kc-s-v"></b></span>
-        <input type="range" id="kc-s" min="20" max="800" step="1" value="207" aria-label="Applied stress" data-ta="148">
+        <span class="ctl-label"><span data-t="74">Applied stress σ</span> · <b id="kc-s-v"></b></span>
+        <input type="range" id="kc-s" min="20" max="800" step="1" value="207" aria-label="Applied stress" data-ta="183">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="52">Edge crack length a</span> · <b id="kc-a-v"></b></span>
-        <input type="range" id="kc-a" min="0.5" max="20" step="0.1" value="3" aria-label="Crack length" data-ta="149">
+        <span class="ctl-label"><span data-t="75">Edge crack length a</span> · <b id="kc-a-v"></b></span>
+        <input type="range" id="kc-a" min="0.5" max="20" step="0.1" value="3" aria-label="Crack length" data-ta="184">
       </div>
       <div class="readout" id="kc-info"></div>
     </div>
   </div>
-  <h3 data-t="53"><span class="h3-no">3-1</span><span>Problem 7.1: the largest flaw a plate can carry</span></h3>
-  <div class="prose" data-t="54">    <p>A plate of Al 2024-T851 (K<sub>IC</sub> = 26.4 MPa√m, Y = 1) must carry 207 MPa in tension. Solve K<sub>IC</sub> = Yσ<sub>f</sub>√(πa) for a:</p>
+  <h3 data-t="76"><span class="h3-no">3-1</span><span>Problem 7.1: the largest flaw a plate can carry</span></h3>
+  <div class="prose" data-t="77">    <p>A plate of Al 2024-T851 (K<sub>IC</sub> = 26.4 MPa√m, Y = 1) must carry 207 MPa in tension. Solve K<sub>IC</sub> = Yσ<sub>f</sub>√(πa) for a:</p>
     <p class="eq">\(a = \frac{1}{\pi}\left(\frac{K_{IC} }{\sigma_f}\right)^2 = \frac{1}{\pi}\left(\frac{26.4}{207}\right)^2 = 5.18\times10^{-3}\ \text{m} = 5.18\ \text{mm}\)</p>
     <p>An internal flaw counts double: the largest is 2a = 10.36 mm. Set the sliders to 207 MPa and 5.2 mm to see the block sit right at the edge. Notice the square: halve the stress and the tolerable crack becomes four times longer.</p>
-    <p class="note">Slide p. 12. Table 7.1 (slide p. 11): Hertzberg, 3rd ed., 1989.</p>
+    <p class="note">Slide p. 17. Table 7.1 (slide p. 15): Hertzberg, 3rd ed., 1989.</p>
   </div>
-  <div class="tbl-wrap" data-t="55">    <table>
+  <div class="tbl-wrap" data-t="78">    <table>
       <thead><tr><th>Alloy</th><th>K<sub>IC</sub> (MPa√m)</th><th>σ<sub>y</sub> (MPa)</th></tr></thead>
       <tbody>
         <tr><td>Al 2024-T851</td><td class="num">26.4</td><td class="num">455</td></tr>
@@ -582,9 +679,22 @@ footer p{grid-column:2;max-width:56em}
       </tbody>
     </table>
   </div>
-  <h3 data-t="56"><span class="h3-no">3-2</span><span>How K<sub>IC</sub> is measured: CT and SENB tests</span></h3>
-  <div class="prose" data-t="57">    <p>Slide p. 10 illustrates the concept with an edge-cracked bar pulled in tension. In the laboratory (ASTM E399), a machined notch alone is too blunt to give a true \(K_{IC}\), so the test first grows a razor-sharp <span class="term">fatigue pre-crack</span> from the notch tip at low load. A <span class="term">compact tension (CT)</span> block pulled by pins or a <span class="term">single-edge notched bend (SENB)</span> bar in three-point bending is then loaded steadily while a clip gauge tracks crack-mouth opening until sudden brittle fracture at \(K_I = K_{IC}\).</p>
-    <p class="note">Slides p. 9–11 and ASTM E399 (CT specimen, fatigue pre-crack, and plane-strain thickness \(B \ge 2.5(K_{IC}/\sigma_y)^2\)).</p>
+  <div class="prose" data-t="79">    <p>Read Table 7.1 down the columns: the aluminium alloys get tougher as they get weaker, 7178 → 7075 → 2024. That is the usual <span class="term">strength–toughness trade-off</span>. Most ways of strengthening a metal block dislocations everywhere, including at the crack tip, where plastic flow is what blunts the crack and absorbs energy. Only grain refinement wins on both counts.</p>
+    <p class="note">Slides p. 15–16.</p>
+  </div>
+  <div class="tbl-wrap" data-t="80">    <table>
+      <thead><tr><th>Mechanism</th><th>σ<sub>y</sub></th><th>K<sub>IC</sub></th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Cold working</td><td>↑</td><td>↓</td><td>High dislocation density locks up plastic flow at the crack tip.</td></tr>
+        <tr><td>Precipitation hardening</td><td>↑</td><td>↓</td><td>Hard particles block dislocations and can nucleate microvoids.</td></tr>
+        <tr><td>Solid-solution alloying</td><td>↑</td><td>↓</td><td>Solute atoms impede dislocation glide.</td></tr>
+        <tr><td>Grain refinement</td><td>↑</td><td>↑</td><td>More boundaries block dislocations (Hall–Petch) and force the crack to keep changing direction.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 data-t="81"><span class="h3-no">3-2</span><span>How K<sub>IC</sub> is measured: CT and SENB tests</span></h3>
+  <div class="prose" data-t="82">    <p>Slide p. 14 illustrates the concept with an edge-cracked bar pulled in tension. In the laboratory (ASTM E399), a machined notch alone is too blunt to give a true \(K_{IC}\), so the test first grows a razor-sharp <span class="term">fatigue pre-crack</span> from the notch tip at low load. A <span class="term">compact tension (CT)</span> block pulled by pins or a <span class="term">single-edge notched bend (SENB)</span> bar in three-point bending is then loaded steadily while a clip gauge tracks crack-mouth opening until sudden brittle fracture at \(K_I = K_{IC}\).</p>
+    <p class="note">Slides p. 13–15 and ASTM E399 (CT specimen, fatigue pre-crack, and plane-strain thickness \(B \ge 2.5(K_{IC}/\sigma_y)^2\)).</p>
     <p class="note">Not on the slides, added for comparison: the SENB three-point bend bar is the other specimen geometry allowed by ASTM E399.</p>
   </div>
   <div class="lab wide">
@@ -594,36 +704,70 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="58">Specimen geometry</span>
+        <span class="ctl-label" data-t="83">Specimen geometry</span>
         <div class="seg multi" id="kt-m">
-          <button type="button" data-v="ct" aria-pressed="true" data-t="59">Compact tension (CT)</button>
-          <button type="button" data-v="senb" data-t="60">3-point bend (SENB, extra)</button>
+          <button type="button" data-v="ct" aria-pressed="true" data-t="84">Compact tension (CT)</button>
+          <button type="button" data-v="senb" data-t="85">3-point bend (SENB, extra)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="61">Animation</span>
+        <span class="ctl-label" data-t="86">Animation</span>
         <button type="button" class="btn" id="kt-play"></button>
-        <input type="range" id="kt-u" min="0" max="1000" step="1" value="0" aria-label="Fracture toughness test timeline" data-ta="150">
+        <input type="range" id="kt-u" min="0" max="1000" step="1" value="0" aria-label="Fracture toughness test timeline" data-ta="185">
       </div>
       <div class="readout" id="kt-info"></div>
     </div>
   </div>
-  <div class="key" data-t="62"><span class="key-tag">KEY POINTS</span>
+  <h3 data-t="87"><span class="h3-no">3-3</span><span>Yield first or fracture first? The transition crack length</span></h3>
+  <div class="prose" data-t="88">    <p>Solve \(K_{IC} = Y\sigma_f\sqrt{\pi a}\) for the fracture stress and plot it against crack length: \(\sigma_f \propto 1/\sqrt{a}\), a falling curve. A tougher material sits higher, so at the same applied stress it tolerates a longer crack. But no part can carry more than its yield strength either, so the real limit is whichever is lower. The two lines cross at the <span class="term">transition crack length</span></p>
+    <p class="eq">\(a_t = \dfrac{1}{\pi}\left(\dfrac{K_{IC} }{Y\sigma_y}\right)^2\)</p>
+    <p>Cracks shorter than a<sub>t</sub> do not matter: the part yields before it fractures. Longer cracks make fracture mechanics the design rule. A strong, less tough alloy has a small a<sub>t</sub>, so even tiny internal flaws decide its strength.</p>
+    <p class="note">Slides p. 18–19.</p>
+  </div>
+  <div class="lab wide">
+    <div class="stage-col">
+      <div class="plot" id="at-plot"><canvas id="at-cv" role="img" aria-label="Failure stress against crack length: the yield strength line, the fracture curve, the transition crack length and the critical crack at the applied stress" data-ta="186"></canvas></div>
+      <div class="legend" data-t="89">        <span><i class="sq" style="background:var(--c-corner)"></i>Chosen alloy: actual limit</span>
+        <span><i class="sq" style="background:var(--muted)"></i>Other alloys</span>
+        <span><i class="sq" style="background:var(--c-body)"></i>Applied stress</span>
+        <span><i style="background:var(--hi)"></i>a<sub>t</sub> and a<sub>c</sub></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ctl">
+        <span class="ctl-label" data-t="90">Alloy (Table 7.1)</span>
+        <div class="seg multi" id="at-m">
+          <button type="button" data-v="al" aria-pressed="true">Al 2024-T851</button>
+          <button type="button" data-v="al7">Al 7178-T651</button>
+          <button type="button" data-v="ti">Ti-6Al-4V</button>
+          <button type="button" data-v="st">4340</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-label"><span data-t="91">Applied stress σ</span> · <b id="at-s-v"></b></span>
+        <input type="range" id="at-s" min="50" max="1500" step="1" value="207" aria-label="Applied stress" data-ta="187">
+      </div>
+      <div class="readout" id="at-info"></div>
+    </div>
+  </div>
+  <div class="key" data-t="92"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>A crack raises the local stress; K<sub>I</sub> = Yσ√(πa) sets the size of the whole near-tip field.</li>
       <li>Fracture happens when K<sub>I</sub> = K<sub>IC</sub>, so stress and crack size trade off: a<sub>c</sub> = (1/π)(K<sub>IC</sub>/Yσ)².</li>
       <li>K<sub>I</sub> grows with √a: a crack four times longer doubles K<sub>I</sub>.</li>
+      <li>Below a<sub>t</sub> = (1/π)(K<sub>IC</sub>/Yσ<sub>y</sub>)² the part yields first; above it, fracture decides. Most strengthening lowers K<sub>IC</sub>; grain refinement raises both.</li>
     </ul>
   </div>
 </section>
 
 <!-- ======================= 04 ======================= -->
 <section class="unit" id="s4">
-  <header class="unit-head" data-t="63"><p class="unit-no">04</p><h2>Fatigue: how a crack starts and grows under cycling</h2><p class="unit-tag">stage I ≈ 10<sup>−10</sup> m/cycle along slip · stage II ≈ 10<sup>−6</sup> m/cycle ⟂ tension</p></header>
-  <div class="prose" data-t="64">    <p>Metals break at a lower stress when the stress goes up and down. The crack <span class="term">nucleates</span> at a stress concentration, <span class="term">propagates</span> a little each cycle, and the part finally <span class="term">ruptures</span> when the remaining section is too small to carry the load. The fracture surface of a fatigued shaft shows all three: an origin, a smooth zone with beach marks, and a rough final rupture.</p>
+  <header class="unit-head" data-t="93"><p class="unit-no">04</p><h2>Fatigue: how a crack starts and grows under cycling</h2><p class="unit-tag">stage I ≈ 10<sup>−10</sup> m/cycle along slip · stage II ≈ 10<sup>−6</sup> m/cycle ⟂ tension</p></header>
+  <div class="prose" data-t="94">    <p>Metals break at a lower stress when the stress goes up and down. The crack <span class="term">nucleates</span> at a stress concentration, <span class="term">propagates</span> a little each cycle, and the part finally <span class="term">ruptures</span> when the remaining section is too small to carry the load. The fracture surface of a fatigued shaft shows all three: an origin, a smooth zone with beach marks, and a rough final rupture.</p>
     <p>Where does the first crack come from if the stress is below yield? Within a few grains near the surface, slip concentrates in <span class="term">persistent slip bands</span>. Slip in tension and slip back in compression do not happen on exactly the same planes, so each cycle leaves a small net offset. Some lamellae push out of the surface (<span class="term">extrusions</span>), others sink in (<span class="term">intrusions</span>). The intrusion is a sharp notch, and a crack starts at its root. It first grows along the slip plane of high shear (<span class="term">stage I</span>, about 10<sup>−10</sup> m per cycle), then turns perpendicular to the maximum tensile stress (<span class="term">stage II</span>, about 10<sup>−6</sup> m per cycle).</p>
     <p>In stage II the crack advances by <span class="term">blunting and resharpening</span>. On loading, the stress at the very tip deforms the metal and rounds the tip. On unloading, the elastic metal around the plastic zone squeezes the tip shut and it folds into a new sharp tip a little further on. It is the reversing plasticity at the tip, not the static stress, that drives fatigue. Each cycle leaves a ripple, a <span class="term">striation</span>, on the fracture surface.</p>
-    <p class="note">Slides p. 14–16 and 23.</p>
+    <p>Put together, the life of a fatigue crack has three phases. Phase I, cyclic slip: dislocations shuttle back and forth and organize themselves into veins and ladder-like walls, the persistent slip bands. Phase IIa, microcrack initiation: the bands build extrusions and intrusions, and a stage I microcrack starts at one. Phase IIb, propagation: the crack runs perpendicular to the stress, across grains (transgranular) or along their boundaries (intergranular), printing striations as it goes. Stage III is the final, unstable fracture of what is left.</p>
+    <p class="note">Slides p. 21–24 and 32.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -632,21 +776,21 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="65">Stage</span>
+        <span class="ctl-label" data-t="95">Stage</span>
         <div class="seg multi" id="ft-m">
-          <button type="button" data-v="ext" aria-pressed="true" data-t="66">Extrusion and intrusion</button>
-          <button type="button" data-v="blunt" data-t="67">Blunting and resharpening</button>
+          <button type="button" data-v="ext" aria-pressed="true" data-t="96">Extrusion and intrusion</button>
+          <button type="button" data-v="blunt" data-t="97">Blunting and resharpening</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="68">Animation</span>
+        <span class="ctl-label" data-t="98">Animation</span>
         <button type="button" class="btn" id="ft-play"></button>
-        <input type="range" id="ft-u" min="0" max="1000" step="1" value="0" aria-label="Fatigue animation timeline" data-ta="151">
+        <input type="range" id="ft-u" min="0" max="1000" step="1" value="0" aria-label="Fatigue animation timeline" data-ta="188">
       </div>
       <div class="readout" id="ft-info"></div>
     </div>
   </div>
-  <div class="key" data-t="69"><span class="key-tag">KEY POINTS</span>
+  <div class="key" data-t="99"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>Cyclic slip is not perfectly reversible; the net offsets build extrusions and intrusions, and the intrusion nucleates the crack.</li>
       <li>Stage I follows a slip plane (high shear, very slow); stage II turns ⟂ to the tensile stress and is about 10<sup>4</sup> times faster.</li>
@@ -657,30 +801,30 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 05 ======================= -->
 <section class="unit" id="s5">
-  <header class="unit-head" data-t="70"><p class="unit-no">05</p><h2>S–N curves and fatigue life</h2><p class="unit-tag">\(\frac{da}{dN} = A\,\Delta K^m\) · \(\Delta K = Y\sqrt{\pi a}\,(\sigma_{\max} - \sigma_{\min})\)</p></header>
-  <div class="prose" data-t="71">    <p>A fatigue test spins or flexes a specimen so the surface swings between tension and compression, and counts the cycles until it breaks. The <span class="term">S–N curve</span> plots the stress S against the number of cycles N to failure. For many steels the curve goes flat: below the <span class="term">endurance (fatigue) limit</span> the specimen survives any number of cycles. Aluminium alloys have no flat part; they always fail eventually.</p>
-    <p>Typical endurance limits are 170 MPa for iron, 130 MPa for aluminium and 97 MPa for copper, measured on smooth specimens. Notches, rough surfaces and a corrosive environment (<span class="term">corrosion fatigue</span>) lower it; surface treatments such as carburizing and nitriding raise it.</p>
-    <p class="note">Slides p. 17–20; the curves are from slide p. 18 (Hayden, Moffatt and Wulff, 1965).</p>
+  <header class="unit-head" data-t="100"><p class="unit-no">05</p><h2>S–N curves and fatigue life</h2><p class="unit-tag">\(\frac{da}{dN} = A\,\Delta K^m\) · \(\Delta K = Y\sqrt{\pi a}\,(\sigma_{\max} - \sigma_{\min})\)</p></header>
+  <div class="prose" data-t="101">    <p>A fatigue test spins or flexes a specimen so the surface swings between tension and compression, and counts the cycles until it breaks. The <span class="term">S–N curve</span> plots the stress S against the number of cycles N to failure. For many steels the curve goes flat: below the <span class="term">endurance (fatigue) limit</span> the specimen survives any number of cycles. Aluminium alloys have no flat part; they always fail eventually. For them a <span class="term">fatigue strength</span> is quoted instead: the stress that the material survives for a specified number of cycles, commonly 10<sup>7</sup> or 5 × 10<sup>8</sup>.</p>
+    <p>Typical values on smooth specimens (slide p. 28): iron has a true endurance limit of about 170 MPa. Aluminium (about 130 MPa) and copper (about 97 MPa) have no flat part, so their figures are fatigue strengths at a specified high number of cycles, not true limits. Notches, rough surfaces and a corrosive environment (<span class="term">corrosion fatigue</span>) lower these values; surface treatments such as carburizing and nitriding raise them.</p>
+    <p class="note">Slides p. 25 and 27–29; the curves are from slide p. 27 (Hayden, Moffatt and Wulff, 1965).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="sn-plot"><canvas id="sn-cv" role="img" aria-label="S–N curves of 1047 steel and 2014-T6 aluminium with the chosen stress amplitude" data-ta="152"></canvas></div>
-      <div class="legend" data-t="72">        <span><i class="sq" style="background:var(--c-corner)"></i>1047 steel</span>
+      <div class="plot" id="sn-plot"><canvas id="sn-cv" role="img" aria-label="S–N curves of 1047 steel and 2014-T6 aluminium with the chosen stress amplitude" data-ta="189"></canvas></div>
+      <div class="legend" data-t="102">        <span><i class="sq" style="background:var(--c-corner)"></i>1047 steel</span>
         <span><i class="sq" style="background:var(--c-plane)"></i>2014-T6 aluminium</span>
         <span><i class="sq" style="background:var(--c-body)"></i>Chosen stress</span>
       </div>
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label"><span data-t="73">Stress S</span> · <b id="sn-s-v"></b></span>
-        <input type="range" id="sn-s" min="100" max="460" step="2" value="280" aria-label="Stress" data-ta="153">
+        <span class="ctl-label"><span data-t="103">Stress S</span> · <b id="sn-s-v"></b></span>
+        <input type="range" id="sn-s" min="100" max="460" step="2" value="280" aria-label="Stress" data-ta="190">
       </div>
       <div class="readout" id="sn-info"></div>
     </div>
   </div>
-  <h3 data-t="74"><span class="h3-no">5-1</span><span>Rotating-beam fatigue test (S–N curve)</span></h3>
-  <div class="prose" data-t="75">    <p>Each point on an S–N curve comes from running a smooth, un-notched bar to failure in a <span class="term">R. R. Moore rotating-beam machine</span>. Weights hang from bearings to bend the bar downward, putting the top fibre in compression and the bottom fibre in tension. As the motor spins the bar, every point on its waist cycles smoothly between \(+\sigma\) and \(-\sigma\) once per revolution (\(R = -1\)).</p>
-    <p class="note">Slides p. 17–18 (R. R. Moore rotating-beam fatigue testing).</p>
+  <h3 data-t="104"><span class="h3-no">5-1</span><span>Rotating-beam fatigue test (S–N curve)</span></h3>
+  <div class="prose" data-t="105">    <p>Each point on an S–N curve comes from running a smooth, un-notched bar to failure in a <span class="term">R. R. Moore rotating-beam machine</span>. Weights hang from bearings to bend the bar downward, putting the top fibre in compression and the bottom fibre in tension. As the motor spins the bar, every point on its waist cycles smoothly between \(+\sigma\) and \(-\sigma\) once per revolution (\(R = -1\)).</p>
+    <p class="note">Slides p. 25 and 27 (R. R. Moore rotating-beam fatigue testing).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -689,54 +833,55 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="76">Stress amplitude</span>
+        <span class="ctl-label" data-t="106">Stress amplitude</span>
         <div class="seg multi" id="rf-m">
-          <button type="button" data-v="hi" aria-pressed="true" data-t="77">380 MPa (above S<sub>e</sub>)</button>
-          <button type="button" data-v="lo" data-t="78">260 MPa (below S<sub>e</sub>)</button>
+          <button type="button" data-v="hi" aria-pressed="true" data-t="107">380 MPa (above S<sub>e</sub>)</button>
+          <button type="button" data-v="lo" data-t="108">260 MPa (below S<sub>e</sub>)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="79">Animation</span>
+        <span class="ctl-label" data-t="109">Animation</span>
         <button type="button" class="btn" id="rf-play"></button>
-        <input type="range" id="rf-u" min="0" max="1000" step="1" value="0" aria-label="Rotating-beam fatigue timeline" data-ta="154">
+        <input type="range" id="rf-u" min="0" max="1000" step="1" value="0" aria-label="Rotating-beam fatigue timeline" data-ta="191">
       </div>
       <div class="readout" id="rf-info"></div>
     </div>
   </div>
-  <h3 data-t="80"><span class="h3-no">5-2</span><span>From crack growth rate to cycles to failure</span></h3>
-  <div class="prose" data-t="81">    <p>Engineers measure how far a crack grows per cycle, da/dN, by tracking the electrical potential across a cracked specimen. The rate rises with crack length and with stress, and on a log–log plot against the stress intensity range \(\Delta K = K_{\max} - K_{\min}\) it is a straight line of slope m, between 2.5 and 6 for most metals. This is the <span class="term">Paris law</span>. Below the <span class="term">threshold</span> ΔK<sub>th</sub> no growth can be measured. Compression does not open a crack, so if σ<sub>min</sub> &lt; 0, K<sub>min</sub> = 0.</p>
+  <h3 data-t="110"><span class="h3-no">5-2</span><span>From crack growth rate to cycles to failure</span></h3>
+  <div class="prose" data-t="111">    <p>Engineers measure how far a crack grows per cycle, da/dN, by tracking the electrical potential across a cracked specimen. The rate rises with crack length and with stress, and on a log–log plot against the stress intensity range \(\Delta K = K_{\max} - K_{\min}\) it is a straight line of slope m, between 2.5 and 6 for most metals. This is the <span class="term">Paris law</span>, the straight middle of an S-shaped curve with three regions. Region I: below the <span class="term">threshold</span> ΔK<sub>th</sub> a crack does not grow, or grows too slowly to measure. Region II: stable, predictable growth along the Paris line. Region III: as K<sub>max</sub> approaches the fracture toughness, growth accelerates and the part fails. Plotted against cycles instead, da/dN stays low through initiation, climbs steadily through the Paris regime, and shoots up at the end. Compression does not open a crack, so if σ<sub>min</sub> &lt; 0, K<sub>min</sub> = 0.</p>
     <p>With ΔK = Yσ√(πa) and Y independent of a, the Paris law can be integrated from the initial crack a<sub>0</sub> to the final crack a<sub>f</sub>, where K<sub>max</sub> reaches K<sub>IC</sub>:</p>
     <p class="eq">\(N_f = \dfrac{a_f^{\,1-m/2} - a_0^{\,1-m/2} }{(1 - m/2)\,A\,Y^m\,\Delta\sigma^m\,\pi^{m/2} }\)&emsp;\(a_f = \frac{1}{\pi}\left(\frac{K_{IC} }{Y\sigma_{\max} }\right)^2\)</p>
     <p>The defaults are Problem 7.2: an alloy steel plate cycled between +120 and −30 MPa, K<sub>IC</sub> = 45 MPa√m, a<sub>0</sub> = 1.00 mm, A = 2.0 × 10<sup>−12</sup>, m = 3, Y = 1. The answer is a<sub>f</sub> = 44.9 mm and N<sub>f</sub> ≈ 2.79 × 10<sup>6</sup> cycles. Look at the a–N curve: the crack spends almost its whole life being small.</p>
-    <p class="note">Slides p. 21–22 and 24–26 (Paris et al., ASTM STP 513, 1972).</p>
+    <p class="note">Slides p. 26 and 30–36 (Paris et al., ASTM STP 513, 1972). Slide p. 33 writes the constant as C; it is the A of slide p. 34.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="fl-plot"><canvas id="fl-cv" role="img" aria-label="Crack length against cycles, beside the Paris law line of crack growth rate against stress intensity range" data-ta="155"></canvas></div>
-      <div class="legend" data-t="82">        <span><i class="sq" style="background:var(--c-corner)"></i>Crack length a</span>
+      <div class="plot" id="fl-plot"><canvas id="fl-cv" role="img" aria-label="Crack length against cycles, beside the Paris law line of crack growth rate against stress intensity range" data-ta="192"></canvas></div>
+      <div class="legend" data-t="112">        <span><i class="sq" style="background:var(--c-corner)"></i>Crack length a</span>
         <span><i class="sq" style="background:var(--c-plane)"></i>Paris law, this range of ΔK</span>
+        <span><i class="sq" style="background:var(--muted)"></i>Regions I–III</span>
         <span><i class="sq" style="background:var(--hi)"></i>Failure: K<sub>max</sub> = K<sub>IC</sub></span>
       </div>
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label"><span data-t="83">σ<sub>max</sub></span> · <b id="fl-s-v"></b></span>
-        <input type="range" id="fl-s" min="60" max="240" step="1" value="120" aria-label="Maximum stress" data-ta="156">
+        <span class="ctl-label"><span data-t="113">σ<sub>max</sub></span> · <b id="fl-s-v"></b></span>
+        <input type="range" id="fl-s" min="60" max="240" step="1" value="120" aria-label="Maximum stress" data-ta="193">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="84">σ<sub>min</sub></span> · <b id="fl-m-v"></b></span>
-        <input type="range" id="fl-m" min="-120" max="100" step="1" value="-30" aria-label="Minimum stress" data-ta="157">
+        <span class="ctl-label"><span data-t="114">σ<sub>min</sub></span> · <b id="fl-m-v"></b></span>
+        <input type="range" id="fl-m" min="-120" max="100" step="1" value="-30" aria-label="Minimum stress" data-ta="194">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="85">Initial crack a<sub>0</sub></span> · <b id="fl-a-v"></b></span>
-        <input type="range" id="fl-a" min="0.2" max="5" step="0.05" value="1" aria-label="Initial crack length" data-ta="158">
+        <span class="ctl-label"><span data-t="115">Initial crack a<sub>0</sub></span> · <b id="fl-a-v"></b></span>
+        <input type="range" id="fl-a" min="0.2" max="5" step="0.05" value="1" aria-label="Initial crack length" data-ta="195">
       </div>
       <div class="readout" id="fl-info"></div>
     </div>
   </div>
-  <h3 data-t="86"><span class="h3-no">5-3</span><span>Fatigue crack growth rate test (Paris law)</span></h3>
-  <div class="prose" data-t="87">    <p>Unlike an S–N test on a smooth bar, a <span class="term">fatigue crack growth test</span> (ASTM E647) starts with a pre-cracked plate or CT specimen in a servo-hydraulic frame. Potential-drop leads soldered across the crack mouth track the crack length \(a\) against cycle count \(N\). In tension–compression cycling (Problem 7.2: \(+120\) / \(-30\text{ MPa}\)), the negative half-cycle squeezes the crack faces shut so only the tensile range \(\Delta\sigma = 120\text{ MPa}\) drives growth.</p>
-    <p class="note">Slides p. 21–22 and 26 (ASTM E647 crack propagation test and Problem 7.2).</p>
+  <h3 data-t="116"><span class="h3-no">5-3</span><span>Fatigue crack growth rate test (Paris law)</span></h3>
+  <div class="prose" data-t="117">    <p>Unlike an S–N test on a smooth bar, a <span class="term">fatigue crack growth test</span> (ASTM E647) starts with a pre-cracked plate or CT specimen in a servo-hydraulic frame. Potential-drop leads soldered across the crack mouth track the crack length \(a\) against cycle count \(N\). In tension–compression cycling (Problem 7.2: \(+120\) / \(-30\text{ MPa}\)), the negative half-cycle squeezes the crack faces shut so only the tensile range \(\Delta\sigma = 120\text{ MPa}\) drives growth.</p>
+    <p class="note">Slides p. 30–31 and 36 (ASTM E647 crack propagation test and Problem 7.2).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -745,24 +890,24 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="88">Load cycle</span>
+        <span class="ctl-label" data-t="118">Load cycle</span>
         <div class="seg multi" id="fg-m">
-          <button type="button" data-v="rev" aria-pressed="true" data-t="89">+120 / −30 MPa (Ex. 7.2)</button>
-          <button type="button" data-v="ten" data-t="90">+120 / +30 MPa (tension–tension)</button>
+          <button type="button" data-v="rev" aria-pressed="true" data-t="119">+120 / −30 MPa (Ex. 7.2)</button>
+          <button type="button" data-v="ten" data-t="120">+120 / +30 MPa (tension–tension)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="91">Animation</span>
+        <span class="ctl-label" data-t="121">Animation</span>
         <button type="button" class="btn" id="fg-play"></button>
-        <input type="range" id="fg-u" min="0" max="1000" step="1" value="0" aria-label="Fatigue crack growth test timeline" data-ta="159">
+        <input type="range" id="fg-u" min="0" max="1000" step="1" value="0" aria-label="Fatigue crack growth test timeline" data-ta="196">
       </div>
       <div class="readout" id="fg-info"></div>
     </div>
   </div>
-  <div class="key" data-t="92"><span class="key-tag">KEY POINTS</span>
+  <div class="key" data-t="122"><span class="key-tag">KEY POINTS</span>
     <ul>
-      <li>Steels often have an endurance limit; aluminium alloys do not, so they are designed for a finite life.</li>
-      <li>da/dN = AΔK<sup>m</sup> is a straight line on log–log axes; only the tensile part of the cycle counts.</li>
+      <li>Steels often have an endurance limit; aluminium alloys do not, so they are designed for a finite life using the fatigue strength at 10<sup>7</sup> or 5 × 10<sup>8</sup> cycles.</li>
+      <li>da/dN = AΔK<sup>m</sup> is the straight Region II of an S-shaped curve: no growth below ΔK<sub>th</sub>, runaway as K<sub>max</sub> nears K<sub>IC</sub>. Only the tensile part of the cycle counts.</li>
       <li>N<sub>f</sub> ∝ Δσ<sup>−m</sup> and depends strongly on a<sub>0</sub>: finding and removing small flaws buys the most life.</li>
     </ul>
   </div>
@@ -770,40 +915,41 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 06 ======================= -->
 <section class="unit" id="s6">
-  <header class="unit-head" data-t="93"><p class="unit-no">06</p><h2>Creep: slow flow under a steady load</h2><p class="unit-tag">primary → secondary (steady state) → tertiary → rupture</p></header>
-  <div class="prose" data-t="94">    <p><span class="term">Creep</span> is progressive deformation under a constant stress below the yield strength. It matters at high temperature: turbine blades, boiler tubes, solder joints. Hang a weight on a hot specimen and record strain against time. After the instantaneous elastic stretch ε<sub>0</sub> the curve has three stages:</p>
+  <header class="unit-head" data-t="123"><p class="unit-no">06</p><h2>Creep: slow flow under a steady load</h2><p class="unit-tag">primary → secondary (steady state) → tertiary → rupture</p></header>
+  <div class="prose" data-t="124">    <p><span class="term">Creep</span> is progressive deformation under a constant stress below the yield strength. It matters at high temperature: turbine blades, boiler tubes, solder joints. Hang a weight on a hot specimen and record strain against time. After the instantaneous elastic stretch ε<sub>0</sub> the curve has three stages:</p>
     <dl class="defs">
       <dt>Primary</dt><dd>The creep rate falls with time, because strain hardening outpaces recovery.</dd>
       <dt>Secondary</dt><dd>The rate is constant, because strain hardening and recovery balance. Its slope is the <span class="term">minimum (steady-state) creep rate</span>, the number used in design.</dd>
       <dt>Tertiary</dt><dd>The rate rises, as the specimen necks and internal voids form, until it ruptures.</dd>
     </dl>
-    <p>Higher temperature or stress steepens every stage and shortens the life. The slide example reads two points off the secondary stage of a copper alloy: \(\dot\varepsilon = \frac{0.0029 - 0.0019}{1000 - 200\ \text{h} } = 1.2\times10^{-6}\ \text{h}^{-1}\). <span class="term">Creep strength</span> is the stress that gives a minimum creep rate of 10<sup>−5</sup> %/h at a given temperature; a <span class="term">creep rupture</span> test instead runs to failure and plots log stress against log rupture time.</p>
-    <p class="note">Slides p. 28 and 33–36.</p>
+    <p>Higher temperature or stress steepens every stage and shortens the life; at low temperature and low stress the curve hardly rises above the elastic strain. The slide example reads two points off the secondary stage of a copper alloy: \(\dot\varepsilon = \frac{0.0029 - 0.0019}{1000 - 200\ \text{h} } = 1.2\times10^{-6}\ \text{h}^{-1}\).</p>
+    <p><span class="term">Creep strength</span> is the largest constant stress a material can carry at a given temperature without exceeding a set creep strain, or breaking, within a given service life. It is not one number that belongs to the material: it always comes with a temperature, a time and a failure criterion. A common one is the stress that gives a minimum creep rate of 10<sup>−5</sup> %/h at a given temperature. A <span class="term">creep rupture</span> test instead runs to failure and plots log stress against log rupture time.</p>
+    <p class="note">Slides p. 38–39 and 45–47.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="cr-plot"><canvas id="cr-cv" role="img" aria-label="Creep strain against time for the chosen temperature and stress, with the three stages marked" data-ta="160"></canvas></div>
-      <div class="legend" data-t="95">        <span><i class="sq" style="background:var(--c-corner)"></i>Creep curve</span>
+      <div class="plot" id="cr-plot"><canvas id="cr-cv" role="img" aria-label="Creep strain against time for the chosen temperature and stress, with the three stages marked" data-ta="197"></canvas></div>
+      <div class="legend" data-t="125">        <span><i class="sq" style="background:var(--c-corner)"></i>Creep curve</span>
         <span><i class="sq" style="background:var(--c-body)"></i>Minimum creep rate (slope)</span>
         <span><i class="sq" style="background:var(--hi)"></i>Rupture</span>
-        <span><i class="sq" style="background:var(--muted)"></i>Lower and higher T for comparison</span>
+        <span><i class="sq" style="background:var(--muted)"></i>Lower and higher T for comparison · elastic strain only (dashed)</span>
       </div>
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label"><span data-t="96">Temperature T / T<sub>m</sub></span> · <b id="cr-T-v"></b></span>
-        <input type="range" id="cr-T" min="0.35" max="0.65" step="0.01" value="0.5" aria-label="Homologous temperature" data-ta="161">
+        <span class="ctl-label"><span data-t="126">Temperature T / T<sub>m</sub></span> · <b id="cr-T-v"></b></span>
+        <input type="range" id="cr-T" min="0.35" max="0.65" step="0.01" value="0.5" aria-label="Homologous temperature" data-ta="198">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="97">Stress σ / σ<sub>y</sub></span> · <b id="cr-s-v"></b></span>
-        <input type="range" id="cr-s" min="0.2" max="0.8" step="0.01" value="0.5" aria-label="Stress relative to yield" data-ta="162">
+        <span class="ctl-label"><span data-t="127">Stress σ / σ<sub>y</sub></span> · <b id="cr-s-v"></b></span>
+        <input type="range" id="cr-s" min="0.2" max="0.8" step="0.01" value="0.5" aria-label="Stress relative to yield" data-ta="199">
       </div>
       <div class="readout" id="cr-info"></div>
     </div>
   </div>
-  <h3 data-t="98"><span class="h3-no">6-1</span><span>Constant-load creep test rig</span></h3>
-  <div class="prose" data-t="99">    <p>A standard <span class="term">creep rig</span> (ASTM E139) surrounds a tensile bar with a tube furnace while a dead-weight lever arm holds the load constant well below the yield stress. Extensometer rods clamped to the gauge length carry the tiny elongation outside the furnace to a displacement gauge. Toggle between a moderate-load creep test (measuring the steady slope \(\dot\varepsilon_s\)) and a hotter, higher-stress run that necks and ruptures.</p>
-    <p class="note">Slides p. 28 and 34–36 (ASTM E139 constant-load creep vs. creep-rupture test).</p>
+  <h3 data-t="128"><span class="h3-no">6-1</span><span>Constant-load creep test rig</span></h3>
+  <div class="prose" data-t="129">    <p>A standard <span class="term">creep rig</span> (ASTM E139) surrounds a tensile bar with a tube furnace while a dead-weight lever arm holds the load constant well below the yield stress. Extensometer rods clamped to the gauge length carry the tiny elongation outside the furnace to a displacement gauge. Toggle between a moderate-load creep test (measuring the steady slope \(\dot\varepsilon_s\)) and a hotter, higher-stress run that necks and ruptures.</p>
+    <p class="note">Slides p. 38, 45 and 47 (ASTM E139 constant-load creep vs. creep-rupture test).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -812,40 +958,40 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="100">Test goal</span>
+        <span class="ctl-label" data-t="130">Test goal</span>
         <div class="seg multi" id="ct-m">
-          <button type="button" data-v="rupt" aria-pressed="true" data-t="101">High T, high σ (to rupture)</button>
-          <button type="button" data-v="creep" data-t="102">Moderate T, low σ (steady ε̇<sub>s</sub>)</button>
+          <button type="button" data-v="rupt" aria-pressed="true" data-t="131">High T, high σ (to rupture)</button>
+          <button type="button" data-v="creep" data-t="132">Moderate T, low σ (steady ε̇<sub>s</sub>)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="103">Animation</span>
+        <span class="ctl-label" data-t="133">Animation</span>
         <button type="button" class="btn" id="ct-play"></button>
-        <input type="range" id="ct-u" min="0" max="1000" step="1" value="0" aria-label="Creep test rig timeline" data-ta="163">
+        <input type="range" id="ct-u" min="0" max="1000" step="1" value="0" aria-label="Creep test rig timeline" data-ta="200">
       </div>
       <div class="readout" id="ct-info"></div>
     </div>
   </div>
-  <div class="key" data-t="104"><span class="key-tag">KEY POINTS</span>
+  <div class="key" data-t="134"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>Creep happens below the yield strength, given enough temperature and time.</li>
       <li>Primary: hardening wins. Secondary: hardening and recovery balance, giving the minimum creep rate. Tertiary: necking and voids, then rupture.</li>
-      <li>A steeper secondary slope means a shorter rupture life.</li>
+      <li>A steeper secondary slope means a shorter rupture life. Creep strength only means something with its temperature, time and criterion attached.</li>
     </ul>
   </div>
 </section>
 
 <!-- ======================= 07 ======================= -->
 <section class="unit" id="s7">
-  <header class="unit-head" data-t="105"><p class="unit-no">07</p><h2>Inside creep: atoms and dislocations on the move</h2><p class="unit-tag">\(\dot\varepsilon = \dfrac{C\sigma^m}{d^{\,b} }\,e^{-Q/kT}\)</p></header>
-  <div class="prose" data-t="106">    <p>What lets a metal flow below its yield strength? Diffusion, the subject of Chapter 5. A stress makes some grain faces tensile and others compressive, and that is a gradient atoms can follow. Three mechanisms on the slides:</p>
+  <header class="unit-head" data-t="135"><p class="unit-no">07</p><h2>Inside creep: atoms and dislocations on the move</h2><p class="unit-tag">\(\dot\varepsilon = \dfrac{C\sigma^m}{d^{\,b} }\,e^{-Q/kT}\)</p></header>
+  <div class="prose" data-t="136">    <p>What lets a metal flow below its yield strength? Diffusion, the subject of Chapter 5. A stress makes some grain faces tensile and others compressive, and that is a gradient atoms can follow. Three mechanisms on the slides:</p>
     <dl class="defs">
-      <dt>Nabarro–Herring creep</dt><dd>Atoms diffuse <i>through the grain</i>, from faces under compression to faces under tension, while vacancies go the other way. The grain gets longer along the load.</dd>
-      <dt>Coble creep</dt><dd>The same transport, but <i>along the grain boundaries</i>, which are faster paths. It dominates at lower temperatures and in fine grains.</dd>
-      <dt>Dislocation glide and climb</dt><dd>A dislocation glides until an obstacle stops it. It cannot glide around, but it can <span class="term">climb</span> to a parallel slip plane by absorbing vacancies (or emitting atoms), then glide on. Climb needs diffusion, which is why this happens only when hot.</dd>
+      <dt>Nabarro–Herring creep</dt><dd>Atoms diffuse <i>through the grain</i>, from faces under compression to faces under tension, while vacancies go the other way. The grain gets longer along the load. High temperature (T &gt; 0.5 T<sub>m</sub>), low stress; \(\dot\varepsilon \propto \sigma\,d^{-2}\).</dd>
+      <dt>Coble creep</dt><dd>The same transport, but <i>along the grain boundaries</i>, which are faster paths. It works from lower temperatures (T &gt; 0.4 T<sub>m</sub>), at low stress, and dominates in fine grains; \(\dot\varepsilon \propto \sigma\,d^{-3}\).</dd>
+      <dt>Dislocation glide and climb</dt><dd>A dislocation glides until an obstacle stops it. It cannot glide around, but it can <span class="term">climb</span> to a parallel slip plane by absorbing vacancies (or emitting atoms), then glide on. Climb needs diffusion, which is why this happens only when hot (T &gt; 0.5–0.6 T<sub>m</sub>), at medium to high stress. This is <span class="term">power-law creep</span>: \(\dot\varepsilon \propto \sigma^{m}\) with m ≈ 3–5, independent of grain size.</dd>
     </dl>
     <p>All three fit one equation: C is a constant for the material and mechanism, m and b are exponents set by the mechanism, Q is its activation energy and d the grain size. The Arrhenius factor \(e^{-Q/kT}\) is the same one that controls D in Chapter 5.</p>
-    <p class="note">Slides p. 29–31 and 33.</p>
+    <p class="note">Slides p. 40–43.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -854,93 +1000,102 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="107">Mechanism</span>
+        <span class="ctl-label" data-t="137">Mechanism</span>
         <div class="seg multi" id="cm-m">
-          <button type="button" data-v="nh" aria-pressed="true" data-t="108">Nabarro–Herring</button>
+          <button type="button" data-v="nh" aria-pressed="true" data-t="138">Nabarro–Herring</button>
           <button type="button" data-v="coble">Coble</button>
-          <button type="button" data-v="climb" data-t="109">Glide and climb</button>
+          <button type="button" data-v="climb" data-t="139">Glide and climb</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="110">Animation</span>
+        <span class="ctl-label" data-t="140">Animation</span>
         <button type="button" class="btn" id="cm-play"></button>
-        <input type="range" id="cm-u" min="0" max="1000" step="1" value="0" aria-label="Creep mechanism animation timeline" data-ta="164">
+        <input type="range" id="cm-u" min="0" max="1000" step="1" value="0" aria-label="Creep mechanism animation timeline" data-ta="201">
       </div>
       <div class="readout" id="cm-info"></div>
     </div>
   </div>
-  <h3 data-t="111"><span class="h3-no">7-1</span><span>Why turbine blades are grown as single crystals</span></h3>
-  <div class="prose" data-t="112">    <p>The slide shows three turbine blades: a conventional casting with equiaxed grains, a columnar-grain casting with boundaries running along the blade, and a single crystal with none. The centrifugal load pulls along the blade. Boundaries across that direction are where Coble creep moves atoms, where grains slide, and where creep voids open in the tertiary stage. Columnar grains remove the transverse boundaries; a single crystal removes them all, so the blade can run hotter for longer.</p>
-    <p class="note">Slide p. 32 (VerSnyder and Thompson, 1980). In the equation this is the d<sup>b</sup> term: diffusional creep slows as grains get bigger, and with no boundaries at all the Coble path is gone. The usual exponents, b = 2 for Nabarro–Herring and b = 3 for Coble, are from the textbook literature, not the slides.</p>
+  <h3 data-t="141"><span class="h3-no">7-1</span><span>Why turbine blades are grown as single crystals</span></h3>
+  <div class="prose" data-t="142">    <p>The slide shows three turbine blades: a conventional casting with equiaxed grains, a columnar-grain casting with boundaries running along the blade, and a single crystal with none. The centrifugal load pulls along the blade. Boundaries across that direction are where Coble creep moves atoms, where grains slide, and where creep voids open in the tertiary stage. Columnar grains remove the transverse boundaries; a single crystal removes them all, so the blade can run hotter for longer.</p>
+    <p class="note">Slide p. 44 (VerSnyder and Thompson, 1980). In the equation this is the d<sup>b</sup> term: diffusional creep slows as grains get bigger (b = 2 for Nabarro–Herring, b = 3 for Coble, slide p. 43), and with no boundaries at all the Coble path is gone.</p>
   </div>
-  <div class="key" data-t="113"><span class="key-tag">KEY POINTS</span>
+  <div class="key" data-t="143"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>Stress makes a diffusion gradient: atoms go from compressed faces to tensile faces, vacancies the other way.</li>
-      <li>Nabarro–Herring goes through the grain, Coble along the boundaries; both speed up in fine grains.</li>
-      <li>Dislocation creep is glide stopped by obstacles and released by climb; climb needs vacancies, hence high T.</li>
+      <li>Nabarro–Herring goes through the grain (ε̇ ∝ σd<sup>−2</sup>), Coble along the boundaries (ε̇ ∝ σd<sup>−3</sup>); both speed up in fine grains.</li>
+      <li>Dislocation creep is glide stopped by obstacles and released by climb; climb needs vacancies, hence high T. Its rate goes as σ<sup>3–5</sup> and ignores grain size.</li>
     </ul>
   </div>
 </section>
 
 <!-- ======================= 08 ======================= -->
 <section class="unit" id="s8">
-  <header class="unit-head" data-t="114"><p class="unit-no">08</p><h2>Which mechanism, and how long it lasts: Larson–Miller</h2><p class="unit-tag">\(P = T\,(C + \log t_r)\), \(C \approx 20\), T in K, t<sub>r</sub> in h</p></header>
-  <div class="prose" data-t="115">    <p>Which way a metal deforms depends on where it sits in stress and temperature. At low T and low σ creep is essentially absent and all strain is elastic. At low T and high σ the metal deforms plastically, by ordinary slip, rather than by diffusional creep. At high T and low σ diffusional creep dominates, and at high T and high σ dislocation creep. Move the point on the map.</p>
-    <p class="note">Slide p. 33.</p>
+  <header class="unit-head" data-t="144"><p class="unit-no">08</p><h2>Which mechanism, and how long it lasts: Larson–Miller</h2><p class="unit-tag">\(P = T\,(C + \log t_r)\), \(C \approx 20\), T in K, t<sub>r</sub> in h</p></header>
+  <div class="prose" data-t="145">    <p>Which mechanism wins depends on where the metal sits in stress and temperature. Diffusional creep needs little stress: Coble creep along the boundaries already works above about 0.4 T<sub>m</sub>, and Nabarro–Herring creep through the lattice joins in above 0.5 T<sub>m</sub>. Both go as σ<sup>1</sup>. Power-law dislocation creep takes over at medium to high stress above about 0.5–0.6 T<sub>m</sub>, and its σ<sup>3–5</sup> makes it climb fast with stress. Below about 0.4 T<sub>m</sub> none of them matters and the metal is only elastic. Across the top, at any temperature, the stress is above the yield strength and the metal yields at once by ordinary slip as in Chapter 6. Move the point on the map.</p>
+    <p class="note">Slide p. 43. A qualitative sketch: the boundaries are drawn from the temperature ranges in the slide's table, and the stress axis has no scale. Real deformation-mechanism maps (Frost and Ashby) plot log stress against T/T<sub>m</sub> for one metal and one grain size, and their boundaries move with both. The elastic and slip regions are from Chapter 6.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="dm-plot"><canvas id="dm-cv" role="img" aria-label="Schematic map of deformation mechanisms against temperature and stress, with the chosen point" data-ta="165"></canvas></div>
+      <div class="plot" id="dm-plot"><canvas id="dm-cv" role="img" aria-label="Schematic map of deformation mechanisms against temperature and stress, with the chosen point" data-ta="202"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label"><span data-t="116">Temperature T / T<sub>m</sub></span> · <b id="dm-T-v"></b></span>
-        <input type="range" id="dm-T" min="0" max="1" step="0.01" value="0.7" aria-label="Homologous temperature" data-ta="166">
+        <span class="ctl-label"><span data-t="146">Temperature T / T<sub>m</sub></span> · <b id="dm-T-v"></b></span>
+        <input type="range" id="dm-T" min="0" max="1" step="0.01" value="0.7" aria-label="Homologous temperature" data-ta="203">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="117">Stress</span> · <b id="dm-s-v"></b></span>
-        <input type="range" id="dm-s" min="0" max="1" step="0.01" value="0.3" aria-label="Stress, low to high" data-ta="167">
+        <span class="ctl-label"><span data-t="147">Stress</span> · <b id="dm-s-v"></b></span>
+        <input type="range" id="dm-s" min="0" max="1" step="0.01" value="0.3" aria-label="Stress, low to high" data-ta="204">
       </div>
       <div class="readout" id="dm-info"></div>
     </div>
   </div>
-  <h3 data-t="118"><span class="h3-no">8-1</span><span>The Larson–Miller parameter: trading temperature for time</span></h3>
-  <div class="prose" data-t="119">    <p>A part may have to last 100 000 hours, but nobody can wait 11 years for a test. The <span class="term">Larson–Miller parameter</span> combines temperature and rupture time into one number that, for a given alloy, depends only on the stress:</p>
+  <div class="tbl-wrap" data-t="148">    <table>
+      <thead><tr><th>Mechanism</th><th>Rate-controlling process</th><th>Typical regime</th><th>Strain rate</th></tr></thead>
+      <tbody>
+        <tr><td>Nabarro–Herring creep</td><td>Vacancy and atom diffusion through the lattice</td><td>T &gt; 0.5 T<sub>m</sub>, low stress</td><td class="num">ε̇ ∝ σ d<sup>−2</sup> (m = 1, b = 2)</td></tr>
+        <tr><td>Coble creep</td><td>Vacancy and atom diffusion along grain boundaries</td><td>T &gt; 0.4 T<sub>m</sub>, low stress</td><td class="num">ε̇ ∝ σ d<sup>−3</sup> (m = 1, b = 3)</td></tr>
+        <tr><td>Dislocation glide / climb (power-law creep)</td><td>Glide blocked by obstacles, overcome by vacancy-assisted climb</td><td>T &gt; 0.5–0.6 T<sub>m</sub>, medium to high stress</td><td class="num">ε̇ ∝ σ<sup>m</sup> (m ≈ 3–5, b = 0)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 data-t="149"><span class="h3-no">8-1</span><span>The Larson–Miller parameter: trading temperature for time</span></h3>
+  <div class="prose" data-t="150">    <p>A part may have to last 100 000 hours, but nobody can wait 11 years for a test. The <span class="term">Larson–Miller parameter</span> combines temperature and rupture time into one number that, for a given alloy, depends only on the stress:</p>
     <p class="eq big">\(\displaystyle P = T\,(20 + \log t_r)\)</p>
     <p>with T in kelvin and t<sub>r</sub> in hours (Kelvin-hours). American charts use T in °F + 460, the Rankine scale, and often quote P × 10<sup>−3</sup>. Read P off the chart at your stress; then every (T, t<sub>r</sub>) pair on the same curve below has the same P. A short test at a high temperature stands in for long service at a lower one.</p>
-    <p>Example Problem 7.4: DS CM 247 at 207 MPa has P = 27.8 × 10<sup>3</sup> K·h. At 980 °C = 1253 K, log t<sub>r</sub> = 27 800 / 1253 − 20 = 2.19, so t<sub>r</sub> = 155 h. Slide p. 41 does the same in Rankine for 0.2% creep strain in γ-TiAl at 40 ksi and 1200 °F: 38 000 = 1660 (20 + log t), t = 776 h.</p>
-    <p class="note">Slides p. 37–41.</p>
+    <p>Example Problem 7.4: DS CM 247 at 207 MPa has P = 27.8 × 10<sup>3</sup> K·h. At 980 °C = 1253 K, log t<sub>r</sub> = 27 800 / 1253 − 20 = 2.19, so t<sub>r</sub> = 155 h. Slide p. 52 does the same in Rankine for 0.2% creep strain in γ-TiAl at 40 ksi and 1200 °F: 38 000 = 1660 (20 + log t), t = 776 h.</p>
+    <p class="note">Slides p. 48–52.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="lm-plot"><canvas id="lm-cv" role="img" aria-label="Rupture time against temperature along lines of constant Larson–Miller parameter, with the chosen point" data-ta="168"></canvas></div>
-      <div class="legend" data-t="120">        <span><i class="sq" style="background:var(--muted)"></i>Constant P, every 10<sup>3</sup> K·h</span>
+      <div class="plot" id="lm-plot"><canvas id="lm-cv" role="img" aria-label="Rupture time against temperature along lines of constant Larson–Miller parameter, with the chosen point" data-ta="205"></canvas></div>
+      <div class="legend" data-t="151">        <span><i class="sq" style="background:var(--muted)"></i>Constant P, every 10<sup>3</sup> K·h</span>
         <span><i class="sq" style="background:var(--c-body)"></i>P through the chosen point</span>
         <span><i style="background:var(--hi)"></i>Chosen T and t<sub>r</sub></span>
       </div>
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="121">Worked example</span>
+        <span class="ctl-label" data-t="152">Worked example</span>
         <div class="seg multi" id="lm-ex">
-          <button type="button" data-v="cm" aria-pressed="true" data-t="122">Example 7.4: CM 247</button>
-          <button type="button" data-v="ti" data-t="123">γ-TiAl (Rankine)</button>
+          <button type="button" data-v="cm" aria-pressed="true" data-t="153">Example 7.4: CM 247</button>
+          <button type="button" data-v="ti" data-t="154">γ-TiAl (Rankine)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="124">Temperature</span> · <b id="lm-T-v"></b></span>
-        <input type="range" id="lm-T" min="500" max="1150" step="1" value="980" aria-label="Temperature" data-ta="169">
+        <span class="ctl-label"><span data-t="155">Temperature</span> · <b id="lm-T-v"></b></span>
+        <input type="range" id="lm-T" min="500" max="1150" step="1" value="980" aria-label="Temperature" data-ta="206">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="125">Rupture time</span> · <b id="lm-t-v"></b></span>
-        <input type="range" id="lm-t" min="-1" max="5" step="0.01" value="2.19" aria-label="Rupture time, logarithmic" data-ta="170">
+        <span class="ctl-label"><span data-t="156">Rupture time</span> · <b id="lm-t-v"></b></span>
+        <input type="range" id="lm-t" min="-1" max="5" step="0.01" value="2.19" aria-label="Rupture time, logarithmic" data-ta="207">
       </div>
       <div class="readout" id="lm-info"></div>
     </div>
   </div>
-  <h3 data-t="126"><span class="h3-no">8-2</span><span>Creep-rupture tests: trading temperature for time</span></h3>
-  <div class="prose" data-t="127">    <p>Imagine three identical DS CM 247 specimens under the exact same 207 MPa dead weight (\(P = 27.8\times10^3\ \text{K}\cdot\text{h}\)), sitting in three furnaces at 1080 °C, 980 °C and 900 °C. On a linear 200-hour clock, the hottest bar ruptures in 3.5 hours while the 900 °C bar barely moves—yet all three share the same Larson–Miller parameter.</p>
-    <p class="note">Slides p. 36–40 (creep-rupture acceleration and Example 7.4 on DS CM 247).</p>
+  <h3 data-t="157"><span class="h3-no">8-2</span><span>Creep-rupture tests: trading temperature for time</span></h3>
+  <div class="prose" data-t="158">    <p>Imagine three identical DS CM 247 specimens under the exact same 207 MPa dead weight (\(P = 27.8\times10^3\ \text{K}\cdot\text{h}\)), sitting in three furnaces at 1080 °C, 980 °C and 900 °C. On a linear 200-hour clock, the hottest bar ruptures in 3.5 hours while the 900 °C bar barely moves—yet all three share the same Larson–Miller parameter.</p>
+    <p class="note">Slides p. 47–51 (creep-rupture acceleration and Example 7.4 on DS CM 247).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
@@ -949,22 +1104,22 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label" data-t="128">Time axis</span>
+        <span class="ctl-label" data-t="159">Time axis</span>
         <div class="seg multi" id="lt-m">
-          <button type="button" data-v="log" aria-pressed="true" data-t="129">Log time (0.3 h → 15 000 h)</button>
-          <button type="button" data-v="lin" data-t="130">Linear time (first 200 h)</button>
+          <button type="button" data-v="log" aria-pressed="true" data-t="160">Log time (0.3 h → 15 000 h)</button>
+          <button type="button" data-v="lin" data-t="161">Linear time (first 200 h)</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="131">Animation</span>
+        <span class="ctl-label" data-t="162">Animation</span>
         <button type="button" class="btn" id="lt-play"></button>
-        <input type="range" id="lt-u" min="0" max="1000" step="1" value="0" aria-label="Creep-rupture parallel furnaces timeline" data-ta="171">
+        <input type="range" id="lt-u" min="0" max="1000" step="1" value="0" aria-label="Creep-rupture parallel furnaces timeline" data-ta="208">
       </div>
       <div class="readout" id="lt-info"></div>
     </div>
   </div>
-  <h3 data-t="132"><span class="h3-no">8-3</span><span>One thread through three failures</span></h3>
-  <div class="cards wide" data-t="133">    <article class="card">
+  <h3 data-t="163"><span class="h3-no">8-3</span><span>One thread through three failures</span></h3>
+  <div class="cards wide" data-t="164">    <article class="card">
       <p class="card-no">FRACTURE</p>
       <h4>K reaches K<sub>IC</sub></h4>
       <p>The crack runs the moment Yσ√(πa) equals the material's K<sub>IC</sub>. Toughness is the ability to absorb energy at the tip by plastic flow: voids and blunting instead of cleavage.</p>
@@ -980,29 +1135,29 @@ footer p{grid-column:2;max-width:56em}
       <p>Creep is diffusion, so its rate carries e<sup>−Q/RT</sup>, as D did in Chapter 5. If t<sub>r</sub> ∝ e<sup>Q/RT</sup>, then T(log t<sub>r</sub> + C) ≈ Q/(2.303 R) is constant: Larson–Miller is the Arrhenius law rearranged.</p>
     </article>
   </div>
-  <div class="prose" data-t="134">    <p class="note">The derivation in the third card is ours, not on the slides: take log<sub>10</sub> of t<sub>r</sub> = B e<sup>Q/RT</sup> and multiply by T.</p>
+  <div class="prose" data-t="165">    <p class="note">The derivation in the third card is ours, not on the slides: take log<sub>10</sub> of t<sub>r</sub> = B e<sup>Q/RT</sup> and multiply by T.</p>
   </div>
-  <div class="key" data-t="135"><span class="key-tag">KEY POINTS</span>
+  <div class="key" data-t="166"><span class="key-tag">KEY POINTS</span>
     <ul>
-      <li>Low T: elastic or plastic. High T: diffusional creep at low σ, dislocation creep at high σ.</li>
+      <li>Below ~0.4 T<sub>m</sub>: elastic or plastic. Above it: diffusional creep at low σ (Coble from 0.4 T<sub>m</sub>, Nabarro–Herring from 0.5 T<sub>m</sub>, both ∝ σ), power-law dislocation creep at higher σ (∝ σ<sup>3–5</sup>).</li>
       <li>P = T(20 + log t<sub>r</sub>) with T in K: a high-temperature short test predicts a low-temperature long life at the same stress.</li>
       <li>Check the temperature scale of a chart: Kelvin-hours or Rankine-hours (°F + 460).</li>
     </ul>
   </div>
-  <p class="next" data-t="136"><a href="ch6.html">← Back to Chapter 6: Mechanical Properties of Metals 3D Classroom</a></p>
+  <p class="next" data-t="167"><a href="ch6.html">← Back to Chapter 6: Mechanical Properties of Metals 3D Classroom</a></p>
 </section>
 
 <!-- ======================= 09 ======================= -->
 <section class="unit" id="s9">
-  <header class="unit-head" data-t="137"><p class="unit-no">09</p><h2>Quiz</h2><p class="unit-tag">12 questions</p></header>
-  <p class="quiz-intro" data-t="138">You can answer each question only once. An explanation appears after you choose.</p>
+  <header class="unit-head" data-t="168"><p class="unit-no">09</p><h2>Quiz</h2><p class="unit-tag">15 questions</p></header>
+  <p class="quiz-intro" data-t="169">You can answer each question only once. An explanation appears after you choose.</p>
   <p class="score" id="quiz-score"></p>
   <div class="quiz" id="quiz"></div>
 </section>
 
 </main>
 
-<footer class="wrap" data-t="139">  <span class="lbl">SOURCES</span>
+<footer class="wrap" data-t="170">  <span class="lbl">SOURCES</span>
   <p>Lecture slides for Ch. 7 of Materials Science and Engineering I, National Tsing Hua University (115 academic year); W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering</i>, 6th ed., McGraw-Hill, 2019. Table 7.1: R. W. Hertzberg, <i>Deformation and Fracture Mechanics of Engineering Materials</i>, 3rd ed., Wiley, 1989. Titanic steel: <i>JOM</i> 50(1), 12–18 (1998). S–N curves: H. W. Hayden, W. G. Moffatt and J. Wulff, <i>The Structure and Properties of Materials</i>, vol. III, Wiley, 1965. Paris law data: P. C. Paris et al., ASTM STP 513, 1972. Turbine blades: F. L. VerSnyder and E. R. Thompson, 1980. Larson–Miller charts: <i>Metals Handbook</i>, vol. 1, 10th ed., ASM, 1990; N. R. Osborne et al., <i>SAMPE Quart.</i> 22 (1992).</p></footer>
 
 <script>
@@ -1021,7 +1176,7 @@ window.XI18N=(function(){
 "11":"延性圓棒斷裂後的兩半。下半截是「杯」，上半截是「錐」。中央平坦、纖維狀的區域（紅）是孔洞連成一片的地方；外圈光滑的斜面是 45° 的剪切唇。",
 "12":"<span>01<\/span>延性與脆性斷裂",
 "13":"<span>02<\/span>衝擊韌性",
-"14":"<span>03<\/span>破裂韌性",
+"14":"<span>03<\/span>破壞韌性",
 "15":"<span>04<\/span>疲勞機制",
 "16":"<span>05<\/span>疲勞壽命",
 "17":"<span>06<\/span>潛變曲線",
@@ -1029,156 +1184,193 @@ window.XI18N=(function(){
 "19":"<span>08<\/span>Larson–Miller",
 "20":"<span>09<\/span>小測驗",
 "21":"<p class=\"unit-no\">01<\/p><h2>從內部看延性斷裂與脆性斷裂<\/h2><p class=\"unit-tag\">延性：頸縮 → 孔洞 → 裂紋 → 45° 剪斷・脆性：差排堆積 → 微裂紋 → 劈裂<\/p>",
-"22":"    <p><span class=\"term\">延性斷裂<\/span>斷之前有大量塑性變形，裂紋長得慢，分三步。先出現頸縮，頸縮處內部打開許多小<span class=\"term\">電洞<\/span>（孔洞），通常長在夾雜物上。孔洞長大、連成一片，在棒子中央形成裂紋，往外垂直於應力方向擴展。裂紋快到表面時轉成 45°，也就是剪應力最大的方向，外圈被剪斷。一半變成杯子，另一半變成錐子，叫做<span class=\"term\">杯錐斷裂<\/span>。<\/p>\n    <p><span class=\"term\">脆性斷裂<\/span>幾乎沒有塑性變形，應變速率高、溫度低時容易發生。差排沿滑移面移動，堆積在晶界之類的障礙物前面。堆積前端的應力把晶界撐開一條<span class=\"term\">微裂紋<\/span>，微裂紋接著沿平整的晶面直接穿過晶粒。沒有頸縮，斷面平整而且會反光。孔隙、裂紋、腐蝕損傷和氫脆都會引發脆斷。<\/p>\n    <p>在兩種之間切換，拖動時間軸。延性模型剖成一半，可以看到剖面上的孔洞。<\/p>\n    <p class=\"note\">投影片第 3–5 頁。<\/p>\n  ",
+"22":"    <p><span class=\"term\">延性斷裂<\/span>斷之前有大量塑性變形，裂紋長得慢，分三步。先出現頸縮，周圍的金屬把頸縮內部拉成<span class=\"term\">三軸拉應力<\/span>狀態，限制了那裡的剪切滑移。於是內部打開許多小<span class=\"term\">孔洞<\/span>，通常長在夾雜物上；孔洞長大、連成一片，在棒子中央形成垂直於負載（90°）往外擴展的裂紋，留下粗糙、纖維狀的中央區。到了表面附近，側面沒有東西頂著：自由表面讓徑向應力消失，應力變成單軸拉伸（平面應力），剪應力在 45° 面上最大，\\(\\tau_{\\max} = \\sigma/2\\)。外圈就沿這些面剪斷，形成斜的剪切唇。一半變成杯子，另一半變成錐子，叫做<span class=\"term\">杯錐斷裂<\/span>。<\/p>\n    <p><span class=\"term\">脆性斷裂<\/span>幾乎沒有塑性變形，應變速率高、溫度低時容易發生。差排走不遠，金屬來不及降伏或頸縮：差排堆積在晶界之類的障礙物前面，彈性應力一路累積到超過原子的結合強度，鍵結就沿<span class=\"term\">劈裂面<\/span>（穿晶）或沿晶界（沿晶）直接斷開。裂紋從集中應力的缺陷起頭，例如表面缺口或內部缺陷，以 90° 直直切過截面，不會轉成 45° 剪切唇。斷得又快，事前幾乎沒有警訊。孔隙、裂紋、腐蝕損傷和氫脆都會引發脆斷。<\/p>\n    <p>在兩種之間切換，拖動時間軸。延性模型剖成一半，可以看到剖面上的孔洞。<\/p>\n    <p class=\"note\">投影片第 3–6 頁。<\/p>\n  ",
 "23":"斷裂種類",
 "24":"延性",
 "25":"脆性",
 "26":"動畫",
-"27":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>延性：孔洞在頸縮處成核、長大、合併成垂直於負載的中央裂紋；外圈以 45° 剪斷，形成杯與錐。<\/li>\n      <li>脆性：被擋住的差排堆積起來，堆積處的應力撐開微裂紋，沿平整晶面劈穿晶粒。沒有頸縮。<\/li>\n      <li>同一種金屬兩種都可能發生，由溫度和負載速率決定（第 2 單元）。<\/li>\n    <\/ul>\n  ",
-"28":"<p class=\"unit-no\">02<\/p><h2>衝擊韌性與延脆轉換<\/h2><p class=\"unit-tag\">吸收能量 = \\(Mg(h - h')\\)<\/p>",
-"29":"    <p><span class=\"term\">韌性<\/span>是材料斷裂前吸收的能量，衝擊試驗用擺錘來量。質量 M 的錘子從高度 h 放下，在擺盪最低點打斷有缺口的試片，再擺到另一側的高度 h′。試片吃掉的能量就是位能差 Mg(h − h′)。試片越韌，錘子剩下的能量越少。<\/p>\n    <p>在不同溫度做試驗，把能量畫出來。低強度的 BCC 鋼是一條 S 形曲線：高溫的<span class=\"term\">上平台<\/span>（延性、纖維狀斷口）和低溫的<span class=\"term\">下平台<\/span>（脆性、平整斷口），中間在<span class=\"term\">延脆轉換溫度（DBTT）<\/span>急遽下降。低強度的 FCC 與 HCP 金屬冷了照樣韌；高強度材料則一直都低。<\/p>\n    <p>鐵達尼號船殼鋼板的 DBTT，縱向試片是 32 °C，橫向試片是 56 °C。撞上冰山那晚的海水是 −2 °C。<\/p>\n    <p class=\"note\">投影片第 6–8 頁。<\/p>\n  ",
-"30":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>所選材料<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>另外兩類<\/span>\n        <span><i style=\"background:var(--c-body)\"><\/i>擺錘・吸收能量<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>試驗溫度<\/span>\n      ",
-"31":"材料",
-"32":"BCC 鋼（鐵達尼號船殼）",
-"33":"FCC／HCP 金屬",
-"34":"高強度材料",
-"35":"試驗溫度",
-"36":"<span class=\"h3-no\">2-1<\/span><span>Charpy 衝擊試驗機怎麼做<\/span>",
-"37":"    <p>Charpy V 型缺口衝擊試驗用重錘單次擺盪打斷標準方棒。注意缺口朝向：擺錘撞擊試片背面，讓 V 型缺口根部在高應變速率下受拉扯開。指針會停在最高回擺高度 \\(h'\\)，直接讀出吸收能量 \\(E = Mg(h - h')\\)。<\/p>\n    <p class=\"note\">投影片第 6–7 頁（ASTM E23 標準 V 型缺口試片與撞擊方向）。<\/p>\n  ",
-"38":"條件",
-"39":"脆性（−2 °C）",
-"40":"延性（60 °C）",
-"41":"動畫",
-"42":"<span class=\"h3-no\">2-2<\/span><span>拉伸試驗看不出問題<\/span>",
-"43":"    <p>在室溫慢慢拉，鐵達尼號的鋼板看起來和現代的 SAE 1020 鋼一樣好。差別只在高應變速率、低溫時才看得出來，而衝擊試驗量的正是這個。投影片的顯微照片裡有粗大的肥粒鐵晶粒、波來鐵群和拉長的 MnS 顆粒，都會幫劈裂裂紋起頭並擴展。<\/p>\n    <p class=\"note\">投影片第 8 頁（JOM 50(1), 12–18, 1998）。<\/p>\n  ",
-"44":"    <table>\n      <thead><tr><th>拉伸試驗<\/th><th>鐵達尼號<\/th><th>SAE 1020<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>降伏強度<\/td><td class=\"num\">193.1 MPa<\/td><td class=\"num\">206.9 MPa<\/td><\/tr>\n        <tr><td>抗拉強度<\/td><td class=\"num\">417.1 MPa<\/td><td class=\"num\">379.2 MPa<\/td><\/tr>\n        <tr><td>伸長率<\/td><td class=\"num\">29%<\/td><td class=\"num\">26%<\/td><\/tr>\n        <tr><td>斷面縮率<\/td><td class=\"num\">57.1%<\/td><td class=\"num\">50%<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
-"45":"    <p class=\"note\">投影片沒講、但常見的解釋：為什麼只有 BCC 有轉換？BCC 金屬推動差排需要的應力，隨溫度下降而急遽上升；把晶粒劈開需要的應力卻幾乎不變。高於 DBTT，金屬先降伏，以孔洞方式斷裂；低於 DBTT，劈裂搶先發生。FCC 金屬的降伏應力幾乎不隨溫度變，兩條線不會交叉（Smith &amp; Hashemi；Callister 第 8 章）。<\/p>\n  ",
-"46":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>衝擊能量 Mg(h − h′) 量的是高應變速率下的韌性。<\/li>\n      <li>低強度 BCC 鋼在 DBTT 從上平台掉到下平台；FCC 金屬不會。<\/li>\n      <li>慢速拉伸試驗得到的強度與伸長率，完全看不出 DBTT；鐵達尼號的鋼板過了前者，敗在後者。<\/li>\n    <\/ul>\n  ",
-"47":"<p class=\"unit-no\">03<\/p><h2>破裂韌性：裂紋尖端的應力<\/h2><p class=\"unit-tag\">\\(K_I = Y\\sigma\\sqrt{\\pi a}\\)・\\(K_I \\ge K_{IC}\\) 就斷<\/p>",
-"48":"    <p>裂紋會集中應力。離裂紋遠的地方，材料感受到的是外加應力 σ；越靠近裂紋尖端，應力越高。尖端附近整片應力場都跟著同一個數字等比放大，這個數字叫<span class=\"term\">應力強度因子<\/span>：<\/p>\n    <p class=\"eq big\">\\(\\displaystyle K_I = Y\\sigma\\sqrt{\\pi a}\\)<\/p>\n    <p>σ 是外加應力，a 是邊緣裂紋長度（內部裂紋長 2a 時取一半），Y 是幾何常數，約為 1。K<sub>I<\/sub> 到達臨界值 \\(K_{IC}\\) 時裂紋就會跑開，這個臨界值叫<span class=\"term\">破裂韌性<\/span>，是材料性質。量法是拿一根有已知裂紋的試片去拉，量它斷裂時的應力 σ<sub>f<\/sub>：\\(K_{IC} = Y\\sigma_f\\sqrt{\\pi a}\\)。<\/p>\n    <p>模型是一塊厚 10 mm 的塊材，邊緣裂紋貫穿整個厚度。沿厚度方向每一層的應力都一樣，所以塊材上方的曲面把其中一層的 σ<sub>yy<\/sub> 畫成高度。到達降伏強度的地方被削平、變成紅色，那就是塑性區。調高 σ 或拉長裂紋，看 K<sub>I<\/sub> 怎麼爬向 K<sub>IC<\/sub>。<\/p>\n    <p class=\"note\">投影片第 9–12 頁。厚度條件 B ≥ 2.5(K<sub>IC<\/sub>/σ<sub>y<\/sub>)² 出自 ASTM E399，不在投影片上：K<sub>IC<\/sub> 是在夠厚、處於平面應變（plane strain）的試片上量的；較薄的板子處於平面應力（plane stress），量到的韌性會比 K<sub>IC<\/sub> 高。<\/p>\n  ",
-"49":"        <span><i class=\"sq\" style=\"background:var(--c-metal)\"><\/i>塊材，厚 10 mm<\/span>\n        <span><i class=\"sq\" style=\"background:var(--ink)\"><\/i>貫穿厚度的裂紋<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>遠離裂紋處的外加應力<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>尖端附近升高的應力<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>塑性區（σ<sub>yy<\/sub> ≥ σ<sub>y<\/sub>）<\/span>\n      ",
-"50":"合金（表 7.1）",
-"51":"外加應力 σ",
-"52":"邊緣裂紋長度 a",
-"53":"<span class=\"h3-no\">3-1<\/span><span>例題 7.1：板子容許的最大缺陷<\/span>",
-"54":"    <p>一塊 Al 2024-T851 板子（K<sub>IC<\/sub> = 26.4 MPa√m，Y = 1）要承受 207 MPa 的拉應力。把 K<sub>IC<\/sub> = Yσ<sub>f<\/sub>√(πa) 對 a 解出來：<\/p>\n    <p class=\"eq\">\\(a = \\frac{1}{\\pi}\\left(\\frac{K_{IC} }{\\sigma_f}\\right)^2 = \\frac{1}{\\pi}\\left(\\frac{26.4}{207}\\right)^2 = 5.18\\times10^{-3}\\ \\text{m} = 5.18\\ \\text{mm}\\)<\/p>\n    <p>內部缺陷要算兩倍：最大是 2a = 10.36 mm。把滑桿設成 207 MPa、5.2 mm，塊材剛好在斷與不斷的邊緣。注意平方：應力減半，容許的裂紋就變成四倍長。<\/p>\n    <p class=\"note\">投影片第 12 頁。表 7.1（投影片第 11 頁）：Hertzberg 第 3 版，1989。<\/p>\n  ",
-"55":"    <table>\n      <thead><tr><th>合金<\/th><th>K<sub>IC<\/sub>（MPa√m）<\/th><th>σ<sub>y<\/sub>（MPa）<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>Al 2024-T851<\/td><td class=\"num\">26.4<\/td><td class=\"num\">455<\/td><\/tr>\n        <tr><td>Al 7075-T651<\/td><td class=\"num\">24.2<\/td><td class=\"num\">495<\/td><\/tr>\n        <tr><td>Al 7178-T651<\/td><td class=\"num\">23.1<\/td><td class=\"num\">570<\/td><\/tr>\n        <tr><td>Ti-6Al-4V<\/td><td class=\"num\">55<\/td><td class=\"num\">1035<\/td><\/tr>\n        <tr><td>4340 低合金鋼<\/td><td class=\"num\">60.4<\/td><td class=\"num\">1515<\/td><\/tr>\n        <tr><td>17-7 PH（析出硬化）<\/td><td class=\"num\">76.9<\/td><td class=\"num\">1435<\/td><\/tr>\n        <tr><td>350 麻時效鋼<\/td><td class=\"num\">55<\/td><td class=\"num\">1550<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
-"56":"<span class=\"h3-no\">3-2<\/span><span>怎麼量破壞韌性 K<sub>IC<\/sub>：CT 與三點彎曲試驗<\/span>",
-"57":"    <p>投影片第 10 頁用帶邊緣裂縫的拉伸試片說明原理。實務實驗室（ASTM E399）裡，機械切口前端太鈍，直接拉會高估韌性，因此正式拉斷前必須先用低負載循環震出一段極尖銳的<span class=\"term\">疲勞預裂縫<\/span>。接著用<span class=\"term\">緊湊拉伸（CT）<\/span>插銷試片或<span class=\"term\">單邊缺口三點彎曲（SENB）<\/span>試片緩慢載入，同時以夾式引伸計追蹤裂口張開位移，直到 \\(K_I = K_{IC}\\) 瞬間脆斷。<\/p>\n    <p class=\"note\">投影片第 9–11 頁與 ASTM E399（CT 試片、疲勞預裂縫，以及平面應變厚度條件 \\(B \\ge 2.5(K_{IC}/\\sigma_y)^2\\)）。<\/p>\n    <p class=\"note\">投影片沒講、這裡補充對照：SENB 三點彎曲試片是 ASTM E399 允許的另一種試片。<\/p>\n  ",
-"58":"試片構型",
-"59":"緊湊拉伸（CT）",
-"60":"三點彎曲（SENB，補充）",
-"61":"動畫",
-"62":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>裂紋讓局部應力升高；K<sub>I<\/sub> = Yσ√(πa) 決定尖端附近整片應力場的大小。<\/li>\n      <li>K<sub>I<\/sub> = K<sub>IC<\/sub> 時斷裂，所以應力和裂紋大小互相抵換：a<sub>c<\/sub> = (1/π)(K<sub>IC<\/sub>/Yσ)²。<\/li>\n      <li>K<sub>I<\/sub> 隨 √a 成長：裂紋長四倍，K<sub>I<\/sub> 才加倍。<\/li>\n    <\/ul>\n  ",
-"63":"<p class=\"unit-no\">04<\/p><h2>疲勞：反覆負載下裂紋怎麼起頭、怎麼長<\/h2><p class=\"unit-tag\">第 I 階段 ≈ 10<sup>−10<\/sup> m/週次，沿滑移面・第 II 階段 ≈ 10<sup>−6<\/sup> m/週次，垂直拉應力<\/p>",
-"64":"    <p>應力一上一下時，金屬會在較低的應力下斷掉。裂紋在應力集中處<span class=\"term\">成核<\/span>，每個週次<span class=\"term\">擴展<\/span>一點，最後剩下的截面積太小、撐不住負載就<span class=\"term\">斷裂<\/span>。疲勞斷裂的軸，斷面上三個區域都看得到：起點、帶著海灘紋的平滑區，以及粗糙的最終斷裂區。<\/p>\n    <p>應力低於降伏強度，第一條裂紋從哪裡來？在靠近表面的幾顆晶粒裡，滑移集中在<span class=\"term\">持久滑移帶<\/span>。拉的時候滑過去、壓的時候滑回來，走的不是完全相同的面，所以每個週次都留下一點淨位移。有些薄層被推出表面（<span class=\"term\">擠出<\/span>），有些陷進去（<span class=\"term\">擠入<\/span>）。擠入就是一道尖銳的缺口，裂紋從它的底部開始。裂紋先沿剪應力大的滑移面長（<span class=\"term\">第 I 階段<\/span>，每週次約 10<sup>−10<\/sup> m），接著轉成垂直於最大拉應力（<span class=\"term\">第 II 階段<\/span>，每週次約 10<sup>−6<\/sup> m）。<\/p>\n    <p>第 II 階段靠<span class=\"term\">鈍化與再銳化<\/span>前進。負載上升時，尖端的應力讓金屬變形，尖端被撐圓。卸載時，塑性區外圍的彈性金屬把尖端擠回去，折成一個往前一點的新尖端。推動疲勞的是尖端來回反轉的塑性變形，不是靜態應力。每個週次在斷面上留下一道波紋，叫<span class=\"term\">疲勞紋（striation）<\/span>。<\/p>\n    <p class=\"note\">投影片第 14–16、23 頁。<\/p>\n  ",
-"65":"階段",
-"66":"擠出與擠入",
-"67":"鈍化與再銳化",
-"68":"動畫",
-"69":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>反覆滑移不完全可逆；淨位移累積成擠出與擠入，擠入處讓裂紋成核。<\/li>\n      <li>第 I 階段沿著滑移面（剪應力大、非常慢）；第 II 階段轉成垂直拉應力，快大約 10<sup>4<\/sup> 倍。<\/li>\n      <li>每個週次負載上升時鈍化、卸載時再銳化，裂紋前進一道疲勞紋。<\/li>\n    <\/ul>\n  ",
-"70":"<p class=\"unit-no\">05<\/p><h2>S–N 曲線與疲勞壽命<\/h2><p class=\"unit-tag\">\\(\\frac{da}{dN} = A\\,\\Delta K^m\\)・\\(\\Delta K = Y\\sqrt{\\pi a}\\,(\\sigma_{\\max} - \\sigma_{\\min})\\)<\/p>",
-"71":"    <p>疲勞試驗讓試片旋轉或彎曲，表面在拉與壓之間來回，數到斷裂為止的週次。<span class=\"term\">S–N 曲線<\/span>把應力 S 對斷裂週次 N 作圖。很多鋼的曲線最後會變平：低於<span class=\"term\">疲勞限（耐久限）<\/span>，再多週次都不會斷。鋁合金沒有平坦段，終究會斷。<\/p>\n    <p>常見的疲勞限：鐵 170 MPa、鋁 130 MPa、銅 97 MPa，都是用光滑試片量的。缺口、粗糙表面和腐蝕環境（<span class=\"term\">腐蝕疲勞<\/span>）會讓它下降；滲碳、滲氮這類表面處理會讓它上升。<\/p>\n    <p class=\"note\">投影片第 17–20 頁；曲線取自投影片第 18 頁的圖（Hayden、Moffatt 與 Wulff，1965）。<\/p>\n  ",
-"72":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>1047 鋼<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>2014-T6 鋁<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>所選應力<\/span>\n      ",
-"73":"應力 S",
-"74":"<span class=\"h3-no\">5-1<\/span><span>旋轉彎曲疲勞試驗機（S–N 曲線）<\/span>",
-"75":"    <p>S–N 曲線上的每一個點，都是拿一根光滑無缺口的圓棒在 <span class=\"term\">R. R. Moore 旋轉彎曲試驗機<\/span>上轉到斷測出來的。重錘透過軸承往下吊掛產生純彎矩，讓試片上方始終受壓、下方始終受拉；當馬達帶動圓棒旋轉時，腰部表面每一點每轉一圈就經歷一次完整的 \\(+\\sigma\\) 到 \\(-\\sigma\\) 對稱拉壓循環（\\(R = -1\\)）。<\/p>\n    <p class=\"note\">投影片第 17–18 頁（R. R. Moore 旋轉彎曲疲勞試驗）。<\/p>\n  ",
-"76":"應力振幅",
-"77":"380 MPa（高於疲勞限）",
-"78":"260 MPa（低於疲勞限）",
-"79":"動畫",
-"80":"<span class=\"h3-no\">5-2<\/span><span>從裂紋成長速率算出斷裂週次<\/span>",
-"81":"    <p>工程上用量測裂紋試片兩端電位差的方法，追蹤每週次裂紋長多少，也就是 da/dN。裂紋越長、應力越大，速率越快；把它對應力強度因子範圍 \\(\\Delta K = K_{\\max} - K_{\\min}\\) 畫在 log–log 圖上，是一條斜率 m 的直線，大多數金屬的 m 在 2.5 到 6 之間。這就是 <span class=\"term\">Paris 定律<\/span>。低於<span class=\"term\">門檻值<\/span> ΔK<sub>th<\/sub> 時量不到成長。壓應力不會把裂紋撐開，所以 σ<sub>min<\/sub> &lt; 0 時取 K<sub>min<\/sub> = 0。<\/p>\n    <p>代入 ΔK = Yσ√(πa)，並假設 Y 和 a 無關，就能把 Paris 定律從起始裂紋 a<sub>0<\/sub> 積分到最終裂紋 a<sub>f<\/sub>（K<sub>max<\/sub> 到達 K<sub>IC<\/sub> 的地方）：<\/p>\n    <p class=\"eq\">\\(N_f = \\dfrac{a_f^{\\,1-m/2} - a_0^{\\,1-m/2} }{(1 - m/2)\\,A\\,Y^m\\,\\Delta\\sigma^m\\,\\pi^{m/2} }\\)　\\(a_f = \\frac{1}{\\pi}\\left(\\frac{K_{IC} }{Y\\sigma_{\\max} }\\right)^2\\)<\/p>\n    <p>預設值是例題 7.2：一塊合金鋼板在 +120 與 −30 MPa 之間反覆，K<sub>IC<\/sub> = 45 MPa√m、a<sub>0<\/sub> = 1.00 mm、A = 2.0 × 10<sup>−12<\/sup>、m = 3、Y = 1。答案是 a<sub>f<\/sub> = 44.9 mm、N<sub>f<\/sub> ≈ 2.79 × 10<sup>6<\/sup> 週次。看 a–N 曲線：裂紋一生中幾乎都處在很小的狀態。<\/p>\n    <p class=\"note\">投影片第 21–22、24–26 頁（Paris 等人，ASTM STP 513，1972）。<\/p>\n  ",
-"82":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>裂紋長度 a<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>Paris 定律，本例走過的 ΔK 範圍<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>斷裂：K<sub>max<\/sub> = K<sub>IC<\/sub><\/span>\n      ",
-"83":"σ<sub>max<\/sub>",
-"84":"σ<sub>min<\/sub>",
-"85":"起始裂紋 a<sub>0<\/sub>",
-"86":"<span class=\"h3-no\">5-3<\/span><span>疲勞裂縫擴展試驗（Paris 定律）<\/span>",
-"87":"    <p>和光滑圓棒的 S–N 試驗不同，<span class=\"term\">疲勞裂縫擴展試驗<\/span>（ASTM E647）是把已帶預裂縫 \\(a_0\\) 的平板或 CT 試片夾上伺服液壓機台，並用跨接在裂口兩側的電位降探針線即時追蹤裂縫長度 \\(a\\) 隨週次 \\(N\\) 的成長。在拉－壓循環下（例題 7.2：\\(+120\\)／\\(-30\\text{ MPa}\\)），負應力半週期會把裂紋面壓緊閉合，只有受拉段 \\(\\Delta\\sigma = 120\\text{ MPa}\\) 推動裂縫前進。<\/p>\n    <p class=\"note\">投影片第 21–22、26 頁（ASTM E647 裂縫擴展試驗與例題 7.2）。<\/p>\n  ",
-"88":"負載循環",
-"89":"+120／−30 MPa（例題 7.2）",
-"90":"+120／+30 MPa（純拉循環）",
-"91":"動畫",
-"92":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>鋼常有疲勞限；鋁合金沒有，所以要用有限壽命來設計。<\/li>\n      <li>da/dN = AΔK<sup>m<\/sup> 在 log–log 座標上是直線；只算週次中拉應力的部分。<\/li>\n      <li>N<sub>f<\/sub> ∝ Δσ<sup>−m<\/sup>，而且對 a<sub>0<\/sub> 很敏感：把小缺陷找出來、去掉，最能延長壽命。<\/li>\n    <\/ul>\n  ",
-"93":"<p class=\"unit-no\">06<\/p><h2>潛變：固定負載下的緩慢流動<\/h2><p class=\"unit-tag\">第一期 → 第二期（穩態）→ 第三期 → 斷裂<\/p>",
-"94":"    <p><span class=\"term\">潛變<\/span>是在低於降伏強度的固定應力下，持續累積的變形。它在高溫才重要：渦輪葉片、鍋爐管、銲點。在熱的試片上吊一個重物，記錄應變對時間。扣掉一開始的彈性伸長 ε<sub>0<\/sub>，曲線分成三期：<\/p>\n    <dl class=\"defs\">\n      <dt>第一期<\/dt><dd>潛變速率隨時間下降，因為應變硬化比回復快。<\/dd>\n      <dt>第二期<\/dt><dd>速率固定，因為應變硬化和回復打平。這一段的斜率叫<span class=\"term\">最小（穩態）潛變速率<\/span>，是設計時用的數字。<\/dd>\n      <dt>第三期<\/dt><dd>速率上升，試片頸縮、內部出現孔洞，直到斷裂。<\/dd>\n    <\/dl>\n    <p>溫度或應力越高，每一期都越陡，壽命越短。投影片的例子從銅合金第二期讀兩個點：\\(\\dot\\varepsilon = \\frac{0.0029 - 0.0019}{1000 - 200\\ \\text{h} } = 1.2\\times10^{-6}\\ \\text{h}^{-1}\\)。<span class=\"term\">潛變強度<\/span>是在某個溫度下讓最小潛變速率等於 10<sup>−5<\/sup> %/h 的應力；<span class=\"term\">潛變斷裂<\/span>試驗則一直做到斷，畫 log 應力對 log 斷裂時間。<\/p>\n    <p class=\"note\">投影片第 28、33–36 頁。<\/p>\n  ",
-"95":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>潛變曲線<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>最小潛變速率（斜率）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>斷裂<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>較低與較高溫度，供比較<\/span>\n      ",
-"96":"溫度 T / T<sub>m<\/sub>",
-"97":"應力 σ / σ<sub>y<\/sub>",
-"98":"<span class=\"h3-no\">6-1<\/span><span>高溫恆載潛變試驗機<\/span>",
-"99":"    <p>標準<span class=\"term\">高溫潛變試驗機<\/span>（ASTM E139）用圓筒電熱爐包覆拉伸試片，頂端以槓桿臂垂掛恆定重錘，維持遠低於降伏強度的應力。夾在標距兩端的高溫引伸計測桿把微小伸長量引出爐外讀取。切換中載荷潛變（只量第二期穩態斜率 \\(\\dot\\varepsilon_s\\) 不必拉斷）與高溫高應力破斷模式，觀察引伸計與試片的變化。<\/p>\n    <p class=\"note\">投影片第 28、34–36 頁（ASTM E139 恆載潛變試驗與潛變破斷試驗）。<\/p>\n  ",
-"100":"試驗模式",
-"101":"高溫高應力（拉至破斷）",
-"102":"中溫低應力（量穩態 ε̇<sub>s<\/sub>）",
-"103":"動畫",
-"104":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>只要溫度夠高、時間夠長，低於降伏強度也會潛變。<\/li>\n      <li>第一期：硬化占上風。第二期：硬化與回復打平，得到最小潛變速率。第三期：頸縮與孔洞，然後斷裂。<\/li>\n      <li>第二期斜率越陡，斷裂壽命越短。<\/li>\n    <\/ul>\n  ",
-"105":"<p class=\"unit-no\">07<\/p><h2>潛變的內部：移動中的原子與差排<\/h2><p class=\"unit-tag\">\\(\\dot\\varepsilon = \\dfrac{C\\sigma^m}{d^{\\,b} }\\,e^{-Q/kT}\\)<\/p>",
-"106":"    <p>金屬為什麼能在低於降伏強度時流動？靠的是第 5 章的擴散。應力讓晶粒有些面受拉、有些面受壓，這就形成一個原子可以順著走的梯度。投影片上有三種機制：<\/p>\n    <dl class=\"defs\">\n      <dt>Nabarro–Herring 潛變<\/dt><dd>原子<i>穿過晶粒內部<\/i>擴散，從受壓的面移到受拉的面，空位往反方向走。晶粒沿負載方向變長。<\/dd>\n      <dt>Coble 潛變<\/dt><dd>同樣的傳輸，但走<i>晶界<\/i>，路徑比較快。溫度較低、晶粒較細時以它為主。<\/dd>\n      <dt>差排滑移與攀移<\/dt><dd>差排滑移到被障礙物擋住。它沒辦法滑過去，但可以吸收空位（或放出原子）<span class=\"term\">攀移<\/span>到平行的滑移面，再繼續滑。攀移需要擴散，所以只有在高溫才會發生。<\/dd>\n    <\/dl>\n    <p>三種都可以用同一個式子描述：C 是由材料和機制決定的常數，m 和 b 是由機制決定的指數，Q 是活化能，d 是晶粒尺寸。Arrhenius 因子 \\(e^{-Q/kT}\\) 和第 5 章控制 D 的是同一個。<\/p>\n    <p class=\"note\">投影片第 29–31、33 頁。<\/p>\n  ",
-"107":"機制",
-"108":"Nabarro–Herring",
-"109":"滑移與攀移",
-"110":"動畫",
-"111":"<span class=\"h3-no\">7-1<\/span><span>渦輪葉片為什麼要長成單晶<\/span>",
-"112":"    <p>投影片上有三支渦輪葉片：一般鑄造的等軸晶、晶界沿葉片方向排列的柱狀晶，以及完全沒有晶界的單晶。離心力沿著葉片方向拉。橫跨這個方向的晶界，正是 Coble 潛變搬運原子、晶粒滑移，以及第三期潛變孔洞出現的地方。柱狀晶去掉了橫向晶界；單晶把晶界全部去掉，葉片就能在更高溫下用得更久。<\/p>\n    <p class=\"note\">投影片第 32 頁（VerSnyder 與 Thompson，1980）。在式子裡這就是 d<sup>b<\/sup> 那一項：晶粒越大，擴散潛變越慢；完全沒有晶界，Coble 的路徑就不存在了。常見的指數 Nabarro–Herring 為 b = 2、Coble 為 b = 3，取自教科書文獻，不在投影片上。<\/p>\n  ",
-"113":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>應力造成擴散梯度：原子從受壓的面走到受拉的面，空位往反方向。<\/li>\n      <li>Nabarro–Herring 穿過晶粒，Coble 沿著晶界；晶粒越細都越快。<\/li>\n      <li>差排潛變是滑移被障礙物擋下、再靠攀移脫困；攀移需要空位，所以要高溫。<\/li>\n    <\/ul>\n  ",
-"114":"<p class=\"unit-no\">08<\/p><h2>哪一種機制、能撐多久：Larson–Miller<\/h2><p class=\"unit-tag\">\\(P = T\\,(C + \\log t_r)\\)，\\(C \\approx 20\\)，T 用 K、t<sub>r<\/sub> 用小時<\/p>",
-"115":"    <p>金屬怎麼變形，看它在應力與溫度圖上的位置。低溫、低應力時幾乎沒有潛變，應變全是彈性的。低溫、高應力時，金屬以一般的滑移產生塑性變形，而不是擴散潛變。高溫、低應力時以擴散潛變為主；高溫、高應力時以差排潛變為主。移動圖上的點看看。<\/p>\n    <p class=\"note\">投影片第 33 頁。<\/p>\n  ",
-"116":"溫度 T / T<sub>m<\/sub>",
-"117":"應力",
-"118":"<span class=\"h3-no\">8-1<\/span><span>Larson–Miller 參數：用溫度換時間<\/span>",
-"119":"    <p>零件可能要撐 100 000 小時，但沒有人能等 11 年做完試驗。<span class=\"term\">Larson–Miller 參數<\/span>把溫度和斷裂時間合成一個數字，對某一種合金來說，它只和應力有關：<\/p>\n    <p class=\"eq big\">\\(\\displaystyle P = T\\,(20 + \\log t_r)\\)<\/p>\n    <p>T 用 K，t<sub>r<\/sub> 用小時（K·h）。美國的圖表把 T 寫成 °F + 460，也就是 Rankine 溫標，而且常標成 P × 10<sup>−3<\/sup>。在圖上依應力讀出 P；下面同一條曲線上的每一組 (T, t<sub>r<\/sub>)，P 都相同。高溫下的短時間試驗，就能代表低溫下的長時間使用。<\/p>\n    <p>例題 7.4：DS CM 247 在 207 MPa 時 P = 27.8 × 10<sup>3<\/sup> K·h。980 °C = 1253 K 時，log t<sub>r<\/sub> = 27 800 / 1253 − 20 = 2.19，所以 t<sub>r<\/sub> = 155 h。投影片第 41 頁用 Rankine 做同樣的事：γ-TiAl 在 40 ksi、1200 °F 下達到 0.2% 潛變應變，38 000 = 1660 (20 + log t)，t = 776 h。<\/p>\n    <p class=\"note\">投影片第 37–41 頁。<\/p>\n  ",
-"120":"        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>等 P 線，每 10<sup>3<\/sup> K·h 一條<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>通過所選點的 P<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>所選的 T 與 t<sub>r<\/sub><\/span>\n      ",
-"121":"例題",
-"122":"例題 7.4：CM 247",
-"123":"γ-TiAl（Rankine）",
-"124":"溫度",
-"125":"斷裂時間",
-"126":"<span class=\"h3-no\">8-2<\/span><span>潛變破斷加速試驗：用高溫換時間<\/span>",
-"127":"    <p>想像三支一模一樣的 DS CM 247 試片掛著完全相同的 207 MPa 重錘（\\(P = 27.8\\times10^3\\ \\text{K}\\cdot\\text{h}\\)），分別放進 1080 °C、980 °C 與 900 °C 的三台破斷電爐。切換線性前 200 小時視角，最熱的那爐 3.5 小時就斷掉落錘，而 900 °C 那爐幾乎紋風不動——但三爐算出的 Larson–Miller 參數完全相同。<\/p>\n    <p class=\"note\">投影片第 36–40 頁（潛變破斷加速試驗與例題 7.4 DS CM 247 數據）。<\/p>\n  ",
-"128":"時間軸刻度",
-"129":"對數時間（0.3 h → 15 000 h）",
-"130":"線性時間（前 200 小時）",
-"131":"動畫",
-"132":"<span class=\"h3-no\">8-3<\/span><span>串起三種破壞的同一條線<\/span>",
-"133":"    <article class=\"card\">\n      <p class=\"card-no\">斷裂<\/p>\n      <h4>K 到達 K<sub>IC<\/sub><\/h4>\n      <p>Yσ√(πa) 一等於材料的 K<sub>IC<\/sub>，裂紋就跑開。韌性就是靠塑性流動在尖端吸收能量的本事：長孔洞、鈍化，而不是劈裂。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">疲勞<\/p>\n      <h4>ΔK 讓裂紋長到 K<sub>max<\/sub> = K<sub>IC<\/sub><\/h4>\n      <p>同一個 K，只是反覆施加負載。ΔK 決定速度，da/dN = AΔK<sup>m<\/sup>；裂紋長到 K<sub>max<\/sub> 碰到 K<sub>IC<\/sub> 就結束，第 5 單元的 a<sub>f<\/sub> 就是這樣算的。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">潛變<\/p>\n      <h4>又是 Arrhenius<\/h4>\n      <p>潛變是擴散，速率帶著 e<sup>−Q/RT<\/sup>，和第 5 章的 D 一樣。若 t<sub>r<\/sub> ∝ e<sup>Q/RT<\/sup>，則 T(log t<sub>r<\/sub> + C) ≈ Q/(2.303 R) 是常數：Larson–Miller 就是把 Arrhenius 式重新整理。<\/p>\n    <\/article>\n  ",
-"134":"    <p class=\"note\">第三張卡的推導是我們補的，不在投影片上：把 t<sub>r<\/sub> = B e<sup>Q/RT<\/sup> 取 log<sub>10<\/sub>，再乘上 T。<\/p>\n  ",
-"135":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>低溫：彈性或塑性。高溫：低應力是擴散潛變，高應力是差排潛變。<\/li>\n      <li>P = T(20 + log t<sub>r<\/sub>)，T 用 K：同一應力下，高溫短時間的試驗可以預測低溫長時間的壽命。<\/li>\n      <li>看圖表要先確認溫標：K·h 還是 Rankine·h（°F + 460）。<\/li>\n    <\/ul>\n  ",
-"136":"<a href=\"ch6.html\">← 回到第 6 章：金屬的機械性質 3D 教室<\/a>",
-"137":"<p class=\"unit-no\">09<\/p><h2>小測驗<\/h2><p class=\"unit-tag\">12 題<\/p>",
-"138":"每題只能作答一次，選完會顯示解說。",
-"139":"  <span class=\"lbl\">資料來源<\/span>\n  <p>國立清華大學「材料科學與工程導論（一）」第 7 章投影片（115 學年）；W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering<\/i>, 6th ed., McGraw-Hill, 2019。表 7.1：R. W. Hertzberg, <i>Deformation and Fracture Mechanics of Engineering Materials<\/i>, 3rd ed., Wiley, 1989。鐵達尼號鋼材：<i>JOM<\/i> 50(1), 12–18 (1998)。S–N 曲線：H. W. Hayden、W. G. Moffatt 與 J. Wulff, <i>The Structure and Properties of Materials<\/i>, vol. III, Wiley, 1965。Paris 定律數據：P. C. Paris 等人，ASTM STP 513，1972。渦輪葉片：F. L. VerSnyder 與 E. R. Thompson，1980。Larson–Miller 圖：<i>Metals Handbook<\/i>, vol. 1, 10th ed., ASM, 1990；N. R. Osborne 等人，<i>SAMPE Quart.<\/i> 22 (1992)。<\/p>",
-"140":"章節",
-"141":"單元",
-"142":"語言",
-"143":"深色模式",
-"144":"斷裂動畫時間軸",
-"145":"衝擊擺錘打斷試片的示意圖，旁邊是衝擊能量對溫度的曲線",
-"146":"試驗溫度",
-"147":"Charpy 衝擊試驗動畫時間軸",
-"148":"外加應力",
-"149":"裂紋長度",
-"150":"破壞韌性試驗動畫時間軸",
-"151":"疲勞動畫時間軸",
-"152":"1047 鋼與 2014-T6 鋁的 S–N 曲線，標出所選的應力振幅",
-"153":"應力",
-"154":"旋轉彎曲疲勞動畫時間軸",
-"155":"裂紋長度對週次的曲線，旁邊是裂紋成長速率對應力強度因子範圍的 Paris 直線",
-"156":"最大應力",
-"157":"最小應力",
-"158":"起始裂紋長度",
-"159":"疲勞裂縫擴展試驗動畫時間軸",
-"160":"所選溫度與應力下的潛變應變對時間曲線，標出三個階段",
-"161":"同系溫度",
-"162":"應力與降伏強度的比值",
-"163":"潛變試驗機動畫時間軸",
-"164":"潛變機制動畫時間軸",
-"165":"變形機制對溫度與應力的示意圖，標出所選的點",
-"166":"同系溫度",
-"167":"應力，由低到高",
-"168":"沿等 Larson–Miller 參數線的斷裂時間對溫度圖，標出所選的點",
-"169":"溫度",
-"170":"斷裂時間（對數）",
-"171":"三爐潛變破斷加速試驗時間軸"}, KEY='xtal-lang';
+"27":"<span class=\"h3-no\">1-1<\/span><span>看斷面判斷斷裂方式<\/span>",
+"28":"    <p>兩種斷裂留下的斷面不一樣，失效分析時從側面和正面兩個方向看。延性圓棒中央平平地（90°）斷成纖維狀，外圈圍著一圈 45° 的剪切唇。脆性圓棒整個截面都是平的，斷面明亮、呈顆粒狀，上面的<span class=\"term\">人字紋<\/span>（chevron marks）指回裂紋起點。脆斷的兩半可以完整拼回去；延性斷裂的兩半拼不回去，因為頸縮已經把它們拉長了。把裂紋拖過截面，看裂紋前端的小方塊：它畫出那裡的金屬受到的應力。<\/p>\n    <p class=\"note\">投影片第 4、6–7 頁。<\/p>\n  ",
+"29":"        <span><i class=\"sq\" style=\"background:var(--c-metal)\"><\/i>圓棒<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>已斷開的部分<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>45° 剪切面<\/span>\n        <span><i style=\"background:var(--c-body)\"><\/i>小方塊受的應力<\/span>\n      ",
+"30":"斷裂種類",
+"31":"延性",
+"32":"脆性",
+"33":"裂紋進度",
+"34":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>延性：頸縮內部的三軸拉應力擋住剪切，孔洞成核、長大、合併成垂直於負載的中央裂紋；到了自由表面應力變成單軸，外圈以 45° 剪斷（τ<sub>max<\/sub> = σ/2），形成杯與錐。<\/li>\n      <li>脆性：差排幾乎走不動，應力一路升高到鍵結沿劈裂面或晶界斷開。沒有頸縮、沒有剪切唇；人字紋指回起點。<\/li>\n      <li>同一種金屬兩種都可能發生，由溫度和負載速率決定（第 2 單元）。<\/li>\n    <\/ul>\n  ",
+"35":"<p class=\"unit-no\">02<\/p><h2>衝擊韌性與延脆轉換<\/h2><p class=\"unit-tag\">吸收能量 = \\(Mg(h - h')\\)<\/p>",
+"36":"    <p><span class=\"term\">韌性<\/span>是材料斷裂前吸收的能量，衝擊試驗用擺錘來量。質量 M 的錘子從高度 h 放下，在擺盪最低點打斷有缺口的試片，再擺到另一側的高度 h′。試片吃掉的能量就是位能差 Mg(h − h′)。試片越韌，錘子剩下的能量越少。<\/p>\n    <p>在不同溫度做試驗，把能量畫出來。低強度的 BCC 鋼是一條 S 形曲線：高溫的<span class=\"term\">上平台<\/span>（延性、纖維狀斷口）和低溫的<span class=\"term\">下平台<\/span>（脆性、平整斷口），中間在<span class=\"term\">延脆轉換溫度（DBTT）<\/span>急遽下降。低強度的 FCC 與 HCP 金屬冷了照樣韌；高強度材料則一直都低。<\/p>\n    <p>鐵達尼號船殼鋼板的 DBTT，縱向試片是 32 °C，橫向試片是 56 °C。撞上冰山那晚的海水是 −2 °C。<\/p>\n    <p class=\"note\">投影片第 9–11 頁。<\/p>\n  ",
+"37":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>所選材料<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>另外兩類<\/span>\n        <span><i style=\"background:var(--c-body)\"><\/i>擺錘・吸收能量<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>試驗溫度<\/span>\n      ",
+"38":"材料",
+"39":"BCC 鋼（鐵達尼號船殼）",
+"40":"FCC／HCP 金屬",
+"41":"高強度材料",
+"42":"試驗溫度",
+"43":"<span class=\"h3-no\">2-1<\/span><span>Charpy 衝擊試驗機怎麼做<\/span>",
+"44":"    <p>Charpy V 型缺口衝擊試驗用重錘單次擺盪打斷標準方棒。注意缺口朝向：擺錘撞擊試片背面，讓 V 型缺口根部在高應變速率下受拉扯開。指針會停在最高回擺高度 \\(h'\\)，直接讀出吸收能量 \\(E = Mg(h - h')\\)。<\/p>\n    <p class=\"note\">投影片第 9–10 頁（ASTM E23 標準 V 型缺口試片與撞擊方向）。<\/p>\n  ",
+"45":"條件",
+"46":"脆性（−2 °C）",
+"47":"延性（60 °C）",
+"48":"動畫",
+"49":"<span class=\"h3-no\">2-2<\/span><span>拉伸試驗看不出問題<\/span>",
+"50":"    <p>在室溫慢慢拉，鐵達尼號的鋼板看起來和現代的 SAE 1020 鋼一樣好。差別只在高應變速率、低溫時才看得出來，而衝擊試驗量的正是這個。投影片的顯微照片裡有粗大的肥粒鐵晶粒、波來鐵群和拉長的 MnS 顆粒，都會幫劈裂裂紋起頭並擴展。<\/p>\n    <p class=\"note\">投影片第 11 頁（JOM 50(1), 12–18, 1998）。<\/p>\n  ",
+"51":"    <table>\n      <thead><tr><th>拉伸試驗<\/th><th>鐵達尼號<\/th><th>SAE 1020<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>降伏強度<\/td><td class=\"num\">193.1 MPa<\/td><td class=\"num\">206.9 MPa<\/td><\/tr>\n        <tr><td>抗拉強度<\/td><td class=\"num\">417.1 MPa<\/td><td class=\"num\">379.2 MPa<\/td><\/tr>\n        <tr><td>伸長率<\/td><td class=\"num\">29%<\/td><td class=\"num\">26%<\/td><\/tr>\n        <tr><td>斷面縮率<\/td><td class=\"num\">57.1%<\/td><td class=\"num\">50%<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
+"52":"<span class=\"h3-no\">2-3<\/span><span>為什麼會有轉換：Yoffee 圖<\/span>",
+"53":"    <p>同一塊鋼，為什麼室溫下會彎、冷了一敲就碎？把它拉住，讓應力從零慢慢往上加。前面有兩道門檻：<\/p>\n    <ul>\n      <li><b>降伏應力 σ<sub>y<\/sub><\/b>：差排開始滑動的應力。先碰到這道，金屬就塑性變形、頸縮、長孔洞，是<b>延性<\/b>斷裂。<\/li>\n      <li><b>劈裂應力 σ<sub>F<\/sub><\/b>：把原子面直接拉開的應力。先碰到這道，金屬還沒變形就裂開，是<b>脆性<\/b>斷裂。<\/li>\n    <\/ul>\n    <p>應力往上加，一定先碰到比較低的那道門檻。所以只要問一件事：σ<sub>y<\/sub> 和 σ<sub>F<\/sub> 誰比較低？<\/p>\n    <p>溫度只會動到其中一條。BCC 鋼越冷，差排越難推動，σ<sub>y<\/sub> 急遽上升；把原子面拉開幾乎和溫度無關，σ<sub>F<\/sub> 差不多是一條水平線。熱的時候 σ<sub>y<\/sub> 在 σ<sub>F<\/sub> 下面：先降伏，延性。冷的時候 σ<sub>y<\/sub> 爬到 σ<sub>F<\/sub> 上面：先劈裂，脆性。兩條線交叉的溫度就是 DBTT。把這兩條線對溫度畫在一起，就是 <span class=\"term\">Yoffee 圖<\/span>。<\/p>\n    <p><b>讀圖方法：<\/b>在橫軸選一個溫度，從圖的底部往上走，就像應力慢慢加大。先撞到哪條線，藍的還是橘的，鋼就照那種方式斷。拖動溫度滑桿，看箭頭先撞到哪一條。<\/p>\n    <p class=\"note\">投影片第 12 頁。<\/p>\n  ",
+"54":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>降伏應力 σ<sub>y<\/sub><\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>所選晶粒尺寸的劈裂應力 σ<sub>F<\/sub><\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>其他晶粒尺寸的 σ<sub>F<\/sub><\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>DBTT<\/span>\n        <span><i style=\"background:var(--ink)\"><\/i>所選溫度下往上加的應力<\/span>\n      ",
+"55":"溫度",
+"56":"晶粒尺寸",
+"57":"細",
+"58":"中",
+"59":"粗",
+"60":"應變速率",
+"61":"慢（拉伸試驗）",
+"62":"快（衝擊）",
+"63":"缺口或雜質",
+"64":"沒有",
+"65":"有",
+"66":"    <p>任何讓其中一條線移動的因素，都會讓交點跟著移動，DBTT 也就跟著變。DBTT 越低越好：天氣再冷，鋼都還是延性的。<\/p>\n    <p>晶粒變細要多說一句。第 6 章的 Hall–Petch 說晶粒細 σ<sub>y<\/sub> 會變高，那 DBTT 為什麼反而下降？因為 σ<sub>F<\/sub> 升得更多。σ<sub>y<\/sub> 往上一點，σ<sub>F<\/sub> 往上很多，交點最後還是往低溫移。在圖上把晶粒選「細」，兩條線都會動。<\/p>\n  ",
+"67":"    <table>\n      <thead><tr><th>改變<\/th><th>動到哪條線<\/th><th>交點往哪移<\/th><th>DBTT<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>晶粒變細<\/td><td>σ<sub>F<\/sub> 往上很多（σ<sub>y<\/sub> 往上一點）<\/td><td>往低溫<\/td><td>↓ 下降（變好）<\/td><\/tr>\n        <tr><td>負載變快（衝擊）<\/td><td>σ<sub>y<\/sub> 往上<\/td><td>往高溫<\/td><td>↑ 上升（變差）<\/td><\/tr>\n        <tr><td>缺口、雜質<\/td><td>σ<sub>F<\/sub> 往下<\/td><td>往高溫<\/td><td>↑ 上升（變差）<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
+"68":"    <p>這也解釋了這個單元前面的事。Charpy 試驗又快<i>又<\/i>有缺口，兩項都把 DBTT 往上推，所以它抓得到慢速拉伸試驗看不出來的脆性。鐵達尼號的鋼板晶粒粗、又有 MnS 夾雜物，等於再往同一個方向推了兩把。<\/p>\n    <p>投影片的圖上，細晶粒和粗晶粒的 DBTT 之間還標了一段「Both」。真實的鋼裡晶粒有粗有細，在這段溫度，粗晶粒已經在劈裂、細晶粒還在降伏，斷面兩種都看得到。所以上面的衝擊能量曲線是沿著一段斜坡降下來，而不是一階直接掉下去。<\/p>\n    <p class=\"note\">投影片第 11–12 頁。以下不在投影片上，補充作為背景（Callister 第 8 章；Smith &amp; Hashemi）：BCC 金屬的 σ<sub>y<\/sub> 怕冷，是因為差排要靠熱振動幫忙，才能越過晶格本身的阻力（Peierls 應力）。FCC 的滑移面是最密堆積面，阻力很小，σ<sub>y<\/sub> 在任何溫度都很低、一直在 σ<sub>F<\/sub> 下面，所以 FCC 金屬沒有延脆轉換。晶粒細讓 σ<sub>F<\/sub> 上升，是因為劈裂裂紋碰到每個晶界都得重新起頭；晶粒越小，微裂紋越短，依第 3 單元的 K = σ√(πa)，裂紋越短，要越大的應力才撐得開。<\/p>\n  ",
+"69":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>衝擊能量 Mg(h − h′) 量的是高應變速率下的韌性。<\/li>\n      <li>低強度 BCC 鋼在 DBTT 從上平台掉到下平台；FCC 金屬不會。<\/li>\n      <li>應力往上加，先碰到較低的門檻：σ<sub>y<\/sub> 低就先降伏，延性；σ<sub>F<\/sub> 低就先劈裂，脆性。變冷只會抬高 σ<sub>y<\/sub>，兩線交點就是 DBTT。晶粒細化讓它下降；快速負載、缺口和雜質讓它上升。<\/li>\n      <li>慢速拉伸試驗得到的強度與伸長率，完全看不出 DBTT；鐵達尼號的鋼板過了前者，敗在後者。<\/li>\n    <\/ul>\n  ",
+"70":"<p class=\"unit-no\">03<\/p><h2>破壞韌性：裂紋尖端的應力<\/h2><p class=\"unit-tag\">\\(K_I = Y\\sigma\\sqrt{\\pi a}\\)・\\(K_I \\ge K_{IC}\\) 就斷<\/p>",
+"71":"    <p>裂紋會集中應力。離裂紋遠的地方，材料感受到的是外加應力 σ；越靠近裂紋尖端，應力越高。尖端附近整片應力場都跟著同一個數字等比放大，這個數字叫<span class=\"term\">應力強度因子<\/span>：<\/p>\n    <p class=\"eq big\">\\(\\displaystyle K_I = Y\\sigma\\sqrt{\\pi a}\\)<\/p>\n    <p>σ 是外加應力，a 是邊緣裂紋長度（內部裂紋長 2a 時取一半），Y 是幾何常數，約為 1。K<sub>I<\/sub> 到達臨界值 \\(K_{IC}\\) 時裂紋就會跑開，這個臨界值叫<span class=\"term\">破壞韌性<\/span>，是材料性質。量法是拿一根有已知裂紋的試片去拉，量它斷裂時的應力 σ<sub>f<\/sub>：\\(K_{IC} = Y\\sigma_f\\sqrt{\\pi a}\\)。<\/p>\n    <p>模型是一塊厚 10 mm 的塊材，邊緣裂紋貫穿整個厚度。沿厚度方向每一層的應力都一樣，所以塊材上方的曲面把其中一層的 σ<sub>yy<\/sub> 畫成高度。到達降伏強度的地方被削平、變成紅色，那就是塑性區。調高 σ 或拉長裂紋，看 K<sub>I<\/sub> 怎麼爬向 K<sub>IC<\/sub>。<\/p>\n    <p class=\"note\">投影片第 13–15 頁。厚度條件 B ≥ 2.5(K<sub>IC<\/sub>/σ<sub>y<\/sub>)² 出自 ASTM E399，不在投影片上：K<sub>IC<\/sub> 是在夠厚、處於平面應變（plane strain）的試片上量的；較薄的板子處於平面應力（plane stress），量到的韌性會比 K<sub>IC<\/sub> 高。<\/p>\n  ",
+"72":"        <span><i class=\"sq\" style=\"background:var(--c-metal)\"><\/i>塊材，厚 10 mm<\/span>\n        <span><i class=\"sq\" style=\"background:var(--ink)\"><\/i>貫穿厚度的裂紋<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>遠離裂紋處的外加應力<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>尖端附近升高的應力<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>塑性區（σ<sub>yy<\/sub> ≥ σ<sub>y<\/sub>）<\/span>\n      ",
+"73":"合金（表 7.1）",
+"74":"外加應力 σ",
+"75":"邊緣裂紋長度 a",
+"76":"<span class=\"h3-no\">3-1<\/span><span>例題 7.1：板子容許的最大缺陷<\/span>",
+"77":"    <p>一塊 Al 2024-T851 板子（K<sub>IC<\/sub> = 26.4 MPa√m，Y = 1）要承受 207 MPa 的拉應力。把 K<sub>IC<\/sub> = Yσ<sub>f<\/sub>√(πa) 對 a 解出來：<\/p>\n    <p class=\"eq\">\\(a = \\frac{1}{\\pi}\\left(\\frac{K_{IC} }{\\sigma_f}\\right)^2 = \\frac{1}{\\pi}\\left(\\frac{26.4}{207}\\right)^2 = 5.18\\times10^{-3}\\ \\text{m} = 5.18\\ \\text{mm}\\)<\/p>\n    <p>內部缺陷要算兩倍：最大是 2a = 10.36 mm。把滑桿設成 207 MPa、5.2 mm，塊材剛好在斷與不斷的邊緣。注意平方：應力減半，容許的裂紋就變成四倍長。<\/p>\n    <p class=\"note\">投影片第 17 頁。表 7.1（投影片第 15 頁）：Hertzberg 第 3 版，1989。<\/p>\n  ",
+"78":"    <table>\n      <thead><tr><th>合金<\/th><th>K<sub>IC<\/sub>（MPa√m）<\/th><th>σ<sub>y<\/sub>（MPa）<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>Al 2024-T851<\/td><td class=\"num\">26.4<\/td><td class=\"num\">455<\/td><\/tr>\n        <tr><td>Al 7075-T651<\/td><td class=\"num\">24.2<\/td><td class=\"num\">495<\/td><\/tr>\n        <tr><td>Al 7178-T651<\/td><td class=\"num\">23.1<\/td><td class=\"num\">570<\/td><\/tr>\n        <tr><td>Ti-6Al-4V<\/td><td class=\"num\">55<\/td><td class=\"num\">1035<\/td><\/tr>\n        <tr><td>4340 低合金鋼<\/td><td class=\"num\">60.4<\/td><td class=\"num\">1515<\/td><\/tr>\n        <tr><td>17-7 PH（析出硬化）<\/td><td class=\"num\">76.9<\/td><td class=\"num\">1435<\/td><\/tr>\n        <tr><td>350 麻時效鋼<\/td><td class=\"num\">55<\/td><td class=\"num\">1550<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
+"79":"    <p>把表 7.1 往下讀：鋁合金越弱越韌，7178 → 7075 → 2024。這就是常見的<span class=\"term\">強度–韌性取捨<\/span>。大多數強化金屬的方法，都是到處擋住差排，連裂紋尖端也一起擋住；而尖端的塑性流動，正是讓裂紋變鈍、吸收能量的東西。只有晶粒細化兩邊都贏。<\/p>\n    <p class=\"note\">投影片第 15–16 頁。<\/p>\n  ",
+"80":"    <table>\n      <thead><tr><th>強化機制<\/th><th>σ<sub>y<\/sub><\/th><th>K<sub>IC<\/sub><\/th><th>原因<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>冷加工<\/td><td>↑<\/td><td>↓<\/td><td>差排密度高，鎖住了裂紋尖端的塑性流動。<\/td><\/tr>\n        <tr><td>析出硬化<\/td><td>↑<\/td><td>↓<\/td><td>硬顆粒擋住差排，也可能成為微孔洞的成核點。<\/td><\/tr>\n        <tr><td>固溶強化<\/td><td>↑<\/td><td>↓<\/td><td>溶質原子阻礙差排滑移。<\/td><\/tr>\n        <tr><td>晶粒細化<\/td><td>↑<\/td><td>↑<\/td><td>晶界變多，擋住差排（Hall–Petch），也逼裂紋一再轉向。<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
+"81":"<span class=\"h3-no\">3-2<\/span><span>怎麼量破壞韌性 K<sub>IC<\/sub>：CT 與三點彎曲試驗<\/span>",
+"82":"    <p>投影片第 14 頁用帶邊緣裂紋的拉伸試片說明原理。實務實驗室（ASTM E399）裡，機械切口前端太鈍，直接拉會高估韌性，因此正式拉斷前必須先用低負載循環震出一段極尖銳的<span class=\"term\">疲勞預裂紋<\/span>。接著用<span class=\"term\">緊湊拉伸（CT）<\/span>插銷試片或<span class=\"term\">單邊缺口三點彎曲（SENB）<\/span>試片緩慢載入，同時以夾式引伸計追蹤裂口張開位移，直到 \\(K_I = K_{IC}\\) 瞬間脆斷。<\/p>\n    <p class=\"note\">投影片第 13–15 頁與 ASTM E399（CT 試片、疲勞預裂紋，以及平面應變厚度條件 \\(B \\ge 2.5(K_{IC}/\\sigma_y)^2\\)）。<\/p>\n    <p class=\"note\">投影片沒講、這裡補充對照：SENB 三點彎曲試片是 ASTM E399 允許的另一種試片。<\/p>\n  ",
+"83":"試片構型",
+"84":"緊湊拉伸（CT）",
+"85":"三點彎曲（SENB，補充）",
+"86":"動畫",
+"87":"<span class=\"h3-no\">3-3<\/span><span>先降伏還是先斷？轉換裂紋長度<\/span>",
+"88":"    <p>把 \\(K_{IC} = Y\\sigma_f\\sqrt{\\pi a}\\) 解出斷裂應力，對裂紋長度作圖：\\(\\sigma_f \\propto 1/\\sqrt{a}\\)，是一條往下掉的曲線。越韌的材料曲線越高，同樣的外加應力下能容忍更長的裂紋。但零件也撐不過自己的降伏強度，所以真正的上限是兩者中較低的那個。兩條線交在<span class=\"term\">轉換裂紋長度<\/span><\/p>\n    <p class=\"eq\">\\(a_t = \\dfrac{1}{\\pi}\\left(\\dfrac{K_{IC} }{Y\\sigma_y}\\right)^2\\)<\/p>\n    <p>比 a<sub>t<\/sub> 短的裂紋無關緊要：零件會先降伏，不會先斷。裂紋比它長，設計就要改用破壞力學。強度高、韌性低的合金 a<sub>t<\/sub> 很小，連很小的內部缺陷都會決定它的強度。<\/p>\n    <p class=\"note\">投影片第 18–19 頁。<\/p>\n  ",
+"89":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>所選合金：實際上限<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>其他合金<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>外加應力<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>a<sub>t<\/sub> 與 a<sub>c<\/sub><\/span>\n      ",
+"90":"合金（表 7.1）",
+"91":"外加應力 σ",
+"92":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>裂紋讓局部應力升高；K<sub>I<\/sub> = Yσ√(πa) 決定尖端附近整片應力場的大小。<\/li>\n      <li>K<sub>I<\/sub> = K<sub>IC<\/sub> 時斷裂，所以應力和裂紋大小互相抵換：a<sub>c<\/sub> = (1/π)(K<sub>IC<\/sub>/Yσ)²。<\/li>\n      <li>K<sub>I<\/sub> 隨 √a 成長：裂紋長四倍，K<sub>I<\/sub> 才加倍。<\/li>\n      <li>裂紋短於 a<sub>t<\/sub> = (1/π)(K<sub>IC<\/sub>/Yσ<sub>y<\/sub>)² 時零件先降伏；長於它就由斷裂決定。大多數強化會降低 K<sub>IC<\/sub>；晶粒細化兩者都提高。<\/li>\n    <\/ul>\n  ",
+"93":"<p class=\"unit-no\">04<\/p><h2>疲勞：反覆負載下裂紋怎麼起頭、怎麼長<\/h2><p class=\"unit-tag\">第 I 階段 ≈ 10<sup>−10<\/sup> m/週次，沿滑移面・第 II 階段 ≈ 10<sup>−6<\/sup> m/週次，垂直拉應力<\/p>",
+"94":"    <p>應力一上一下時，金屬會在較低的應力下斷掉。裂紋在應力集中處<span class=\"term\">成核<\/span>，每個週次<span class=\"term\">擴展<\/span>一點，最後剩下的截面積太小、撐不住負載就<span class=\"term\">斷裂<\/span>。疲勞斷裂的軸，斷面上三個區域都看得到：起點、帶著海灘紋的平滑區，以及粗糙的最終斷裂區。<\/p>\n    <p>應力低於降伏強度，第一條裂紋從哪裡來？在靠近表面的幾顆晶粒裡，滑移集中在<span class=\"term\">持久滑移帶<\/span>。拉的時候滑過去、壓的時候滑回來，走的不是完全相同的面，所以每個週次都留下一點淨位移。有些薄層被推出表面（<span class=\"term\">擠出<\/span>），有些陷進去（<span class=\"term\">擠入<\/span>）。擠入就是一道尖銳的缺口，裂紋從它的底部開始。裂紋先沿剪應力大的滑移面長（<span class=\"term\">第 I 階段<\/span>，每週次約 10<sup>−10<\/sup> m），接著轉成垂直於最大拉應力（<span class=\"term\">第 II 階段<\/span>，每週次約 10<sup>−6<\/sup> m）。<\/p>\n    <p>第 II 階段靠<span class=\"term\">鈍化與再銳化<\/span>前進。負載上升時，尖端的應力讓金屬變形，尖端被撐圓。卸載時，塑性區外圍的彈性金屬把尖端擠回去，折成一個往前一點的新尖端。推動疲勞的是尖端來回反轉的塑性變形，不是靜態應力。每個週次在斷面上留下一道波紋，叫<span class=\"term\">疲勞紋（striation）<\/span>。<\/p>\n    <p>整理起來，疲勞裂紋的一生分三段。第 I 期是反覆滑移：差排來回移動，自己排成脈狀（veins）與梯子狀（ladder）的牆，也就是持久滑移帶。第 IIa 期是微裂紋成核：滑移帶在表面造出擠出與擠入，第 I 階段的微裂紋就從其中一個開始。第 IIb 期是擴展：裂紋垂直於應力前進，可能穿過晶粒（穿晶），也可能沿著晶界（沿晶），一路留下疲勞紋。第 III 階段是剩下的截面最後不穩定地斷開。<\/p>\n    <p class=\"note\">投影片第 21–24、32 頁。<\/p>\n  ",
+"95":"階段",
+"96":"擠出與擠入",
+"97":"鈍化與再銳化",
+"98":"動畫",
+"99":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>反覆滑移不完全可逆；淨位移累積成擠出與擠入，擠入處讓裂紋成核。<\/li>\n      <li>第 I 階段沿著滑移面（剪應力大、非常慢）；第 II 階段轉成垂直拉應力，快大約 10<sup>4<\/sup> 倍。<\/li>\n      <li>每個週次負載上升時鈍化、卸載時再銳化，裂紋前進一道疲勞紋。<\/li>\n    <\/ul>\n  ",
+"100":"<p class=\"unit-no\">05<\/p><h2>S–N 曲線與疲勞壽命<\/h2><p class=\"unit-tag\">\\(\\frac{da}{dN} = A\\,\\Delta K^m\\)・\\(\\Delta K = Y\\sqrt{\\pi a}\\,(\\sigma_{\\max} - \\sigma_{\\min})\\)<\/p>",
+"101":"    <p>疲勞試驗讓試片旋轉或彎曲，表面在拉與壓之間來回，數到斷裂為止的週次。<span class=\"term\">S–N 曲線<\/span>把應力 S 對斷裂週次 N 作圖。很多鋼的曲線最後會變平：低於<span class=\"term\">疲勞限（耐久限）<\/span>，再多週次都不會斷。鋁合金沒有平坦段，終究會斷。這時改用<span class=\"term\">疲勞強度<\/span>：材料能撐過指定週次的應力，常用 10<sup>7<\/sup> 或 5 × 10<sup>8<\/sup> 週次。<\/p>\n    <p>光滑試片的常見數值（投影片第 28 頁）：鐵有真正的疲勞限，約 170 MPa。鋁（約 130 MPa）和銅（約 97 MPa）沒有平坦段，這兩個數字是指定高週次下的疲勞強度，不是真正的疲勞限。缺口、粗糙表面和腐蝕環境（<span class=\"term\">腐蝕疲勞<\/span>）會讓這些數值下降；滲碳、滲氮這類表面處理會讓它們上升。<\/p>\n    <p class=\"note\">投影片第 25、27–29 頁；曲線取自投影片第 27 頁的圖（Hayden、Moffatt 與 Wulff，1965）。<\/p>\n  ",
+"102":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>1047 鋼<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>2014-T6 鋁<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>所選應力<\/span>\n      ",
+"103":"應力 S",
+"104":"<span class=\"h3-no\">5-1<\/span><span>旋轉彎曲疲勞試驗機（S–N 曲線）<\/span>",
+"105":"    <p>S–N 曲線上的每一個點，都是拿一根光滑無缺口的圓棒在 <span class=\"term\">R. R. Moore 旋轉彎曲試驗機<\/span>上轉到斷測出來的。重錘透過軸承往下吊掛產生純彎矩，讓試片上方始終受壓、下方始終受拉；當馬達帶動圓棒旋轉時，腰部表面每一點每轉一圈就經歷一次完整的 \\(+\\sigma\\) 到 \\(-\\sigma\\) 對稱拉壓循環（\\(R = -1\\)）。<\/p>\n    <p class=\"note\">投影片第 25、27 頁（R. R. Moore 旋轉彎曲疲勞試驗）。<\/p>\n  ",
+"106":"應力振幅",
+"107":"380 MPa（高於疲勞限）",
+"108":"260 MPa（低於疲勞限）",
+"109":"動畫",
+"110":"<span class=\"h3-no\">5-2<\/span><span>從裂紋成長速率算出斷裂週次<\/span>",
+"111":"    <p>工程上用量測裂紋試片兩端電位差的方法，追蹤每週次裂紋長多少，也就是 da/dN。裂紋越長、應力越大，速率越快；把它對應力強度因子範圍 \\(\\Delta K = K_{\\max} - K_{\\min}\\) 畫在 log–log 圖上，是一條斜率 m 的直線，大多數金屬的 m 在 2.5 到 6 之間。這就是 <span class=\"term\">Paris 定律<\/span>，是一條 S 形曲線中段的直線，整條曲線分三區。第 I 區：低於<span class=\"term\">門檻值<\/span> ΔK<sub>th<\/sub>，裂紋不長，或長得慢到量不出來。第 II 區：沿 Paris 直線穩定、可預測地成長。第 III 區：K<sub>max<\/sub> 接近破壞韌性時，成長加速，零件斷裂。若改成對週次作圖，da/dN 在成核階段一直很低，進入 Paris 區後穩定爬升，最後急遽竄高。壓應力不會把裂紋撐開，所以 σ<sub>min<\/sub> &lt; 0 時取 K<sub>min<\/sub> = 0。<\/p>\n    <p>代入 ΔK = Yσ√(πa)，並假設 Y 和 a 無關，就能把 Paris 定律從起始裂紋 a<sub>0<\/sub> 積分到最終裂紋 a<sub>f<\/sub>（K<sub>max<\/sub> 到達 K<sub>IC<\/sub> 的地方）：<\/p>\n    <p class=\"eq\">\\(N_f = \\dfrac{a_f^{\\,1-m/2} - a_0^{\\,1-m/2} }{(1 - m/2)\\,A\\,Y^m\\,\\Delta\\sigma^m\\,\\pi^{m/2} }\\)　\\(a_f = \\frac{1}{\\pi}\\left(\\frac{K_{IC} }{Y\\sigma_{\\max} }\\right)^2\\)<\/p>\n    <p>預設值是例題 7.2：一塊合金鋼板在 +120 與 −30 MPa 之間反覆，K<sub>IC<\/sub> = 45 MPa√m、a<sub>0<\/sub> = 1.00 mm、A = 2.0 × 10<sup>−12<\/sup>、m = 3、Y = 1。答案是 a<sub>f<\/sub> = 44.9 mm、N<sub>f<\/sub> ≈ 2.79 × 10<sup>6<\/sup> 週次。看 a–N 曲線：裂紋一生中幾乎都處在很小的狀態。<\/p>\n    <p class=\"note\">投影片第 26、30–36 頁（Paris 等人，ASTM STP 513，1972）。投影片第 33 頁把常數寫成 C，就是第 34 頁的 A。<\/p>\n  ",
+"112":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>裂紋長度 a<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>Paris 定律，本例走過的 ΔK 範圍<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>第 I–III 區<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>斷裂：K<sub>max<\/sub> = K<sub>IC<\/sub><\/span>\n      ",
+"113":"σ<sub>max<\/sub>",
+"114":"σ<sub>min<\/sub>",
+"115":"起始裂紋 a<sub>0<\/sub>",
+"116":"<span class=\"h3-no\">5-3<\/span><span>疲勞裂紋擴展試驗（Paris 定律）<\/span>",
+"117":"    <p>和光滑圓棒的 S–N 試驗不同，<span class=\"term\">疲勞裂紋擴展試驗<\/span>（ASTM E647）是把已帶預裂紋 \\(a_0\\) 的平板或 CT 試片夾上伺服液壓機台，並用跨接在裂口兩側的電位降探針線即時追蹤裂紋長度 \\(a\\) 隨週次 \\(N\\) 的成長。在拉－壓循環下（例題 7.2：\\(+120\\)／\\(-30\\text{ MPa}\\)），負應力半週期會把裂紋面壓緊閉合，只有受拉段 \\(\\Delta\\sigma = 120\\text{ MPa}\\) 推動裂紋前進。<\/p>\n    <p class=\"note\">投影片第 30–31、36 頁（ASTM E647 裂紋擴展試驗與例題 7.2）。<\/p>\n  ",
+"118":"負載循環",
+"119":"+120／−30 MPa（例題 7.2）",
+"120":"+120／+30 MPa（純拉循環）",
+"121":"動畫",
+"122":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>鋼常有疲勞限；鋁合金沒有，所以要用 10<sup>7<\/sup> 或 5 × 10<sup>8<\/sup> 週次的疲勞強度，以有限壽命來設計。<\/li>\n      <li>da/dN = AΔK<sup>m<\/sup> 是 S 形曲線中段筆直的第 II 區：低於 ΔK<sub>th<\/sub> 不長，K<sub>max<\/sub> 接近 K<sub>IC<\/sub> 時失控。只算週次中拉應力的部分。<\/li>\n      <li>N<sub>f<\/sub> ∝ Δσ<sup>−m<\/sup>，而且對 a<sub>0<\/sub> 很敏感：把小缺陷找出來、去掉，最能延長壽命。<\/li>\n    <\/ul>\n  ",
+"123":"<p class=\"unit-no\">06<\/p><h2>潛變：固定負載下的緩慢流動<\/h2><p class=\"unit-tag\">第一期 → 第二期（穩態）→ 第三期 → 斷裂<\/p>",
+"124":"    <p><span class=\"term\">潛變<\/span>是在低於降伏強度的固定應力下，持續累積的變形。它在高溫才重要：渦輪葉片、鍋爐管、銲點。在熱的試片上吊一個重物，記錄應變對時間。扣掉一開始的彈性伸長 ε<sub>0<\/sub>，曲線分成三期：<\/p>\n    <dl class=\"defs\">\n      <dt>第一期<\/dt><dd>潛變速率隨時間下降，因為應變硬化比回復快。<\/dd>\n      <dt>第二期<\/dt><dd>速率固定，因為應變硬化和回復打平。這一段的斜率叫<span class=\"term\">最小（穩態）潛變速率<\/span>，是設計時用的數字。<\/dd>\n      <dt>第三期<\/dt><dd>速率上升，試片頸縮、內部出現孔洞，直到斷裂。<\/dd>\n    <\/dl>\n    <p>溫度或應力越高，每一期都越陡，壽命越短；低溫、低應力時，曲線幾乎不會高出彈性應變多少。投影片的例子從銅合金第二期讀兩個點：\\(\\dot\\varepsilon = \\frac{0.0029 - 0.0019}{1000 - 200\\ \\text{h} } = 1.2\\times10^{-6}\\ \\text{h}^{-1}\\)。<\/p>\n    <p><span class=\"term\">潛變強度<\/span>是材料在某個溫度下、在規定的使用年限內，潛變應變不超過設定值、也不斷裂，所能承受的最大固定應力。它不是材料固有的單一數字：一定要連同溫度、時間和失效判準一起講。常用的一種是在某溫度下讓最小潛變速率等於 10<sup>−5<\/sup> %/h 的應力。<span class=\"term\">潛變破斷<\/span>試驗則一直做到斷，畫 log 應力對 log 斷裂時間。<\/p>\n    <p class=\"note\">投影片第 38–39、45–47 頁。<\/p>\n  ",
+"125":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>潛變曲線<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>最小潛變速率（斜率）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--hi)\"><\/i>斷裂<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>較低與較高溫度，供比較・只有彈性應變（虛線）<\/span>\n      ",
+"126":"溫度 T / T<sub>m<\/sub>",
+"127":"應力 σ / σ<sub>y<\/sub>",
+"128":"<span class=\"h3-no\">6-1<\/span><span>高溫恆載潛變試驗機<\/span>",
+"129":"    <p>標準<span class=\"term\">高溫潛變試驗機<\/span>（ASTM E139）用圓筒電熱爐包覆拉伸試片，頂端以槓桿臂垂掛恆定重錘，維持遠低於降伏強度的應力。夾在標距兩端的高溫引伸計測桿把微小伸長量引出爐外讀取。切換中載荷潛變（只量第二期穩態斜率 \\(\\dot\\varepsilon_s\\) 不必拉斷）與高溫高應力破斷模式，觀察引伸計與試片的變化。<\/p>\n    <p class=\"note\">投影片第 38、45、47 頁（ASTM E139 恆載潛變試驗與潛變破斷試驗）。<\/p>\n  ",
+"130":"試驗模式",
+"131":"高溫高應力（拉至破斷）",
+"132":"中溫低應力（量穩態 ε̇<sub>s<\/sub>）",
+"133":"動畫",
+"134":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>只要溫度夠高、時間夠長，低於降伏強度也會潛變。<\/li>\n      <li>第一期：硬化占上風。第二期：硬化與回復打平，得到最小潛變速率。第三期：頸縮與孔洞，然後斷裂。<\/li>\n      <li>第二期斜率越陡，斷裂壽命越短。潛變強度要連同溫度、時間與判準一起講才有意義。<\/li>\n    <\/ul>\n  ",
+"135":"<p class=\"unit-no\">07<\/p><h2>潛變的內部：移動中的原子與差排<\/h2><p class=\"unit-tag\">\\(\\dot\\varepsilon = \\dfrac{C\\sigma^m}{d^{\\,b} }\\,e^{-Q/kT}\\)<\/p>",
+"136":"    <p>金屬為什麼能在低於降伏強度時流動？靠的是第 5 章的擴散。應力讓晶粒有些面受拉、有些面受壓，這就形成一個原子可以順著走的梯度。投影片上有三種機制：<\/p>\n    <dl class=\"defs\">\n      <dt>Nabarro–Herring 潛變<\/dt><dd>原子<i>穿過晶粒內部<\/i>擴散，從受壓的面移到受拉的面，空位往反方向走。晶粒沿負載方向變長。高溫（T &gt; 0.5 T<sub>m<\/sub>）、低應力；\\(\\dot\\varepsilon \\propto \\sigma\\,d^{-2}\\)。<\/dd>\n      <dt>Coble 潛變<\/dt><dd>同樣的傳輸，但走<i>晶界<\/i>，路徑比較快。溫度低一點（T &gt; 0.4 T<sub>m<\/sub>）就開始作用，低應力，晶粒細時以它為主；\\(\\dot\\varepsilon \\propto \\sigma\\,d^{-3}\\)。<\/dd>\n      <dt>差排滑移與攀移<\/dt><dd>差排滑移到被障礙物擋住。它沒辦法滑過去，但可以吸收空位（或放出原子）<span class=\"term\">攀移<\/span>到平行的滑移面，再繼續滑。攀移需要擴散，所以只有在高溫（T &gt; 0.5–0.6 T<sub>m<\/sub>）、中高應力時才會發生。這叫<span class=\"term\">冪律潛變<\/span>（power-law creep）：\\(\\dot\\varepsilon \\propto \\sigma^{m}\\)，m ≈ 3–5，和晶粒尺寸無關。<\/dd>\n    <\/dl>\n    <p>三種都可以用同一個式子描述：C 是由材料和機制決定的常數，m 和 b 是由機制決定的指數，Q 是活化能，d 是晶粒尺寸。Arrhenius 因子 \\(e^{-Q/kT}\\) 和第 5 章控制 D 的是同一個。<\/p>\n    <p class=\"note\">投影片第 40–43 頁。<\/p>\n  ",
+"137":"機制",
+"138":"Nabarro–Herring",
+"139":"滑移與攀移",
+"140":"動畫",
+"141":"<span class=\"h3-no\">7-1<\/span><span>渦輪葉片為什麼要長成單晶<\/span>",
+"142":"    <p>投影片上有三支渦輪葉片：一般鑄造的等軸晶、晶界沿葉片方向排列的柱狀晶，以及完全沒有晶界的單晶。離心力沿著葉片方向拉。橫跨這個方向的晶界，正是 Coble 潛變搬運原子、晶粒滑移，以及第三期潛變孔洞出現的地方。柱狀晶去掉了橫向晶界；單晶把晶界全部去掉，葉片就能在更高溫下用得更久。<\/p>\n    <p class=\"note\">投影片第 44 頁（VerSnyder 與 Thompson，1980）。在式子裡這就是 d<sup>b<\/sup> 那一項：晶粒越大，擴散潛變越慢（Nabarro–Herring 的 b = 2、Coble 的 b = 3，見投影片第 43 頁）；完全沒有晶界，Coble 的路徑就不存在了。<\/p>\n  ",
+"143":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>應力造成擴散梯度：原子從受壓的面走到受拉的面，空位往反方向。<\/li>\n      <li>Nabarro–Herring 穿過晶粒（ε̇ ∝ σd<sup>−2<\/sup>），Coble 沿著晶界（ε̇ ∝ σd<sup>−3<\/sup>）；晶粒越細都越快。<\/li>\n      <li>差排潛變是滑移被障礙物擋下、再靠攀移脫困；攀移需要空位，所以要高溫。速率隨 σ<sup>3–5<\/sup> 變化，和晶粒尺寸無關。<\/li>\n    <\/ul>\n  ",
+"144":"<p class=\"unit-no\">08<\/p><h2>哪一種機制、能撐多久：Larson–Miller<\/h2><p class=\"unit-tag\">\\(P = T\\,(C + \\log t_r)\\)，\\(C \\approx 20\\)，T 用 K、t<sub>r<\/sub> 用小時<\/p>",
+"145":"    <p>哪一種機制勝出，看金屬在應力與溫度圖上的位置。擴散潛變不需要多大的應力：沿晶界的 Coble 潛變在約 0.4 T<sub>m<\/sub> 以上就開始作用，穿過晶格的 Nabarro–Herring 潛變在 0.5 T<sub>m<\/sub> 以上加入，兩者都與 σ<sup>1<\/sup> 成正比。中高應力、約 0.5–0.6 T<sub>m<\/sub> 以上換冪律差排潛變接手，它的 σ<sup>3–5<\/sup> 讓速率隨應力急遽上升。低於約 0.4 T<sub>m<\/sub> 時這些都不重要，金屬只有彈性變形。圖的最上面一條，不論溫度，應力都已經超過降伏強度，金屬會立刻像第 6 章那樣以一般的滑移降伏。移動圖上的點看看。<\/p>\n    <p class=\"note\">投影片第 43 頁。這是定性示意圖：分界依投影片表格的溫度範圍畫出，應力軸沒有刻度。真實的變形機制圖（Frost 與 Ashby）是針對單一金屬、單一晶粒尺寸，畫對數應力對 T/T<sub>m<\/sub>，分界會隨這兩者移動。彈性區與滑移區取自第 6 章。<\/p>\n  ",
+"146":"溫度 T / T<sub>m<\/sub>",
+"147":"應力",
+"148":"    <table>\n      <thead><tr><th>機制<\/th><th>速率控制步驟<\/th><th>典型範圍<\/th><th>應變速率<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>Nabarro–Herring 潛變<\/td><td>空位與原子穿過晶格擴散<\/td><td>T &gt; 0.5 T<sub>m<\/sub>，低應力<\/td><td class=\"num\">ε̇ ∝ σ d<sup>−2<\/sup>（m = 1，b = 2）<\/td><\/tr>\n        <tr><td>Coble 潛變<\/td><td>空位與原子沿晶界擴散<\/td><td>T &gt; 0.4 T<sub>m<\/sub>，低應力<\/td><td class=\"num\">ε̇ ∝ σ d<sup>−3<\/sup>（m = 1，b = 3）<\/td><\/tr>\n        <tr><td>差排滑移／攀移（冪律潛變）<\/td><td>滑移被障礙物擋住，靠空位幫忙攀移越過<\/td><td>T &gt; 0.5–0.6 T<sub>m<\/sub>，中高應力<\/td><td class=\"num\">ε̇ ∝ σ<sup>m<\/sup>（m ≈ 3–5，b = 0）<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
+"149":"<span class=\"h3-no\">8-1<\/span><span>Larson–Miller 參數：用溫度換時間<\/span>",
+"150":"    <p>零件可能要撐 100 000 小時，但沒有人能等 11 年做完試驗。<span class=\"term\">Larson–Miller 參數<\/span>把溫度和斷裂時間合成一個數字，對某一種合金來說，它只和應力有關：<\/p>\n    <p class=\"eq big\">\\(\\displaystyle P = T\\,(20 + \\log t_r)\\)<\/p>\n    <p>T 用 K，t<sub>r<\/sub> 用小時（K·h）。美國的圖表把 T 寫成 °F + 460，也就是 Rankine 溫標，而且常標成 P × 10<sup>−3<\/sup>。在圖上依應力讀出 P；下面同一條曲線上的每一組 (T, t<sub>r<\/sub>)，P 都相同。高溫下的短時間試驗，就能代表低溫下的長時間使用。<\/p>\n    <p>例題 7.4：DS CM 247 在 207 MPa 時 P = 27.8 × 10<sup>3<\/sup> K·h。980 °C = 1253 K 時，log t<sub>r<\/sub> = 27 800 / 1253 − 20 = 2.19，所以 t<sub>r<\/sub> = 155 h。投影片第 52 頁用 Rankine 做同樣的事：γ-TiAl 在 40 ksi、1200 °F 下達到 0.2% 潛變應變，38 000 = 1660 (20 + log t)，t = 776 h。<\/p>\n    <p class=\"note\">投影片第 48–52 頁。<\/p>\n  ",
+"151":"        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>等 P 線，每 10<sup>3<\/sup> K·h 一條<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>通過所選點的 P<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>所選的 T 與 t<sub>r<\/sub><\/span>\n      ",
+"152":"例題",
+"153":"例題 7.4：CM 247",
+"154":"γ-TiAl（Rankine）",
+"155":"溫度",
+"156":"斷裂時間",
+"157":"<span class=\"h3-no\">8-2<\/span><span>潛變破斷加速試驗：用高溫換時間<\/span>",
+"158":"    <p>想像三支一模一樣的 DS CM 247 試片掛著完全相同的 207 MPa 重錘（\\(P = 27.8\\times10^3\\ \\text{K}\\cdot\\text{h}\\)），分別放進 1080 °C、980 °C 與 900 °C 的三台破斷電爐。切換線性前 200 小時視角，最熱的那爐 3.5 小時就斷掉落錘，而 900 °C 那爐幾乎紋風不動——但三爐算出的 Larson–Miller 參數完全相同。<\/p>\n    <p class=\"note\">投影片第 47–51 頁（潛變破斷加速試驗與例題 7.4 DS CM 247 數據）。<\/p>\n  ",
+"159":"時間軸刻度",
+"160":"對數時間（0.3 h → 15 000 h）",
+"161":"線性時間（前 200 小時）",
+"162":"動畫",
+"163":"<span class=\"h3-no\">8-3<\/span><span>串起三種破壞的同一條線<\/span>",
+"164":"    <article class=\"card\">\n      <p class=\"card-no\">斷裂<\/p>\n      <h4>K 到達 K<sub>IC<\/sub><\/h4>\n      <p>Yσ√(πa) 一等於材料的 K<sub>IC<\/sub>，裂紋就跑開。韌性就是靠塑性流動在尖端吸收能量的本事：長孔洞、鈍化，而不是劈裂。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">疲勞<\/p>\n      <h4>ΔK 讓裂紋長到 K<sub>max<\/sub> = K<sub>IC<\/sub><\/h4>\n      <p>同一個 K，只是反覆施加負載。ΔK 決定速度，da/dN = AΔK<sup>m<\/sup>；裂紋長到 K<sub>max<\/sub> 碰到 K<sub>IC<\/sub> 就結束，第 5 單元的 a<sub>f<\/sub> 就是這樣算的。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">潛變<\/p>\n      <h4>又是 Arrhenius<\/h4>\n      <p>潛變是擴散，速率帶著 e<sup>−Q/RT<\/sup>，和第 5 章的 D 一樣。若 t<sub>r<\/sub> ∝ e<sup>Q/RT<\/sup>，則 T(log t<sub>r<\/sub> + C) ≈ Q/(2.303 R) 是常數：Larson–Miller 就是把 Arrhenius 式重新整理。<\/p>\n    <\/article>\n  ",
+"165":"    <p class=\"note\">第三張卡的推導是我們補的，不在投影片上：把 t<sub>r<\/sub> = B e<sup>Q/RT<\/sup> 取 log<sub>10<\/sub>，再乘上 T。<\/p>\n  ",
+"166":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>約 0.4 T<sub>m<\/sub> 以下：彈性或塑性。以上：低應力是擴散潛變（Coble 從 0.4 T<sub>m<\/sub>、Nabarro–Herring 從 0.5 T<sub>m<\/sub> 起，都 ∝ σ），應力較高是冪律差排潛變（∝ σ<sup>3–5<\/sup>）。<\/li>\n      <li>P = T(20 + log t<sub>r<\/sub>)，T 用 K：同一應力下，高溫短時間的試驗可以預測低溫長時間的壽命。<\/li>\n      <li>看圖表要先確認溫標：K·h 還是 Rankine·h（°F + 460）。<\/li>\n    <\/ul>\n  ",
+"167":"<a href=\"ch6.html\">← 回到第 6 章：金屬的機械性質 3D 教室<\/a>",
+"168":"<p class=\"unit-no\">09<\/p><h2>小測驗<\/h2><p class=\"unit-tag\">15 題<\/p>",
+"169":"每題只能作答一次，選完會顯示解說。",
+"170":"  <span class=\"lbl\">資料來源<\/span>\n  <p>國立清華大學「材料科學與工程導論（一）」第 7 章投影片（115 學年）；W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering<\/i>, 6th ed., McGraw-Hill, 2019。表 7.1：R. W. Hertzberg, <i>Deformation and Fracture Mechanics of Engineering Materials<\/i>, 3rd ed., Wiley, 1989。鐵達尼號鋼材：<i>JOM<\/i> 50(1), 12–18 (1998)。S–N 曲線：H. W. Hayden、W. G. Moffatt 與 J. Wulff, <i>The Structure and Properties of Materials<\/i>, vol. III, Wiley, 1965。Paris 定律數據：P. C. Paris 等人，ASTM STP 513，1972。渦輪葉片：F. L. VerSnyder 與 E. R. Thompson，1980。Larson–Miller 圖：<i>Metals Handbook<\/i>, vol. 1, 10th ed., ASM, 1990；N. R. Osborne 等人，<i>SAMPE Quart.<\/i> 22 (1992)。<\/p>",
+"171":"章節",
+"172":"單元",
+"173":"語言",
+"174":"深色模式",
+"175":"斷裂動畫時間軸",
+"176":"延性或脆性斷口的側視圖與正視圖，標出裂紋前端的應力狀態",
+"177":"裂紋橫越截面的進度",
+"178":"衝擊擺錘打斷試片的示意圖，旁邊是衝擊能量對溫度的曲線",
+"179":"試驗溫度",
+"180":"Charpy 衝擊試驗動畫時間軸",
+"181":"Yoffee 圖：降伏應力隨溫度下降，和劈裂斷裂應力交叉的地方就是 DBTT",
+"182":"溫度，由低到高",
+"183":"外加應力",
+"184":"裂紋長度",
+"185":"破壞韌性試驗動畫時間軸",
+"186":"破壞應力對裂紋長度：降伏強度線、斷裂曲線、轉換裂紋長度，以及外加應力下的臨界裂紋",
+"187":"外加應力",
+"188":"疲勞動畫時間軸",
+"189":"1047 鋼與 2014-T6 鋁的 S–N 曲線，標出所選的應力振幅",
+"190":"應力",
+"191":"旋轉彎曲疲勞動畫時間軸",
+"192":"裂紋長度對週次的曲線，旁邊是裂紋成長速率對應力強度因子範圍的 Paris 直線",
+"193":"最大應力",
+"194":"最小應力",
+"195":"起始裂紋長度",
+"196":"疲勞裂紋擴展試驗動畫時間軸",
+"197":"所選溫度與應力下的潛變應變對時間曲線，標出三個階段",
+"198":"同系溫度",
+"199":"應力與降伏強度的比值",
+"200":"潛變試驗機動畫時間軸",
+"201":"潛變機制動畫時間軸",
+"202":"變形機制對溫度與應力的示意圖，標出所選的點",
+"203":"同系溫度",
+"204":"應力，由低到高",
+"205":"沿等 Larson–Miller 參數線的斷裂時間對溫度圖，標出所選的點",
+"206":"溫度",
+"207":"斷裂時間（對數）",
+"208":"三爐潛變破斷加速試驗時間軸"}, KEY='xtal-lang';
   function stored(){try{return localStorage.getItem(KEY)==='zh'?'zh':'en'}catch(e){return 'en'}}
   function save(l){try{localStorage.setItem(KEY,l)}catch(e){}}
   function apply(l){
@@ -1197,6 +1389,6 @@ window.XI18N=(function(){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="ch7.js?v=202612081200"></script>
+<script src="ch7.js?v=1"></script>
 
 </body></html>

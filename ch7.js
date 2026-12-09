@@ -769,7 +769,7 @@
     }
     const STAGES = {
       duct: [[0, 'Necking', '頸縮', 'Past the maximum load, deformation concentrates in one spot and the bar thins there.', '過了最大負載，變形集中在一處，那裡開始變細。'],
-        [0.2, 'Voids nucleate', '孔洞成核', 'Inside the neck, where the stress state is most tensile, small cavities open, usually at inclusions or second-phase particles. They stretch along the load as they grow.', '頸縮內部受拉最嚴重，小電洞在這裡打開，通常長在夾雜物或第二相顆粒上。孔洞一邊長大、一邊沿負載方向被拉長。'],
+        [0.2, 'Voids nucleate', '孔洞成核', 'Inside the neck, where the stress state is most tensile, small cavities open, usually at inclusions or second-phase particles. They stretch along the load as they grow.', '頸縮內部受拉最嚴重，小孔洞在這裡打開，通常長在夾雜物或第二相顆粒上。孔洞一邊長大、一邊沿負載方向被拉長。'],
         [0.45, 'Voids coalesce', '孔洞合併', 'Neighbouring voids join, forming a crack across the middle of the bar, perpendicular to the stress. It spreads outward slowly.', '相鄰的孔洞連起來，在棒子中央形成垂直於應力的裂紋，慢慢往外擴展。'],
         [0.65, '45° shear lip', '45° 剪切唇', 'Near the surface the crack turns to 45°, the plane of maximum shear stress, and the remaining ring shears off.', '快到表面時，裂紋轉向 45°，也就是剪應力最大的面，剩下的外圈被剪斷。'],
         [0.86, 'Cup and cone', '杯與錐', 'The two halves separate: a cup with a raised rim and a cone. The flat centre is dull and fibrous; the rim is smooth.', '兩半分開：一邊是有凸起外緣的杯，另一邊是錐。中央平坦、暗而呈纖維狀；外緣光滑。']],
@@ -855,6 +855,272 @@
     const draw = canvas2d($('#db-cv'), paint);
     seg($('#db-m'), m => { mat = m; draw(); text(); });
     tS.addEventListener('input', () => { draw(); text(); });
+    text(); onLang(text);
+    return () => draw();
+  }
+
+  /* =====================================================================
+     01-1 Fracture surfaces: side view, end-on view, stress at the crack front (2D)
+     ===================================================================== */
+  function secFS() {
+    const uS = $('#fs-u'), info = $('#fs-info'); let mode = 'duct';
+    const LIP0 = 0.7, RC = 0.62, NK = 0.38;
+    const VOIDS = (() => { const r = rng(7301), out = []; for (let i = 0; i < 46; i++) out.push([r() * 2 - 1, (r() * 2 - 1) * 0.22, 0.5 + r()]); return out; })();
+    const DIMP = (() => { const r = rng(7302), out = []; for (let i = 0; i < 70; i++) { const a = r() * 2 * Math.PI, d = Math.sqrt(r()); out.push([d * Math.cos(a), d * Math.sin(a)]); } return out; })();
+    // Where the crack front is, as a radial fraction of the neck radius, and how far the lip has run
+    function st(u) {
+      if (mode === 'brit') return { front: u };
+      const core = Math.min(u / LIP0, 1) * RC, lip = clamp((u - LIP0) / (1 - LIP0), 0, 1);
+      return { core, lip, rf: lip > 0 ? RC + lip * (1 - RC) : core };
+    }
+    function caption(x, s, px, py) { x.font = FONT(600, 11); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText(s, px, py); }
+    function side(x, ax, ay, aw, ah, u) {
+      const cx = ax + aw / 2, cy = ay + ah / 2 + 8, R0 = Math.min(aw * 0.27, ah * 0.2), Hh = ah / 2 - 30, gap = smooth(0.93, 1, u) * 10;
+      caption(x, tx('Side view, cut through the axis', '側視，沿軸剖開'), cx, ay + 16);
+      const s = st(u);
+      if (mode === 'duct') {
+        const w = R0 * 0.9, r = z => R0 * (1 - NK * Math.exp(-((z / w) ** 2))), Rn = r(0);
+        // full lip: from (RC·Rn, 0) at 45° up to where it meets the surface
+        let L = (1 - RC) * Rn; for (let i = 0; i < 30; i++) L = r(L) - RC * Rn;
+        const lipEnd = RC * Rn + L;
+        const outline = sgn => { const pts = []; for (let i = 0; i <= 60; i++) { const z = -Hh + 2 * Hh * i / 60; pts.push([sgn * r(z), z]); } return pts; };
+        const P = (px, pz, dz = 0) => [cx + px, cy - pz - dz];
+        const fill = (pts, dz) => { x.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], dz); i ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath(); x.fillStyle = METAL; x.fill(); x.strokeStyle = T.line; x.lineWidth = 1; x.stroke(); };
+        if (gap > 0.3) {
+          const path = [[-lipEnd, L], [-RC * Rn, 0], [RC * Rn, 0], [lipEnd, L]];
+          const top = outline(1).filter(p => p[1] > L), lft = outline(-1).filter(p => p[1] > L).reverse();
+          fill([...path, ...top, ...lft], gap / 2);
+          const botR = outline(1).filter(p => p[1] < L).reverse(), botL = outline(-1).filter(p => p[1] < L);
+          fill([...botL, ...path, ...botR], -gap / 2);
+        } else {
+          fill([...outline(1), ...outline(-1).reverse()], 0);
+        }
+        // voids ahead of the front
+        if (s.lip < 1) VOIDS.forEach(([vx, vz, k]) => {
+          const ax2 = Math.abs(vx) * RC * Rn * 1.15, d = ax2 / Rn - s.core;
+          if (d < 0 || d > 0.28 || s.lip > 0) return;
+          const rad = (1.2 + 2.6 * (1 - d / 0.28)) * k; const q = P(Math.sign(vx) * ax2, vz * Rn);
+          x.fillStyle = T.hi; x.globalAlpha = 0.85; x.beginPath(); x.arc(q[0], q[1], rad, 0, 7); x.fill(); x.globalAlpha = 1;
+        });
+        // fibrous flat centre (zig-zag) and the 45° lips
+        const core = s.core * Rn, zz = gap / 2;
+        [zz, -zz].forEach((dz, j) => {
+          if (gap < 0.3 && j) return;
+          x.strokeStyle = T.hi; x.lineWidth = 2.6; x.beginPath();
+          for (let i = 0; i <= 24; i++) { const px = -core + 2 * core * i / 24, q = P(px, (i % 2 ? 1.6 : -1.6) * (core > 2 ? 1 : 0), dz); i ? x.lineTo(...q) : x.moveTo(...q); }
+          x.stroke();
+          if (s.lip > 0) {
+            x.strokeStyle = COL.plane; x.lineWidth = 2.6; x.beginPath();
+            [-1, 1].forEach(sg => { const a = P(sg * RC * Rn, 0, dz), b = P(sg * (RC * Rn + s.lip * L), s.lip * L, dz); x.moveTo(...a); x.lineTo(...b); });
+            x.stroke();
+          }
+        });
+        // load arrows
+        arrow2d(x, cx, cy - Hh - 2 - gap / 2, cx, cy - Hh - 22 - gap / 2, COL.body, 2.2); arrow2d(x, cx, cy + Hh + 2 + gap / 2, cx, cy + Hh + 22 + gap / 2, COL.body, 2.2);
+        // element marker at the crack front (right side)
+        const fx = s.lip > 0 ? RC * Rn + s.lip * L : core, fz = s.lip > 0 ? s.lip * L : 0, q = P(fx, fz);
+        if (u < 0.97) { x.strokeStyle = COL.body; x.lineWidth = 1.6; x.strokeRect(q[0] - 5, q[1] - 5, 10, 10); }
+        x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText(tx('neck', '頸縮'), cx + R0 + 4, cy + 4);
+        if (u > 0.97) { x.fillStyle = T.ink; x.textAlign = 'center'; x.fillText(tx('cone', '錐'), cx, cy - Hh * 0.45); x.fillText(tx('cup', '杯'), cx, cy + Hh * 0.45); }
+      } else {
+        const R = R0 * 0.8, P = (px, pz, dz = 0) => [cx + px, cy - pz - dz];
+        const rect = (z0, z1, dz) => { const a = P(-R, z1, dz), b = P(R, z0, dz); x.fillStyle = METAL; x.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.strokeStyle = T.line; x.lineWidth = 1; x.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); };
+        if (gap > 0.3) { rect(0, Hh, gap / 2); rect(-Hh, 0, -gap / 2); } else rect(-Hh, Hh, 0);
+        // surface notch at the origin
+        const n0 = P(-R, 0); x.fillStyle = T.stage; x.beginPath(); x.moveTo(n0[0] - 1, n0[1] - 6); x.lineTo(n0[0] + 9, n0[1]); x.lineTo(n0[0] - 1, n0[1] + 6); x.closePath(); x.fill();
+        const fx = -R + 9 + (2 * R - 9) * s.front;
+        [gap / 2, -gap / 2].forEach((dz, j) => { if (gap < 0.3 && j) return; x.strokeStyle = T.hi; x.lineWidth = 2.4; x.beginPath(); x.moveTo(...P(-R + 9, 0, dz)); x.lineTo(...P(gap > 0.3 ? R : fx, 0, dz)); x.stroke(); });
+        arrow2d(x, cx, cy - Hh - 2 - gap / 2, cx, cy - Hh - 22 - gap / 2, COL.body, 2.2); arrow2d(x, cx, cy + Hh + 2 + gap / 2, cx, cy + Hh + 22 + gap / 2, COL.body, 2.2);
+        if (u < 0.97) { const q = P(fx, 0); x.strokeStyle = COL.body; x.lineWidth = 1.6; x.strokeRect(q[0] - 5, q[1] - 5, 10, 10); }
+        x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'right'; x.fillText(tx('notch', '缺口'), n0[0] - 4, n0[1] + 4);
+        x.textAlign = 'left'; x.fillText(tx('no neck', '沒有頸縮'), cx + R + 4, cy - Hh * 0.6);
+      }
+    }
+    function endOn(x, bx, by, bw, bh, u) {
+      const cx = bx + bw / 2, cy = by + bh / 2 + 6, Rd = Math.min(bw * 0.3, bh * 0.3), s = st(u);
+      caption(x, tx('End-on view of the fracture', '斷面正視'), cx, by + 16);
+      x.fillStyle = METAL; x.beginPath(); x.arc(cx, cy, Rd, 0, 7); x.fill(); x.strokeStyle = T.line; x.lineWidth = 1; x.stroke();
+      x.font = FONT(500, 10); x.textAlign = 'center';
+      if (mode === 'duct') {
+        if (s.lip > 0) { x.fillStyle = COL.plane; x.globalAlpha = 0.45; x.beginPath(); x.arc(cx, cy, RC * Rd + s.lip * (1 - RC) * Rd, 0, 2 * Math.PI); x.moveTo(cx + RC * Rd, cy); x.arc(cx, cy, RC * Rd, 2 * Math.PI, 0, true); x.fill(); x.globalAlpha = 1; }
+        const rc = s.core * Rd; x.fillStyle = T.hi; x.globalAlpha = 0.32; x.beginPath(); x.arc(cx, cy, rc, 0, 7); x.fill(); x.globalAlpha = 1;
+        x.fillStyle = T.hi; DIMP.forEach(([dx, dy]) => { if (Math.hypot(dx, dy) * RC < s.core - 0.02) { x.beginPath(); x.arc(cx + dx * RC * Rd, cy + dy * RC * Rd, 1.3, 0, 7); x.fill(); } });
+        x.fillStyle = T.ink;
+        if (s.core > 0.25) x.fillText(tx('fibrous, 90°', '纖維狀，90°'), cx, cy + 4);
+        if (s.lip > 0.5) { x.fillStyle = COL.plane; x.fillText(tx('45° shear lip', '45° 剪切唇'), cx, cy + Rd + 15); }
+      } else {
+        const ox = cx - Rd, d = 2 * Rd * s.front;
+        x.save(); x.beginPath(); x.arc(cx, cy, Rd, 0, 7); x.clip();
+        x.fillStyle = T.hi; x.globalAlpha = 0.18; x.beginPath(); x.arc(ox, cy, d, 0, 7); x.fill(); x.globalAlpha = 1;
+        x.strokeStyle = T.hi; x.lineWidth = 1; x.setLineDash([3, 3]);
+        for (let k = -5; k <= 5; k++) { const a = k * 13 * D2R; x.beginPath(); x.moveTo(ox, cy); x.lineTo(ox + d * Math.cos(a), cy + d * Math.sin(a)); x.stroke(); }
+        x.setLineDash([]);
+        if (s.front < 0.97) { x.strokeStyle = T.hi; x.lineWidth = 2; x.beginPath(); x.arc(ox, cy, d, -Math.PI / 2, Math.PI / 2); x.stroke(); }
+        x.restore();
+        x.fillStyle = T.hi; x.beginPath(); x.arc(ox, cy, 4, 0, 7); x.fill();
+        x.fillStyle = T.ink; x.textAlign = 'center'; x.fillText(tx('origin', '起點'), ox, cy - 9);
+        if (s.front > 0.45) x.fillText(tx('chevrons point back to it', '人字紋指回起點'), cx, cy + Rd + 15);
+      }
+    }
+    function element(x, ex, ey, ew, eh, u) {
+      const cx = ex + ew / 2, cy = ey + eh / 2 + 2, sz = Math.min(ew, eh) * 0.3, s = st(u);
+      caption(x, tx('Stress at the crack front', '裂紋前端的應力'), cx, ey + 16);
+      if (u >= 0.97) { x.font = FONT(500, 11); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText(tx('broken through', '已經斷開'), cx, cy); return; }
+      x.fillStyle = METAL; x.fillRect(cx - sz / 2, cy - sz / 2, sz, sz); x.strokeStyle = T.line; x.lineWidth = 1; x.strokeRect(cx - sz / 2, cy - sz / 2, sz, sz);
+      const La = sz * 0.55;
+      arrow2d(x, cx, cy - sz / 2 - 3, cx, cy - sz / 2 - 3 - La, COL.body, 2.2); arrow2d(x, cx, cy + sz / 2 + 3, cx, cy + sz / 2 + 3 + La, COL.body, 2.2);
+      x.font = FONT(500, 10); x.fillStyle = COL.body; x.textAlign = 'left'; x.fillText('σ', cx + 6, cy - sz / 2 - La * 0.6);
+      let line;
+      if (mode === 'duct') {
+        const f = 1 - s.rf * s.rf, Lr = La * 0.75 * f;
+        if (Lr > 3) { arrow2d(x, cx + sz / 2 + 3, cy, cx + sz / 2 + 3 + Lr, cy, COL.body, 1.8); arrow2d(x, cx - sz / 2 - 3, cy, cx - sz / 2 - 3 - Lr, cy, COL.body, 1.8); x.fillStyle = COL.body; x.textAlign = 'left'; x.fillText('σ_r', cx + sz / 2 + 4, cy - 6); }
+        x.strokeStyle = COL.plane; x.lineWidth = 2; x.globalAlpha = 0.25 + 0.75 * (1 - f); x.setLineDash([4, 3]); x.beginPath(); x.moveTo(cx - sz / 2, cy + sz / 2); x.lineTo(cx + sz / 2, cy - sz / 2); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+        line = f > 0.35 ? [tx('triaxial tension:', '三軸拉應力：'), tx('shear held back, voids open', '剪切被擋住，孔洞張開')] : [tx('near the free surface: σ_r → 0', '靠近自由表面：σ_r → 0'), tx('τ_max = σ/2 on the 45° plane', '45° 面上 τ_max = σ/2')];
+      } else {
+        x.strokeStyle = T.hi; x.lineWidth = 2.4; x.beginPath(); x.moveTo(cx - sz / 2, cy); x.lineTo(cx + sz * 0.1, cy); x.stroke();
+        line = [tx('no slip: σ climbs to the', '沒有滑移：σ 一路升到'), tx('cohesive strength, bonds snap at 90°', '結合強度，鍵結在 90° 斷開')];
+      }
+      x.font = FONT(500, 10); x.fillStyle = T.ink; x.textAlign = 'center';
+      line.forEach((l, i) => x.fillText(l, cx, cy + sz / 2 + La + 20 + i * 13));
+    }
+    function paint(x, W, H) {
+      blank(x, W, H); const u = +uS.value, narrow = W < 560;
+      if (narrow) { side(x, 0, 0, W, H * 0.56, u); endOn(x, 0, H * 0.56, W * 0.5, H * 0.44, u); element(x, W * 0.5, H * 0.56, W * 0.5, H * 0.44, u); }
+      else { side(x, 0, 0, W * 0.36, H, u); endOn(x, W * 0.36, 0, W * 0.3, H, u); element(x, W * 0.66, 0, W * 0.34, H, u); }
+    }
+    function text() {
+      const u = +uS.value, s = st(u); $('#fs-u-v').textContent = `${Math.round(u * 100)}%`;
+      let m;
+      if (mode === 'duct') m = u >= 0.97 ? ['The bar has come apart: a cup on one half, a cone on the other. The neck stretched both halves, so they no longer fit back together.', '圓棒斷成兩半：一半是杯，一半是錐。頸縮把兩半都拉長了，所以拼不回去。']
+        : s.lip > 0 ? ['The crack has reached the thin outer ring. The free surface removes the radial stress, the stress becomes uniaxial, and the ring shears off along 45° planes, where τ<sub>max</sub> = σ/2.', '裂紋到了外圈薄環。自由表面讓徑向應力消失，應力變成單軸，外環沿 τ<sub>max</sub> = σ/2 的 45° 面剪斷。']
+        : ['Inside the neck the metal is held in triaxial tension, which holds back shear slip. Voids open at inclusions, grow and link into a central crack that spreads at 90° to the load, leaving a rough, fibrous surface.', '頸縮內部處於三軸拉應力，剪切滑移被擋住。孔洞在夾雜物上張開、長大、連成中央裂紋，垂直於負載（90°）擴展，留下粗糙、纖維狀的斷面。'];
+      else m = u >= 0.97 ? ['Flat, bright, granular surface with chevrons pointing back to the notch. No neck and no shear lip, so the halves fit cleanly back together.', '平整、明亮、顆粒狀的斷面，人字紋指回缺口。沒有頸縮、沒有剪切唇，兩半可以完整拼回去。']
+        : u < 0.15 ? ['The crack starts at the surface notch, where stress concentrates. Dislocations hardly move, so nothing blunts it.', '裂紋從集中應力的表面缺口起頭。差排幾乎走不動，沒有東西讓它變鈍。']
+        : ['The crack slices straight across at 90° to the load, snapping bonds along cleavage planes. It runs fast and gives little warning; the chevrons it leaves point back to where it started.', '裂紋以 90° 直直切過截面，沿劈裂面把鍵結扯斷。跑得快、事前幾乎沒有警訊；留下的人字紋指回起點。'];
+      info.innerHTML = `<p>${tx(m[0], m[1])}</p>`;
+    }
+    const draw = canvas2d($('#fs-cv'), paint);
+    seg($('#fs-m'), v => { mode = v; draw(); text(); });
+    uS.addEventListener('input', () => { draw(); text(); });
+    text(); onLang(text);
+    return () => draw();
+  }
+
+  /* =====================================================================
+     02-3 Yoffee diagram: σ_y(T) against σ_F (2D)
+     ===================================================================== */
+  function secYoffee() {
+    const info = $('#yf-info'), tS = $('#yf-T'); let g = 'a', rate = 'slow', notch = 0;
+    const SF = { s: 0.72, a: 0.52, l: 0.36 }, HP = { s: 0.05, a: 0, l: -0.04 }, NAME = { s: 'FS', a: 'FA', l: 'FL' };
+    // grain size moves σ_y a little (Hall–Petch) and σ_F a lot, so finer grains still lower the DBTT
+    const sy = (T0, r, k) => 0.16 + (r === 'fast' ? 0.12 : 0) + HP[k] + 0.8 * Math.exp(-T0 / 0.3);
+    const sf = (k, n) => SF[k] - (n ? 0.12 : 0);
+    const dbtt = (k, r, n) => { const q = (sf(k, n) - sy(1e9, r, k)) / 0.8; return q <= 0 ? Infinity : -0.3 * Math.log(q); };
+    const REF = dbtt('a', 'slow', 0);
+    function paint(x, W, H) {
+      blank(x, W, H);
+      const box = [40, 16, W - 44, H - 36], T0 = +tS.value;
+      const { X, Y } = frame2d(x, box, [0, 1], [0, 1.05], { xt: [], yt: [], xl: tx('Temperature (cold → hot)', '溫度（冷 → 熱）'), yl: tx('Stress →', '應力 →'), ylOff: 18 });
+      const D = dbtt(g, rate, notch), Dc = clamp(D, 0, 1), F = sf(g, notch);
+      if (Dc > 0) { x.fillStyle = T.hi; x.globalAlpha = 0.07; x.fillRect(X(0), Y(1.05), X(Dc) - X(0), Y(0) - Y(1.05)); x.globalAlpha = 1; }
+      x.font = FONT(600, 10); x.fillStyle = T.muted; x.textAlign = 'left';
+      const bL = tx('brittle: cleaves first', '脆性：先劈裂'), dL = tx('ductile: yields first', '延性：先降伏');
+      if (X(Dc) - X(0) > x.measureText(bL).width + 34) x.fillText(bL, X(0) + 4, Y(0.04));
+      if (X(1) - X(Dc) > x.measureText(dL).width + 34) { x.textAlign = 'right'; x.fillText(dL, X(1) - 4, Y(0.04)); }
+      // σ_F lines
+      ['s', 'a', 'l'].forEach(k => {
+        const v = sf(k, notch), ch = k === g;
+        if (ch && notch) { x.strokeStyle = COL.body; x.globalAlpha = 0.35; x.setLineDash([2, 3]); x.lineWidth = 1.2; x.beginPath(); x.moveTo(X(0), Y(SF[k])); x.lineTo(X(1), Y(SF[k])); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; arrow2d(x, X(0.9), Y(SF[k]) + 2, X(0.9), Y(v) - 2, COL.body, 1.4); }
+        x.strokeStyle = ch ? COL.body : T.muted; x.lineWidth = ch ? 2.4 : 1.2; x.globalAlpha = ch ? 1 : 0.6; x.setLineDash(ch ? [] : [5, 4]);
+        x.beginPath(); x.moveTo(X(0), Y(v)); x.lineTo(X(1), Y(v)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+        x.font = MFONT(500, 10); x.fillStyle = ch ? COL.body : T.muted; x.textAlign = 'left'; x.fillText('σ_' + NAME[k], X(1) + 4, Y(v) - 2);
+      });
+      // σ_y(T)
+      const curve = (r, k, c, w, a) => { x.strokeStyle = c; x.lineWidth = w; x.globalAlpha = a; x.beginPath(); for (let i = 0; i <= 200; i++) { const t = i / 200, yv = Math.min(sy(t, r, k), 1.05); i ? x.lineTo(X(t), Y(yv)) : x.moveTo(X(t), Y(yv)); } x.stroke(); x.globalAlpha = 1; };
+      if (rate === 'fast' || g !== 'a') { const y0 = sy(0.8, 'slow', 'a'), y1 = sy(0.8, rate, g); x.setLineDash([2, 3]); curve('slow', 'a', COL.corner, 1.2, 0.45); x.setLineDash([]); if (Math.abs(Y(y1) - Y(y0)) > 6) arrow2d(x, X(0.8), Y(y0) + (y1 > y0 ? -2 : 2), X(0.8), Y(y1) + (y1 > y0 ? 2 : -2), COL.corner, 1.4); }
+      curve(rate, g, COL.corner, 2.6, 1);
+      x.font = MFONT(500, 10); x.fillStyle = COL.corner; x.textAlign = 'left'; x.fillText('σ_y', X(1) + 4, Y(sy(1, rate, g)) + 11);
+      // plain-language names on the lines
+      x.font = FONT(500, 10); x.fillStyle = COL.body; x.textAlign = 'right'; x.fillText(tx('σ_F: atomic planes split', 'σ_F：原子面被拉開'), X(1) - 4, Y(F) - 5); x.textAlign = 'left';
+      const ly = Math.min(sy(0.05, rate, g), 1.0); x.fillStyle = COL.corner; x.fillText(tx('σ_y: dislocations start to glide (rises when cold)', 'σ_y：差排開始滑動（越冷越高）'), X(0.05) + 10, Y(ly) - 2);
+      // DBTT
+      if (isFinite(D) && D > 0 && D < 1) {
+        x.strokeStyle = T.hi; x.setLineDash([4, 3]); x.lineWidth = 1.3; x.beginPath(); x.moveTo(X(D), Y(F)); x.lineTo(X(D), Y(0)); x.stroke(); x.setLineDash([]);
+        x.fillStyle = T.hi; x.beginPath(); x.arc(X(D), Y(F), 5, 0, 7); x.fill();
+        x.font = FONT(600, 11); x.textAlign = 'center'; x.fillText('DBTT', X(D), Y(0) - 6);
+      }
+      if (REF > 0 && REF < 1 && !(g === 'a' && rate === 'slow' && !notch)) { x.strokeStyle = T.muted; x.lineWidth = 1; x.beginPath(); x.moveTo(X(REF), Y(0)); x.lineTo(X(REF), Y(0) - 8); x.stroke(); x.font = FONT(500, 9); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText(tx('reference', '參考'), X(REF), Y(0) - 22); }
+      // the rising stress at the chosen temperature
+      const Y1 = sy(T0, rate, g), yields = Y1 < F, hit = Math.min(Y1, F, 1.05), c = yields ? COL.corner : COL.body;
+      arrow2d(x, X(T0), Y(0) - 2, X(T0), Y(hit) + 3, T.ink, 2.2);
+      x.strokeStyle = c; x.lineWidth = 2.5; x.beginPath(); x.arc(X(T0), Y(hit), 6.5, 0, 7); x.stroke();
+      const lbl = yields ? tx('yields first → ductile', '先降伏 → 延性') : tx('cleaves first → brittle', '先劈裂 → 脆性');
+      x.font = FONT(600, 11); x.fillStyle = c; const right = X(T0) < (box[0] + box[2]) / 2;
+      x.textAlign = right ? 'left' : 'right'; x.fillText(lbl, X(T0) + (right ? 11 : -11), Y(hit) + (yields ? 16 : -9));
+    }
+    function text() {
+      const D = dbtt(g, rate, notch), ref = g === 'a' && rate === 'slow' && !notch, T0 = +tS.value, Y1 = sy(T0, rate, g), F = sf(g, notch), yields = Y1 < F;
+      $('#yf-T-v').textContent = !isFinite(D) || D >= 1 ? tx('below the DBTT', '低於 DBTT') : D <= 0 ? tx('above the DBTT', '高於 DBTT') : Math.abs(T0 - D) < 0.015 ? tx('at the DBTT', '剛好在 DBTT') : T0 < D ? tx('below the DBTT', '低於 DBTT') : tx('above the DBTT', '高於 DBTT');
+      const now = yields ? tx('At this temperature σ<sub>y</sub> is the lower line. As the stress rises it reaches σ<sub>y</sub> first: dislocations glide, the steel deforms and necks, and it breaks <b>ductile</b>.', '在這個溫度，σ<sub>y</sub> 是比較低的那條線。應力往上加，先碰到 σ<sub>y</sub>：差排開始滑動，鋼會變形、頸縮，最後<b>延性</b>斷裂。')
+        : tx('At this temperature σ<sub>y</sub> has climbed above σ<sub>F</sub>. As the stress rises it reaches σ<sub>F</sub> first: the atomic planes split before any slip, and it breaks <b>brittle</b>.', '在這個溫度，σ<sub>y</sub> 已經爬到 σ<sub>F</sub> 上面。應力往上加，先碰到 σ<sub>F</sub>：還沒滑移，原子面就先被拉開，<b>脆性</b>斷裂。');
+      let shift;
+      if (!isFinite(D) || D >= 1) shift = tx('With these settings σ<sub>y</sub> stays above σ<sub>F</sub> at every temperature shown: brittle throughout.', '這組設定下，σ<sub>y</sub> 在圖上每個溫度都高於 σ<sub>F</sub>：一路都是脆性。');
+      else if (ref) shift = tx('Now change the grain size, the loading rate or add a notch and watch where the crossing goes.', '接著改晶粒尺寸、負載速率，或加上缺口，看交點往哪裡移。');
+      else {
+        const why = [g === 's' ? tx('Finer grains lift both lines (σ<sub>y</sub> by Hall–Petch), but σ<sub>F</sub> rises much more.', '晶粒變細，兩條線都往上（σ<sub>y</sub> 是 Hall–Petch），但 σ<sub>F</sub> 上升得多很多。') : g === 'l' ? tx('Coarser grains drop both lines, but σ<sub>F</sub> drops much more.', '晶粒變粗，兩條線都往下，但 σ<sub>F</sub> 掉得多很多。') : '', rate === 'fast' ? tx('Fast loading lifts σ<sub>y</sub>.', '負載變快，σ<sub>y</sub> 往上。') : '', notch ? tx('The notch drops σ<sub>F</sub>.', '缺口讓 σ<sub>F</sub> 往下。') : ''].filter(Boolean).join(' ');
+        shift = why + ' ' + (D < REF - 1e-6 ? tx('The crossing moves to a colder temperature: the DBTT is <b>lower</b> than the reference mark, so the steel stays ductile in colder weather.', '交點移到更冷的地方：DBTT 比「參考」標記<b>低</b>，天氣更冷鋼也還是延性。') : D > REF + 1e-6 ? tx('The crossing moves to a warmer temperature: the DBTT is <b>higher</b> than the reference mark, so the steel turns brittle while still fairly warm.', '交點移到更熱的地方：DBTT 比「參考」標記<b>高</b>，還不太冷鋼就變脆了。') : tx('The two changes cancel: the DBTT is about where it was.', '兩個改變互相抵消：DBTT 差不多在原處。'));
+      }
+      info.innerHTML = `<p>${now}</p><p>${shift}</p>`;
+    }
+    const draw = canvas2d($('#yf-cv'), paint);
+    seg($('#yf-g'), v => { g = v; draw(); text(); });
+    seg($('#yf-r'), v => { rate = v; draw(); text(); });
+    seg($('#yf-n'), v => { notch = +v; draw(); text(); });
+    tS.addEventListener('input', () => { draw(); text(); });
+    text(); onLang(text);
+    return () => draw();
+  }
+
+  /* =====================================================================
+     03-3 Stress–crack length diagram and transition crack length (2D)
+     ===================================================================== */
+  function secAT() {
+    const sS = $('#at-s'), info = $('#at-info'); let al = 'al';
+    const AL = { al: ['Al 2024-T851', 26.4, 455], al7: ['Al 7178-T651', 23.1, 570], ti: ['Ti-6Al-4V', 55, 1035], st: ['4340', 60.4, 1515] };
+    const sf = (K, amm) => K / Math.sqrt(Math.PI * amm / 1000);
+    const at = (K, sy) => (K / sy) ** 2 / Math.PI * 1000;
+    function paint(x, W, H) {
+      blank(x, W, H);
+      const box = [52, 14, W - 16, H - 42], s = +sS.value;
+      const { X, Y } = frame2d(x, box, [-1, 2], [0, 1700], { xt: [[-1, '0.1'], [0, '1'], [1, '10'], [2, '100']], yt: [0, 400, 800, 1200, 1600].map(t => [t, String(t)]), xl: tx('Edge crack length a (mm, log scale)', '邊緣裂紋長度 a（mm，對數刻度）'), yl: tx('Failure stress (MPa)', '破壞應力（MPa）') });
+      const path = (f, c, w, a, dash) => { x.strokeStyle = c; x.lineWidth = w; x.globalAlpha = a; x.setLineDash(dash || []); x.beginPath(); let first = true; for (let i = 0; i <= 240; i++) { const lg = -1 + 3 * i / 240, v = f(10 ** lg); if (v > 1700) { first = true; continue; } const p = [X(lg), Y(v)]; first ? x.moveTo(...p) : x.lineTo(...p); first = false; } x.stroke(); x.setLineDash([]); x.globalAlpha = 1; };
+      Object.keys(AL).forEach(k => { if (k === al) return; const [n, K, sy] = AL[k]; path(a => Math.min(sy, sf(K, a)), T.muted, 1.3, 0.55); x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText(n, X(-1) + 4, Y(sy) - 4); });
+      const [n, K, sy] = AL[al], aT = at(K, sy);
+      path(a => sy, COL.corner, 1.2, 0.5, [5, 4]); path(a => sf(K, a), COL.corner, 1.2, 0.5, [5, 4]);
+      path(a => Math.min(sy, sf(K, a)), COL.corner, 2.8, 1);
+      x.font = FONT(600, 10); x.fillStyle = COL.corner; x.textAlign = 'left'; x.fillText(n, X(-1) + 4, Y(sy) - 4);
+      x.font = FONT(500, 10); x.fillStyle = T.ink;
+      if (Math.log10(aT) > -0.55) { x.textAlign = 'center'; x.fillText(tx('yielding', '降伏'), X((Math.log10(aT) - 0.45) / 2), Y(sy) + 14); }
+      x.textAlign = 'left'; x.fillText(tx('fracture', '斷裂'), X(Math.log10(aT * 6)) + 6, Y(sf(K, aT * 6)) - 8);
+      x.strokeStyle = T.hi; x.lineWidth = 2; x.beginPath(); x.arc(X(Math.log10(aT)), Y(sy), 5.5, 0, 7); x.stroke();
+      x.fillStyle = T.hi; x.textAlign = 'center'; x.fillText('a_t', X(Math.log10(aT)), Y(sy) - 10);
+      // applied stress and critical crack
+      x.strokeStyle = COL.body; x.setLineDash([5, 4]); x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(-1), Y(s)); x.lineTo(X(2), Y(s)); x.stroke(); x.setLineDash([]);
+      if (s < sy) {
+        const ac = (K / s) ** 2 / Math.PI * 1000;
+        if (ac <= 100) { const px = X(Math.log10(Math.max(ac, 0.1))); x.setLineDash([3, 3]); x.strokeStyle = T.hi; x.lineWidth = 1.1; x.beginPath(); x.moveTo(px, Y(s)); x.lineTo(px, Y(0)); x.stroke(); x.setLineDash([]); x.fillStyle = T.hi; x.beginPath(); x.arc(px, Y(s), 5, 0, 7); x.fill(); x.textAlign = 'left'; x.fillText('a_c', px + 5, Y(0) - 6); }
+      }
+    }
+    function text() {
+      const s = +sS.value, [n, K, sy] = AL[al], aT = at(K, sy); $('#at-s-v').textContent = `${s} MPa`;
+      const ac = (K / s) ** 2 / Math.PI * 1000;
+      const verdict = s >= sy ? tx(`σ is above the yield strength (${sy} MPa): the part yields even with no crack at all.`, `σ 已高於降伏強度（${sy} MPa）：就算完全沒有裂紋，零件也會降伏。`)
+        : tx(`An edge crack longer than ${ac.toFixed(ac < 10 ? 2 : 1)} mm breaks it at this stress. Below a<sub>t</sub> = ${aT.toFixed(2)} mm a crack cannot matter: the part would yield first.`, `邊緣裂紋超過 ${ac.toFixed(ac < 10 ? 2 : 1)} mm，在這個應力下就會斷。短於 a<sub>t</sub> = ${aT.toFixed(2)} mm 的裂紋不會有影響：零件會先降伏。`);
+      info.innerHTML = `<dl class="stats"><dt>K<sub>IC</sub></dt><dd>${K} MPa√m</dd><dt>σ<sub>y</sub></dt><dd>${sy} MPa</dd><dt>${tx('Transition crack', '轉換裂紋長度')}</dt><dd>a<sub>t</sub> = (1/π)(${K}/${sy})² = ${aT.toFixed(2)} mm</dd><dt>${tx('Critical crack at σ', '此應力的臨界裂紋')}</dt><dd>${s < sy ? `a<sub>c</sub> = ${ac.toFixed(ac < 10 ? 2 : 1)} mm` : '—'}</dd></dl><p>${verdict}</p>`;
+    }
+    const draw = canvas2d($('#at-cv'), paint);
+    seg($('#at-m'), v => { al = v; draw(); text(); });
+    sS.addEventListener('input', () => { draw(); text(); });
     text(); onLang(text);
     return () => draw();
   }
@@ -977,9 +1243,11 @@
     function text() {
       const [nm, KIC, sy] = MAT[mat], s = +sS.value, a = +aS.value, K = s * Math.sqrt(Math.PI * a / 1000), ac = (KIC / s) ** 2 / Math.PI * 1000, sf = KIC / Math.sqrt(Math.PI * a / 1000), rp = (K / sy) ** 2 / (2 * Math.PI) * 1000, bmin = 2.5 * (KIC / sy) ** 2 * 1000;
       $('#kc-s-v').textContent = `${s} MPa`; $('#kc-a-v').textContent = `${a.toFixed(1)} mm`;
-      const pct = Math.min(K / KIC, 9.99) * 100, ok = K < KIC;
-      info.innerHTML = tx(`<p>${TeX`K_I = Y\sigma\sqrt{\pi a} = ${s}\sqrt{\pi\times${(a / 1000).toFixed(4)}} = ${K.toFixed(1)}\ \text{MPa}\sqrt{\text{m}}`}</p><dl class="stats"><dt>K<sub>IC</sub> of ${nm}</dt><dd>${KIC} MPa√m (${pct.toFixed(0)}% used)</dd><dt>Critical crack at this σ</dt><dd>a<sub>c</sub> = ${ac.toFixed(2)} mm</dd><dt>Fracture stress at this a</dt><dd>σ<sub>f</sub> = ${sf.toFixed(0)} MPa</dd><dt>σ / σ<sub>y</sub></dt><dd>${(s / sy).toFixed(2)}</dd><dt>Thickness for plane strain</dt><dd>2.5(K<sub>IC</sub>/σ<sub>y</sub>)² = ${bmin.toFixed(1)} mm (block: ${BT} mm)</dd></dl><p style="color:var(--${ok ? 'ok' : 'bad'})"><b>${ok ? 'Safe: the crack stays put.' : 'Fracture: the crack runs across the block.'}</b></p><p class="note">Plastic zone size r<sub>p</sub> ≈ (1/2π)(K/σ<sub>y</sub>)² = ${rp.toFixed(2)} mm (Irwin's estimate, not on the slides).</p>`,
-        `<p>${TeX`K_I = Y\sigma\sqrt{\pi a} = ${s}\sqrt{\pi\times${(a / 1000).toFixed(4)}} = ${K.toFixed(1)}\ \text{MPa}\sqrt{\text{m}}`}</p><dl class="stats"><dt>${nm} 的 K<sub>IC</sub></dt><dd>${KIC} MPa√m（用掉 ${pct.toFixed(0)}%）</dd><dt>此應力下的臨界裂紋</dt><dd>a<sub>c</sub> = ${ac.toFixed(2)} mm</dd><dt>此裂紋下的斷裂應力</dt><dd>σ<sub>f</sub> = ${sf.toFixed(0)} MPa</dd><dt>σ / σ<sub>y</sub></dt><dd>${(s / sy).toFixed(2)}</dd><dt>平面應變所需厚度</dt><dd>2.5(K<sub>IC</sub>/σ<sub>y</sub>)² = ${bmin.toFixed(1)} mm（塊材 ${BT} mm）</dd></dl><p style="color:var(--${ok ? 'ok' : 'bad'})"><b>${ok ? '安全：裂紋不動。' : '斷裂：裂紋貫穿整個塊材。'}</b></p><p class="note">塑性區大小 r<sub>p</sub> ≈ (1/2π)(K/σ<sub>y</sub>)² = ${rp.toFixed(2)} mm（Irwin 的估計，不在投影片上）。</p>`);
+      const pct = Math.min(K / KIC, 9.99) * 100, ok = K < KIC, yl = ok && s >= sy;
+      // three outcomes: safe, fracture (K ≥ K_IC), or yielded (σ ≥ σ_y first: the crack is shorter than a_t, unit 3-3)
+      const verdict = m => yl ? `<p style="color:var(--hi)"><b>${tx('Yielded: σ ≥ σ<sub>y</sub>.', '已全面降伏：σ ≥ σ<sub>y</sub>。')}</b> ${tx('The whole section yields before the crack can run, so the part has already failed by yielding. K<sub>I</sub> from linear elasticity no longer applies: this crack is shorter than the transition length a<sub>t</sub> (3-3).', '整個截面在裂紋失穩之前就先降伏了，零件已經因為降伏而失效。線彈性的 K<sub>I</sub> 在這裡不再適用：這條裂紋比轉換裂紋長度 a<sub>t</sub>（3-3）還短。')}</p>` : `<p style="color:var(--${ok ? 'ok' : 'bad'})"><b>${m}</b></p>`;
+      info.innerHTML = tx(`<p>${TeX`K_I = Y\sigma\sqrt{\pi a} = ${s}\sqrt{\pi\times${(a / 1000).toFixed(4)}} = ${K.toFixed(1)}\ \text{MPa}\sqrt{\text{m}}`}</p><dl class="stats"><dt>K<sub>IC</sub> of ${nm}</dt><dd>${KIC} MPa√m (${pct.toFixed(0)}% used)</dd><dt>Critical crack at this σ</dt><dd>a<sub>c</sub> = ${ac.toFixed(2)} mm</dd><dt>Fracture stress at this a</dt><dd>σ<sub>f</sub> = ${sf.toFixed(0)} MPa</dd><dt>σ / σ<sub>y</sub></dt><dd>${(s / sy).toFixed(2)}</dd><dt>Thickness for plane strain</dt><dd>2.5(K<sub>IC</sub>/σ<sub>y</sub>)² = ${bmin.toFixed(1)} mm (block: ${BT} mm)</dd></dl>${verdict(ok ? 'Safe: the crack stays put.' : 'Fracture: the crack runs across the block.')}<p class="note">Plastic zone size r<sub>p</sub> ≈ (1/2π)(K/σ<sub>y</sub>)² = ${rp.toFixed(2)} mm (Irwin's estimate, not on the slides).</p>`,
+        `<p>${TeX`K_I = Y\sigma\sqrt{\pi a} = ${s}\sqrt{\pi\times${(a / 1000).toFixed(4)}} = ${K.toFixed(1)}\ \text{MPa}\sqrt{\text{m}}`}</p><dl class="stats"><dt>${nm} 的 K<sub>IC</sub></dt><dd>${KIC} MPa√m（用掉 ${pct.toFixed(0)}%）</dd><dt>此應力下的臨界裂紋</dt><dd>a<sub>c</sub> = ${ac.toFixed(2)} mm</dd><dt>此裂紋下的斷裂應力</dt><dd>σ<sub>f</sub> = ${sf.toFixed(0)} MPa</dd><dt>σ / σ<sub>y</sub></dt><dd>${(s / sy).toFixed(2)}</dd><dt>平面應變所需厚度</dt><dd>2.5(K<sub>IC</sub>/σ<sub>y</sub>)² = ${bmin.toFixed(1)} mm（塊材 ${BT} mm）</dd></dl>${verdict(ok ? '安全：裂紋不動。' : '斷裂：裂紋貫穿整個塊材。')}<p class="note">塑性區大小 r<sub>p</sub> ≈ (1/2π)(K/σ<sub>y</sub>)² = ${rp.toFixed(2)} mm（Irwin 的估計，不在投影片上）。</p>`);
     }
     v.rebuild = build;
     seg($('#kc-m'), m => { const was = isBroken(held.s, held.a); mat = m; if (!was && isBroken(held.s, held.a)) setLock(true); update(); });
@@ -1148,6 +1416,9 @@
       x.font = FONT(500, 11); x.fillStyle = COL.corner; x.textAlign = 'left'; x.fillText(tx('1047 steel', '1047 鋼'), X(4.15), Y(68 * KSI) - 6);
       x.fillStyle = COL.plane; x.fillText(tx('2014-T6 aluminium', '2014-T6 鋁'), X(6.4), Y(17 * KSI) + 4);
       x.fillStyle = T.ink; x.textAlign = 'right'; x.fillText(tx('endurance limit', '疲勞限'), X(8.35), Y(45.5 * KSI) - 8);
+      const fs7 = SN.al(7) * KSI; x.strokeStyle = T.muted; x.setLineDash([2, 3]); x.lineWidth = 1; x.beginPath(); x.moveTo(X(7), Y(0)); x.lineTo(X(7), Y(fs7)); x.lineTo(X(3), Y(fs7)); x.stroke(); x.setLineDash([]);
+      x.fillStyle = COL.plane; x.beginPath(); x.arc(X(7), Y(fs7), 4, 0, 7); x.fill();
+      x.font = FONT(500, 10); x.fillStyle = COL.plane; x.textAlign = 'left'; x.fillText(tx('fatigue strength at 10⁷', '10⁷ 週次的疲勞強度'), X(3) + 4, Y(fs7) - 5);
       // chosen stress
       x.strokeStyle = COL.body; x.setLineDash([5, 4]); x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(3), Y(S)); x.lineTo(X(9), Y(S)); x.stroke(); x.setLineDash([]);
       [['st', COL.corner], ['al', COL.plane]].forEach(([k, c]) => { const n = snN(SN[k], S / KSI); if (n !== null && n > SN[k].x0 - 1e-9) { x.fillStyle = T.hi; x.beginPath(); x.arc(X(n), Y(S), 5, 0, 7); x.fill(); } });
@@ -1160,7 +1431,7 @@
     }
     function text() {
       const S = +sS.value; $('#sn-s-v').textContent = `${S} MPa (${(S / KSI).toFixed(0)} ksi)`;
-      info.innerHTML = `<dl class="stats"><dt>${tx('1047 steel', '1047 鋼')}</dt><dd>${life('st', S)}</dd><dt>${tx('2014-T6 aluminium', '2014-T6 鋁')}</dt><dd>${life('al', S)}</dd></dl><p>${tx('The steel curve goes flat at about 310 MPa (45 ksi): below it the steel survives any number of cycles. The aluminium curve keeps falling, so there is no stress at which it is safe forever.', '鋼的曲線在約 310 MPa（45 ksi）變平：低於它，再多週次都不會斷。鋁的曲線一路往下，沒有哪個應力能讓它永遠安全。')}</p>`;
+      info.innerHTML = `<dl class="stats"><dt>${tx('1047 steel', '1047 鋼')}</dt><dd>${life('st', S)}</dd><dt>${tx('2014-T6 aluminium', '2014-T6 鋁')}</dt><dd>${life('al', S)}</dd><dt>${tx('Al fatigue strength at 10⁷', '鋁在 10⁷ 週次的疲勞強度')}</dt><dd>≈ ${Math.round(SN.al(7) * KSI / 5) * 5} MPa</dd></dl><p>${tx('The steel curve goes flat at about 310 MPa (45 ksi): below it the steel survives any number of cycles. The aluminium curve keeps falling, so there is no stress at which it is safe forever; instead its fatigue strength is quoted at a set number of cycles, here 10⁷.', '鋼的曲線在約 310 MPa（45 ksi）變平：低於它，再多週次都不會斷。鋁的曲線一路往下，沒有哪個應力能讓它永遠安全；所以改用指定週次的疲勞強度，這裡取 10⁷ 週次。')}</p>`;
     }
     const draw = canvas2d($('#sn-cv'), paint);
     sS.addEventListener('input', () => { draw(); text(); });
@@ -1195,9 +1466,17 @@
       x.fillStyle = T.ink; x.textAlign = 'left'; x.fillText(tx('half the life: a still', '一半壽命時 a 只有'), P1.X(r.Nf * 0.5) + 6, P1.Y(r.aN(r.Nf * 0.5) * 1000) - 22); x.fillText(`${(r.aN(r.Nf * 0.5) * 1000).toFixed(1)} mm`, P1.X(r.Nf * 0.5) + 6, P1.Y(r.aN(r.Nf * 0.5) * 1000) - 8);
       x.fillStyle = COL.corner; x.beginPath(); x.arc(P1.X(r.Nf * 0.5), P1.Y(r.aN(r.Nf * 0.5) * 1000), 3.5, 0, 7); x.fill();
       // Paris line, log–log
-      const P2 = frame2d(x, b2, [0, 2.3], [-10, -4], { xt: [[0, '1'], [1, '10'], [2, '100']], yt: decades(-10, -4), xl: tx('ΔK (MPa√m)', 'ΔK（MPa√m）'), yl: 'da/dN (m/cycle)', ylOff: 40 });
+      const P2 = frame2d(x, b2, [0, 2.3], [-11, -4], { xt: [[0, '1'], [1, '10'], [2, '100']], yt: decades(-11, -4), xl: tx('ΔK (MPa√m)', 'ΔK（MPa√m）'), yl: 'da/dN (m/cycle)', ylOff: 40 });
       const lg = K => Math.log10(A) + m * Math.log10(K);
-      x.strokeStyle = T.muted; x.lineWidth = 1.2; x.globalAlpha = 0.6; x.beginPath(); x.moveTo(P2.X(0.6), P2.Y(lg(10 ** 0.6))); x.lineTo(P2.X(2.3), P2.Y(clamp(lg(10 ** 2.3), -10, -4))); x.stroke(); x.globalAlpha = 1;
+      // Regions I–III: the Paris line is the straight middle of an S-shaped curve
+      const Kth = 3, Kc = r.dKf, kI = Math.log10(Kth * 1.6), kIII = Math.log10(Kc * 0.8);
+      x.fillStyle = T.grid; x.globalAlpha = 0.5; x.fillRect(P2.X(0), b2[1], P2.X(kI) - P2.X(0), b2[3] - b2[1]); if (kIII < 2.3) x.fillRect(P2.X(kIII), b2[1], P2.X(Math.min(Math.log10(Kc), 2.3)) - P2.X(kIII), b2[3] - b2[1]); x.globalAlpha = 1;
+      x.font = FONT(600, 10); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText('I', P2.X(kI / 2), b2[1] + 13); x.fillText('II', P2.X((kI + Math.min(kIII, 2.3)) / 2), b2[1] + 13); if (kIII < 2.25) x.fillText('III', P2.X((kIII + Math.log10(Kc)) / 2), b2[1] + 13);
+      const sig = K => lg(K) + 0.9 * Math.log10(1 - (Kth / K) ** 2) - 0.9 * Math.log10(1 - K / Kc);
+      if (Kc > Kth * 2) { x.strokeStyle = T.muted; x.lineWidth = 1.4; x.globalAlpha = 0.8; x.beginPath(); let st0 = true;
+      for (let i = 1; i < 400; i++) { const K = Kth * (Kc / Kth) ** (i / 400), y = sig(K); if (y < -11 || y > -4) { st0 = true; continue; } const p = [P2.X(Math.log10(K)), P2.Y(y)]; st0 ? x.moveTo(...p) : x.lineTo(...p); st0 = false; }
+      x.stroke(); x.globalAlpha = 1; }
+      x.font = FONT(500, 9); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText('ΔK_th', P2.X(Math.log10(Kth)) + 3, b2[3] - 5);
       const k0 = Math.log10(r.dK0), k1 = Math.log10(Math.min(r.dKf, 10 ** 2.3));
       x.strokeStyle = COL.plane; x.lineWidth = 3; x.beginPath(); x.moveTo(P2.X(k0), P2.Y(lg(r.dK0))); x.lineTo(P2.X(k1), P2.Y(lg(10 ** k1))); x.stroke();
       x.fillStyle = COL.corner; x.beginPath(); x.arc(P2.X(k0), P2.Y(lg(r.dK0)), 4, 0, 7); x.fill();
@@ -1238,6 +1517,8 @@
         const tEnd = Math.min(Mx.tr, TMAX); for (let i = 0; i <= 300; i++) { const t = tEnd * i / 300, e = Mx.eps(t); if (e > 8) break; x.lineTo(X(t), Y(e)); }
         x.stroke(); x.globalAlpha = 1;
       };
+      x.strokeStyle = T.muted; x.lineWidth = 1.1; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(X(0), Y(M.e0)); x.lineTo(X(TMAX), Y(M.e0)); x.stroke(); x.setLineDash([]);
+      x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'right'; x.fillText(tx('elastic strain only (no creep)', '只有彈性應變（沒有潛變）'), X(TMAX) - 4, Y(M.e0) + 13);
       [-0.05, 0.05].forEach(d => { const Th2 = clamp(Th + d, 0.3, 0.7); curve(model(Th2, sn), T.muted, 1.3, 0.55); });
       curve(M, COL.corner, 2.6, 1);
       // secondary slope
@@ -1412,33 +1693,42 @@
      ===================================================================== */
   function secMap() {
     const tS = $('#dm-T'), sS = $('#dm-s'), info = $('#dm-info'), cv = $('#dm-cv'); let box = null;
-    const TC = 0.4, yieldS = 0.62, splitS = T0 => 0.55 - 0.25 * (T0 - TC) / (1 - TC);
-    const region = (T0, s) => (T0 < TC ? (s < yieldS ? 'el' : 'pl') : (s < splitS(T0) ? 'df' : 'ds'));
+    // qualitative map: the slip line runs across every temperature; the diffusional/power-law boundary starts on it at 0.4 T_m and falls with T
+    const TC = 0.4, TN = 0.5, yieldS = T0 => 0.86 - 0.12 * T0, splitS = T0 => yieldS(TC) - 0.51 * (T0 - TC) / (1 - TC);
+    const region = (T0, s) => (s >= yieldS(T0) ? 'pl' : T0 < TC ? 'el' : s >= splitS(T0) ? 'ds' : T0 < TN ? 'co' : 'nh');
     const RG = {
       el: ['Elastic only', '只有彈性', 'Cold and lightly loaded: creep is essentially absent and all strain is elastic, recovered on unloading.', '溫度低、負載輕：幾乎沒有潛變，應變全是彈性的，卸載後就恢復。'],
-      pl: ['Plastic deformation (slip)', '塑性變形（滑移）', 'Cold but highly stressed: the metal yields by ordinary dislocation slip, as in Chapter 6, rather than by diffusional creep. Time hardly matters.', '溫度低但應力高：金屬以第 6 章那種一般的差排滑移降伏，而不是擴散潛變。時間幾乎沒有影響。'],
-      df: ['Diffusional creep', '擴散潛變', 'Hot and lightly loaded: atoms diffuse from compressed to tensile faces (Nabarro–Herring through the grains, Coble along the boundaries). Grain size matters a lot.', '溫度高、負載輕：原子從受壓的面擴散到受拉的面（Nabarro–Herring 穿過晶粒、Coble 沿晶界）。晶粒尺寸影響很大。'],
-      ds: ['Dislocation creep', '差排潛變', 'Hot and highly stressed: dislocations glide until blocked and climb past obstacles with the help of vacancies. The rate rises steeply with stress.', '溫度高、應力高：差排滑移到被擋住，再靠空位幫忙攀移越過障礙物。速率隨應力急遽上升。']
+      pl: ['Plastic deformation (slip)', '塑性變形（滑移）', 'The stress is above the yield strength: the metal yields at once by ordinary dislocation slip, as in Chapter 6, whatever the temperature. This is not creep: it does not wait for time.', '應力已經超過降伏強度：不論溫度多高，金屬都立刻以第 6 章那種一般的差排滑移降伏。這不是潛變，不必等時間。'],
+      co: ['Coble creep', 'Coble 潛變', 'Above about 0.4 T<sub>m</sub>, at low stress, atoms and vacancies already move along the grain boundaries, though not yet through the lattice. ε̇ ∝ σ d<sup>−3</sup>: halve the grain size and the rate rises eightfold.', '約 0.4 T<sub>m</sub> 以上、低應力時，原子與空位已經能沿晶界移動，只是還穿不過晶格。ε̇ ∝ σ d<sup>−3</sup>：晶粒尺寸減半，速率變成八倍。'],
+      nh: ['Diffusional creep: Nabarro–Herring (and Coble)', '擴散潛變：Nabarro–Herring（加上 Coble）', 'Above 0.5 T<sub>m</sub>, at low stress, atoms also diffuse through the lattice from compressed to tensile faces: ε̇ ∝ σ d<sup>−2</sup>. Coble creep along the boundaries still adds to it and wins in fine grains.', '0.5 T<sub>m</sub> 以上、低應力時，原子也能穿過晶格，從受壓的面擴散到受拉的面：ε̇ ∝ σ d<sup>−2</sup>。沿晶界的 Coble 潛變照樣疊加上去，晶粒細時以它為主。'],
+      ds: ['Power-law dislocation creep', '冪律差排潛變', 'Above about 0.5–0.6 T<sub>m</sub>, at medium to high stress: dislocations glide until blocked and climb past obstacles with the help of vacancies. ε̇ ∝ σ<sup>m</sup> with m ≈ 3–5 and no grain-size term, so the rate rises steeply with stress.', '約 0.5–0.6 T<sub>m</sub> 以上、中高應力：差排滑移到被擋住，再靠空位幫忙攀移越過障礙物。ε̇ ∝ σ<sup>m</sup>，m ≈ 3–5，沒有晶粒尺寸項，所以速率隨應力急遽上升。']
     };
     function paint(x, W, H) {
       blank(x, W, H); box = [44, 14, W - 14, H - 40];
-      const { X, Y } = frame2d(x, box, [0, 1], [0, 1], { xt: [0, 0.2, 0.4, 0.6, 0.8, 1].map(t => [t, t.toFixed(1)]), yt: [], xl: tx('Temperature T / T_m', '溫度 T / T_m'), yl: tx('Stress (low → high)', '應力（低 → 高）'), ylOff: 22 });
+      const { X, Y } = frame2d(x, box, [0, 1], [0, 1], { xt: [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1].map(t => [t, t.toFixed(1)]), yt: [], xl: tx('Temperature T / T_m', '溫度 T / T_m'), yl: tx('Stress (low → high)', '應力（低 → 高）'), ylOff: 22 });
       const fill = (pts, c, a) => { x.fillStyle = c; x.globalAlpha = a; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])))); x.closePath(); x.fill(); x.globalAlpha = 1; };
-      fill([[0, 0], [TC, 0], [TC, yieldS], [0, yieldS]], COL.corner, 0.12);
-      fill([[0, yieldS], [TC, yieldS], [TC, 1], [0, 1]], COL.plane, 0.16);
-      fill([[TC, 0], [1, 0], [1, splitS(1)], [TC, splitS(TC)]], COL.face, 0.16);
-      fill([[TC, splitS(TC)], [1, splitS(1)], [1, 1], [TC, 1]], COL.body, 0.16);
-      x.strokeStyle = T.line; x.lineWidth = 1.2; x.beginPath(); x.moveTo(X(TC), Y(0)); x.lineTo(X(TC), Y(1)); x.moveTo(X(0), Y(yieldS)); x.lineTo(X(TC), Y(yieldS)); x.moveTo(X(TC), Y(splitS(TC))); x.lineTo(X(1), Y(splitS(1))); x.stroke();
+      const ys = yieldS, sp = splitS;
+      fill([[0, 0], [TC, 0], [TC, ys(TC)], [0, ys(0)]], COL.corner, 0.12);
+      fill([[0, ys(0)], [1, ys(1)], [1, 1], [0, 1]], COL.plane, 0.16);
+      fill([[TC, 0], [TN, 0], [TN, sp(TN)], [TC, sp(TC)]], COL.face, 0.09);
+      fill([[TN, 0], [1, 0], [1, sp(1)], [TN, sp(TN)]], COL.face, 0.2);
+      fill([[TC, sp(TC)], [1, sp(1)], [1, ys(1)], [TC, ys(TC)]], COL.body, 0.16);
+      x.strokeStyle = T.line; x.lineWidth = 1.2; x.beginPath();
+      x.moveTo(X(0), Y(ys(0))); x.lineTo(X(1), Y(ys(1)));
+      x.moveTo(X(TC), Y(0)); x.lineTo(X(TC), Y(ys(TC)));
+      x.moveTo(X(TC), Y(sp(TC))); x.lineTo(X(1), Y(sp(1)));
+      x.moveTo(X(TN), Y(0)); x.lineTo(X(TN), Y(sp(TN))); x.stroke();
       x.font = FONT(600, 11); x.fillStyle = T.ink; x.textAlign = 'center';
-      x.fillText(tx('elastic', '彈性'), X(TC / 2), Y(yieldS / 2)); x.fillText(tx('plastic (slip)', '塑性（滑移）'), X(TC / 2), Y((1 + yieldS) / 2));
-      x.fillText(tx('diffusional creep', '擴散潛變'), X(0.7), Y(0.18)); x.fillText(tx('dislocation creep', '差排潛變'), X(0.7), Y(0.78));
+      x.fillText(tx('elastic', '彈性'), X(TC / 2), Y(ys(0) / 2)); x.fillText(tx('plastic (ordinary slip)', '塑性（一般滑移）'), X(0.5), Y((1 + ys(0.5)) / 2) + 4);
+      x.save(); x.translate(X((TC + TN) / 2) + 4, Y(0.25)); x.rotate(-Math.PI / 2); x.fillText('Coble', 0, 0); x.restore();
+      x.fillText('Nabarro–Herring', X(0.75), Y(0.2)); x.font = FONT(500, 10); x.fillStyle = T.muted; x.fillText(tx('(+ Coble)', '（+ Coble）'), X(0.75), Y(0.2) + 14);
+      x.font = FONT(600, 11); x.fillStyle = T.ink; x.fillText(tx('power-law creep', '冪律潛變'), X(0.8), Y(0.6)); x.font = FONT(500, 10); x.fillStyle = T.muted; x.fillText(tx('(dislocation glide + climb)', '（差排滑移＋攀移）'), X(0.8), Y(0.6) + 14);
       const T0 = +tS.value, s = +sS.value; x.fillStyle = T.hi; x.beginPath(); x.arc(X(T0), Y(s), 6, 0, 7); x.fill(); x.strokeStyle = T.stage; x.lineWidth = 2; x.stroke();
     }
     function text() {
       const T0 = +tS.value, s = +sS.value, r = RG[region(T0, s)];
       $('#dm-T-v').textContent = T0.toFixed(2); $('#dm-s-v').textContent = s < 0.33 ? tx('low', '低') : s < 0.66 ? tx('medium', '中') : tx('high', '高');
-      const ex = { el: '', pl: '', df: tx('<p class="note">Typical exponents (textbook, not slides): m ≈ 1; b = 2 for Nabarro–Herring, 3 for Coble.</p>', '<p class="note">常見指數（教科書，不在投影片上）：m ≈ 1；Nabarro–Herring 的 b = 2，Coble 的 b = 3。</p>'), ds: tx('<p class="note">Typical exponents (textbook, not slides): m ≈ 3–8, b ≈ 0, Q close to that of self-diffusion.</p>', '<p class="note">常見指數（教科書，不在投影片上）：m ≈ 3–8、b ≈ 0，Q 接近自擴散的活化能。</p>') }[region(T0, s)];
-      info.innerHTML = `<p><b>${tx(r[0], r[1])}</b></p><p>${tx(r[2], r[3])}</p>${ex}<p class="note">${tx('The split at about 0.4 T<sub>m</sub> is a common rule of thumb, not from the slides.', '約 0.4 T<sub>m</sub> 的分界是常見的經驗法則，不是投影片給的。')}</p>`;
+      info.innerHTML = tx(`<p><b>${r[0]}</b></p><p>${r[2]}</p>`, `<p><b>${r[1]}</b></p><p>${r[3]}</p>`);
     }
     const draw = canvas2d(cv, paint);
     [tS, sS].forEach(e => e.addEventListener('input', () => { draw(); text(); }));
@@ -1468,8 +1758,8 @@
       const Tc = +tS.value, lt = +lS.value, t = 10 ** lt, p = P(), TF = Tc * 9 / 5 + 32, PR = (TF + 460) * (20 + lt);
       $('#lm-T-v').textContent = `${Tc} °C = ${Tc + 273} K`; $('#lm-t-v').textContent = `${t < 10 ? t.toPrecision(2) : Math.round(t).toLocaleString('en-US')} h`;
       const T2 = Tc - 80, t2 = 10 ** (p / (T2 + 273) - 20), t2s = t2 >= 1e5 ? sci(t2, 1) : t2 >= 10 ? Math.round(t2).toLocaleString('en-US') : t2.toPrecision(2);
-      const exNote = ex === 'cm' ? tx('Example 7.4: DS CM 247 at 207 MPa, P = 27.8 × 10³ K·h (read off slide 40). At 980 °C the answer is 155 h.', '例題 7.4：DS CM 247 在 207 MPa，P = 27.8 × 10³ K·h（從投影片第 40 頁的圖讀出）。980 °C 時答案是 155 h。')
-        : tx('Slide 41: γ-TiAl at 40 ksi, 1200 °F. The chart is in Rankine: P = (1200 + 460)(20 + log t) = 38 000 gives t = 776 h for 0.2% creep strain.', '投影片第 41 頁：γ-TiAl 在 40 ksi、1200 °F。這張圖用 Rankine：P = (1200 + 460)(20 + log t) = 38 000，得到 0.2% 潛變應變的時間 t = 776 h。');
+      const exNote = ex === 'cm' ? tx('Example 7.4: DS CM 247 at 207 MPa, P = 27.8 × 10³ K·h (read off slide 51). At 980 °C the answer is 155 h.', '例題 7.4：DS CM 247 在 207 MPa，P = 27.8 × 10³ K·h（從投影片第 51 頁的圖讀出）。980 °C 時答案是 155 h。')
+        : tx('Slide 52: γ-TiAl at 40 ksi, 1200 °F. The chart is in Rankine: P = (1200 + 460)(20 + log t) = 38 000 gives t = 776 h for 0.2% creep strain.', '投影片第 52 頁：γ-TiAl 在 40 ksi、1200 °F。這張圖用 Rankine：P = (1200 + 460)(20 + log t) = 38 000，得到 0.2% 潛變應變的時間 t = 776 h。');
       info.innerHTML = `<p>${TeX`P = (${Tc} + 273)(20 + ${lt.toFixed(2)}) = ${(p / 1000).toFixed(2)}\times10^{3}\ \text{K}\cdot\text{h}`}</p><dl class="stats"><dt>${tx('Same P in Rankine-hours', '換成 Rankine·h')}</dt><dd>${Math.round(PR).toLocaleString('en-US')} (${TF.toFixed(0)} °F)</dd><dt>${tx(`Same P, 80 °C cooler (${T2} °C)`, `同一個 P、低 80 °C（${T2} °C）`)}</dt><dd>t<sub>r</sub> ≈ ${t2s} h</dd></dl><p>${exNote}</p>`;
       renderTeX(info);
     }
@@ -1629,7 +1919,7 @@
      ===================================================================== */
   function secKICTest() {
     let mode = 'ct';
-    const v = new Viewer($('#v-kictest'), { view: [0.45, -1, 0.35], label: () => mode === 'ct' ? tx('Compact tension (CT) fracture toughness test with clevis pins, fatigue pre-crack and clip gauge', '緊湊拉伸（CT）破壞韌性試驗：插銷夾具、疲勞預裂縫與裂口張開夾式引伸計') : tx('Single-edge notched bend (SENB) three-point bend test for K_IC', '單邊缺口三點彎曲（SENB）破壞韌性試驗') });
+    const v = new Viewer($('#v-kictest'), { view: [0.45, -1, 0.35], label: () => mode === 'ct' ? tx('Compact tension (CT) fracture toughness test with clevis pins, fatigue pre-crack and clip gauge', '緊湊拉伸（CT）破壞韌性試驗：插銷夾具、疲勞預裂紋與裂口張開夾式引伸計') : tx('Single-edge notched bend (SENB) three-point bend test for K_IC', '單邊缺口三點彎曲（SENB）破壞韌性試驗') });
     const info = $('#kt-info'); let shown = '';
     const STEEL = '#596370', STEEL2 = '#47515d';
     let topHalf = null, botHalf = null, preCrack = null, mainCrack = null, pz = null, cod = null, arrows = null, punch = null;
@@ -1763,17 +2053,17 @@
     }
 
     function legend() {
-      $('#kt-legend').innerHTML = tx('<span><i class="sq" style="background:var(--c-metal)"></i>Thick plane-strain specimen</span><span><i class="sq" style="background:var(--hi)"></i>Fatigue pre-crack · plastic zone</span><span><i class="sq" style="background:var(--c-plane)"></i>COD clip gauge</span><span><i style="background:var(--c-body)"></i>Applied load</span>', '<span><i class="sq" style="background:var(--c-metal)"></i>厚平面應變試片</span><span><i class="sq" style="background:var(--hi)"></i>疲勞預裂縫・塑性區</span><span><i class="sq" style="background:var(--c-plane)"></i>COD 夾式引伸計</span><span><i style="background:var(--c-body)"></i>外加負載</span>');
+      $('#kt-legend').innerHTML = tx('<span><i class="sq" style="background:var(--c-metal)"></i>Thick plane-strain specimen</span><span><i class="sq" style="background:var(--hi)"></i>Fatigue pre-crack · plastic zone</span><span><i class="sq" style="background:var(--c-plane)"></i>COD clip gauge</span><span><i style="background:var(--c-body)"></i>Applied load</span>', '<span><i class="sq" style="background:var(--c-metal)"></i>厚平面應變試片</span><span><i class="sq" style="background:var(--hi)"></i>疲勞預裂紋・塑性區</span><span><i class="sq" style="background:var(--c-plane)"></i>COD 夾式引伸計</span><span><i style="background:var(--c-body)"></i>外加負載</span>');
     }
     function text(u, force) {
       const ph = u < 0.25 ? 0 : u < 0.72 ? 1 : 2;
       const key = mode + ph + LANG; if (!force && key === shown) return; shown = key;
       const desc = [
-        tx('Low-load cyclic pre-cracking grows an atomically sharp fatigue crack from the machined notch tip—a blunt saw cut alone would overestimate K<sub>IC</sub>.', '先用低負載循環震出一段極尖銳的疲勞預裂縫：若只用機械切口，前端太鈍會高估 K<sub>IC</sub>。'),
+        tx('Low-load cyclic pre-cracking grows an atomically sharp fatigue crack from the machined notch tip—a blunt saw cut alone would overestimate K<sub>IC</sub>.', '先用低負載循環震出一段極尖銳的疲勞預裂紋：若只用機械切口，前端太鈍會高估 K<sub>IC</sub>。'),
         tx('Steady monotonic loading opens the crack mouth (tracked by the COD gauge) while K<sub>I</sub> climbs toward K<sub>IC</sub>.', '穩定單調載入讓裂口張開（由 COD 引伸計記錄），應力強度因子 K<sub>I</sub> 逐漸逼近臨界值 K<sub>IC</sub>。'),
         tx('The instant K<sub>I</sub> hits K<sub>IC</sub>, the crack runs unstably across the remaining ligament and the specimen splits cleanly.', 'K<sub>I</sub> 一碰到 K<sub>IC</sub>，裂紋瞬間失穩貫穿整個剩餘截面，試片脆斷分開。')
       ][ph];
-      info.innerHTML = `<p><b>${ph + 1}/3 · ${mode === 'ct' ? tx('Compact tension (CT)', '緊湊拉伸（CT）') : tx('3-point bend (SENB) · not on the slides', '三點彎曲（SENB）・補充，投影片沒講')}</b></p><p>${desc}</p><dl class="stats"><dt>${tx('Standard', '規範')}</dt><dd>ASTM E399</dd><dt>${tx('Load stage', '載入階段')}</dt><dd>${ph === 0 ? tx('pre-crack', '預裂縫') : ph === 1 ? tx('loading', '載入中') : tx('K<sub>I</sub> = K<sub>IC</sub> (fracture)', 'K<sub>I</sub> = K<sub>IC</sub>（脆斷）')}</dd></dl>`;
+      info.innerHTML = `<p><b>${ph + 1}/3 · ${mode === 'ct' ? tx('Compact tension (CT)', '緊湊拉伸（CT）') : tx('3-point bend (SENB) · not on the slides', '三點彎曲（SENB）・補充，投影片沒講')}</b></p><p>${desc}</p><dl class="stats"><dt>${tx('Standard', '規範')}</dt><dd>ASTM E399</dd><dt>${tx('Load stage', '載入階段')}</dt><dd>${ph === 0 ? tx('pre-crack', '預裂紋') : ph === 1 ? tx('loading', '載入中') : tx('K<sub>I</sub> = K<sub>IC</sub> (fracture)', 'K<sub>I</sub> = K<sub>IC</sub>（脆斷）')}</dd></dl>`;
     }
 
     v.rebuild = () => { v.clear(); if (mode === 'ct') buildCT(); else buildSENB(); update(); };
@@ -1960,7 +2250,7 @@
      ===================================================================== */
   function secFCGR() {
     let mode = 'rev';
-    const v = new Viewer($('#v-fcgr'), { view: [0.3, -1, 0.28], label: () => tx('Pre-cracked plate in a servo-hydraulic fatigue frame with potential-drop leads', '夾在伺服液壓疲勞機台上的預裂縫平板，附電位降探針線') });
+    const v = new Viewer($('#v-fcgr'), { view: [0.3, -1, 0.28], label: () => tx('Pre-cracked plate in a servo-hydraulic fatigue frame with potential-drop leads', '夾在伺服液壓疲勞機台上的預裂紋平板，附電位降探針線') });
     const info = $('#fg-info'), W = 0.75, kit = sectionKit(v, W); let shown = '';
     const STEEL = '#596370', PLATE_W = 2.6, PLATE_H = 1.5; // x in [-1.3, 1.3], z in [-1.5, 1.5]
     // Paris law parameters from Example 7.2: KIC=45, a0=1mm, af_rev=44.8mm, Nf_rev=2.79e6; W_plate=50mm
@@ -2020,7 +2310,7 @@
     }
 
     function legend() {
-      $('#fg-legend').innerHTML = tx('<span><i class="sq" style="background:var(--c-metal)"></i>Pre-cracked plate</span><span><i class="sq" style="background:var(--c-plane)"></i>Potential-drop leads</span><span><i style="background:var(--c-body)"></i>Tensile load (crack open)</span><span><i style="background:var(--c-corner)"></i>Compressive closure (K<sub>min</sub> = 0)</span>', '<span><i class="sq" style="background:var(--c-metal)"></i>預裂縫平板試片</span><span><i class="sq" style="background:var(--c-plane)"></i>電位降量測導線</span><span><i style="background:var(--c-body)"></i>拉應力（裂縫張開）</span><span><i style="background:var(--c-corner)"></i>壓應力閉合（K<sub>min</sub> = 0）</span>');
+      $('#fg-legend').innerHTML = tx('<span><i class="sq" style="background:var(--c-metal)"></i>Pre-cracked plate</span><span><i class="sq" style="background:var(--c-plane)"></i>Potential-drop leads</span><span><i style="background:var(--c-body)"></i>Tensile load (crack open)</span><span><i style="background:var(--c-corner)"></i>Compressive closure (K<sub>min</sub> = 0)</span>', '<span><i class="sq" style="background:var(--c-metal)"></i>預裂紋平板試片</span><span><i class="sq" style="background:var(--c-plane)"></i>電位降量測導線</span><span><i style="background:var(--c-body)"></i>拉應力（裂紋張開）</span><span><i style="background:var(--c-corner)"></i>壓應力閉合（K<sub>min</sub> = 0）</span>');
     }
     function text(r, sNow, force) {
       const nShow = Math.min(r.N, r.Nf);
@@ -2030,7 +2320,7 @@
         ? tx(`Reached a<sub>f</sub> = ${(r.af * 1000).toFixed(1)} mm at N<sub>f</sub> = ${sci(r.Nf, 2)} cycles: K<sub>max</sub> hit K<sub>IC</sub>.`, `已在 N<sub>f</sub> = ${sci(r.Nf, 2)} 週次到達 a<sub>f</sub> = ${(r.af * 1000).toFixed(1)} mm（K<sub>max</sub> = K<sub>IC</sub>）並斷裂。`)
         : (mode === 'rev' && closed
           ? tx('Negative half-cycle (−30 MPa) presses crack faces shut: K<sub>min</sub> = 0, so effective Δσ = 120 MPa.', '壓應力半週期（−30 MPa）把裂紋面壓緊閉合：取 K<sub>min</sub> = 0，因此有效 Δσ = 120 MPa。')
-          : tx(`Effective Δσ = ${r.ds} MPa drives da/dN = A(ΔK)³; potential-drop leads measure the growing crack a.`, `有效應力範圍 Δσ = ${r.ds} MPa 推動 da/dN = A(ΔK)³，電位降導線即時追蹤裂縫長度 a。`));
+          : tx(`Effective Δσ = ${r.ds} MPa drives da/dN = A(ΔK)³; potential-drop leads measure the growing crack a.`, `有效應力範圍 Δσ = ${r.ds} MPa 推動 da/dN = A(ΔK)³，電位降導線即時追蹤裂紋長度 a。`));
       info.innerHTML = `<p><b>${mode === 'rev' ? tx('+120 / −30 MPa (Ex. 7.2)', '+120／−30 MPa（例題 7.2）') : tx('+120 / +30 MPa (tension–tension)', '+120／+30 MPa（純拉循環）')}</b></p><p>${desc}</p><dl class="stats"><dt>${tx('Cycles N', '週次 N')}</dt><dd>${sci(nShow, 2)} / ${sci(r.Nf, 2)}${r.broken ? tx(' (failed)', '（已斷裂）') : ''}</dd><dt>${tx('Crack length a', '裂紋長度 a')}</dt><dd>${(r.a * 1000).toFixed(1)} / ${(r.af * 1000).toFixed(1)} mm</dd></dl>`;
     }
 
@@ -2153,7 +2443,7 @@
     }
 
     function legend() {
-      $('#ct-legend').innerHTML = tx('<span><i class="sq" style="background:var(--c-metal)"></i>Specimen · cutaway furnace</span><span><i class="sq" style="background:var(--c-body)"></i>Dead weight · heating coils</span><span><i class="sq" style="background:var(--c-plane)"></i>Extensometer</span><span><i style="background:var(--hi)"></i>Tertiary voids · dial pointer</span>', '<span><i class="sq" style="background:var(--c-metal)"></i>試片・前剖電熱爐</span><span><i class="sq" style="background:var(--c-body)"></i>恆定重錘・發熱線圈</span><span><i class="sq" style="background:var(--c-plane)"></i>高溫引伸計</span><span><i style="background:var(--hi)"></i>三級孔洞・位移指針</span>');
+      $('#ct-legend').innerHTML = tx('<span><i class="sq" style="background:var(--c-metal)"></i>Specimen · cutaway furnace</span><span><i class="sq" style="background:var(--c-body)"></i>Dead weight · heating coils</span><span><i class="sq" style="background:var(--c-plane)"></i>Extensometer</span><span><i style="background:var(--hi)"></i>Tertiary voids · dial pointer</span>', '<span><i class="sq" style="background:var(--c-metal)"></i>試片・前剖電熱爐</span><span><i class="sq" style="background:var(--c-body)"></i>恆定重錘・發熱線圈</span><span><i class="sq" style="background:var(--c-plane)"></i>高溫引伸計</span><span><i style="background:var(--hi)"></i>第三期孔洞・位移指針</span>');
     }
     function text(u, eps, broken, force) {
       const stg = u < 0.08 ? 0 : u < 0.28 ? 1 : (mode === 'creep' || u < 0.70) ? 2 : (broken ? 4 : 3);
@@ -2274,20 +2564,25 @@
      09 Quiz
      ===================================================================== */
   let QUIZ; dataset(() => { QUIZ = [
-    { q: tx('In a cup-and-cone fracture, why is the centre flat and the rim at 45°?', '杯錐斷口為什麼中央平坦、外圈是 45°？'), o: [tx('Voids join ⟂ to the load; the rim then fails along maximum shear', '孔洞垂直負載連成一片；外圈再沿最大剪應力斷開'), tx('The centre cleaves on a crystal plane; the rim yields in tension', '中央沿晶面劈裂；外圈因拉應力而降伏'), tx('The centre cools faster; the rim stays ductile and stretches', '中央冷得比較快；外圈保持延性而被拉長'), tx('The centre is a fatigue zone; the rim is the final rupture', '中央是疲勞區；外圈是最後的斷裂區')], a: 0, e: tx('Voids nucleate in the neck, coalesce into a central crack perpendicular to the stress, and near the surface the crack turns to the 45° plane of maximum shear (slide 3).', '孔洞在頸縮處成核，合併成垂直於應力的中央裂紋，接近表面時轉向剪應力最大的 45° 面（投影片第 3 頁）。') },
-    { q: tx('Where do microcracks start in a brittle fracture?', '脆性斷裂的微裂紋從哪裡開始？'), o: [tx('Where piled-up dislocations are blocked at an obstacle', '在堆積的差排被障礙物擋住的地方'), tx('Where voids grow inside a neck at high strain', '在高應變下、頸縮內部孔洞長大的地方'), tx('Where vacancies collect on grain boundaries when hot', '在高溫時空位聚集在晶界的地方'), tx('Where the slip bands extrude from the surface', '在滑移帶從表面擠出的地方')], a: 0, e: tx('Dislocations accumulate at obstacles; the stress at the pile-up nucleates a microcrack, which then propagates (slide 4).', '差排堆積在障礙物前；堆積處的應力讓微裂紋成核，再擴展開來（投影片第 4 頁）。') },
-    { q: tx('The Titanic plate passed a tensile test as well as SAE 1020. Why did it fail?', '鐵達尼號的鋼板拉伸試驗和 SAE 1020 一樣好，為什麼還是壞了？'), o: [tx('Its DBTT (32–56 °C) was far above the −2 °C sea', '它的 DBTT（32–56 °C）遠高於 −2 °C 的海水'), tx('Its yield strength was far below the design stress', '它的降伏強度遠低於設計應力'), tx('Its endurance limit was exceeded by the waves', '海浪讓它超過了疲勞限'), tx('Its creep rate was too high at sea temperature', '在海水溫度下潛變速率太高')], a: 0, e: tx('Tensile tests are slow and at room temperature. In impact the plate was brittle below 32 °C (longitudinal) or 56 °C (transverse), and the water was −2 °C (slide 8).', '拉伸試驗是慢速、室溫做的。衝擊時，鋼板在 32 °C（縱向）或 56 °C（橫向）以下就是脆的，而海水是 −2 °C（投影片第 8 頁）。') },
-    { q: tx('Al 2024-T851 (K_IC = 26.4 MPa√m, Y = 1) carries 207 MPa. Largest edge crack?', 'Al 2024-T851（K_IC = 26.4 MPa√m，Y = 1）承受 207 MPa。最大容許邊緣裂紋是？'), o: [tx('5.2 mm, from (1/π)(K_IC/σ)²', '5.2 mm，由 (1/π)(K_IC/σ)²'), tx('16 mm, from (K_IC/σ)²', '16 mm，由 (K_IC/σ)²'), tx('0.40 mm, from K_IC/(πσ)', '0.40 mm，由 K_IC/(πσ)'), tx('41 mm, from (K_IC/σ)/π', '41 mm，由 (K_IC/σ)/π')], a: 0, e: tx('\\(a = \\frac{1}{\\pi}(26.4/207)^2 = 5.18\\times10^{-3}\\) m. An internal flaw may be 2a = 10.4 mm (Problem 7.1).', '\\(a = \\frac{1}{\\pi}(26.4/207)^2 = 5.18\\times10^{-3}\\) m。內部缺陷可以到 2a = 10.4 mm（例題 7.1）。') },
-    { q: tx('At the same stress the crack becomes four times longer. K_I becomes', '應力不變，裂紋變成四倍長。K_I 變成'), o: [tx('2 times larger, since K ∝ √a', '2 倍，因為 K ∝ √a'), tx('4 times larger, since K ∝ a', '4 倍，因為 K ∝ a'), tx('16 times larger, since K ∝ a²', '16 倍，因為 K ∝ a²'), tx('unchanged, since K is a property', '不變，因為 K 是材料性質')], a: 0, e: tx('K_I = Yσ√(πa). It is K_IC, not K_I, that is the material property.', 'K_I = Yσ√(πa)。材料性質是 K_IC，不是 K_I。') },
-    { q: tx('How do stage I and stage II fatigue cracks differ?', '第 I 階段與第 II 階段的疲勞裂紋有什麼不同？'), o: [tx('I follows a slip plane slowly; II runs ⟂ to tension faster', 'I 沿滑移面慢慢長；II 垂直拉應力、長得快'), tx('I runs ⟂ to tension slowly; II follows a slip plane faster', 'I 垂直拉應力慢慢長；II 沿滑移面、長得快'), tx('I grows only in compression; II only in tension', 'I 只在壓的時候長；II 只在拉的時候長'), tx('I grows along boundaries; II grows through voids', 'I 沿晶界長；II 穿過孔洞長')], a: 0, e: tx('Stage I: along the plane of high shear, ~10⁻¹⁰ m/cycle. Stage II: perpendicular to the maximum tensile stress, ~10⁻⁶ m/cycle (slide 15).', '第 I 階段沿剪應力大的面，約 10⁻¹⁰ m/週次。第 II 階段垂直最大拉應力，約 10⁻⁶ m/週次（投影片第 15 頁）。') },
-    { q: tx('What drives the crack forward in stage II fatigue?', '第 II 階段疲勞，是什麼推動裂紋前進？'), o: [tx('Plasticity at the tip that reverses each cycle', '尖端每個週次都會反轉的塑性變形'), tx('The static peak stress exceeding K_IC', '靜態最大應力超過 K_IC'), tx('Atoms diffusing away from the tip', '原子從尖端擴散離開'), tx('Corrosion dissolving the tip each cycle', '每個週次腐蝕溶解尖端')], a: 0, e: tx('Loading blunts the tip, unloading squeezes it shut into a new sharp tip Δa ahead. Fatigue is caused by reversing plasticity, not static stress (slide 23).', '負載上升讓尖端鈍化，卸載把它擠成往前 Δa 的新尖端。疲勞來自反轉的塑性變形，不是靜態應力（投影片第 23 頁）。') },
-    { q: tx('Problem 7.2 cycles between +120 and −30 MPa. Which Δσ goes into ΔK?', '例題 7.2 在 +120 與 −30 MPa 之間反覆。ΔK 要用哪個 Δσ？'), o: [tx('120 MPa, because K_min = 0 when σ_min < 0', '120 MPa，因為 σ_min < 0 時 K_min = 0'), tx('150 MPa, the full peak-to-peak range', '150 MPa，完整的峰對峰範圍'), tx('90 MPa, the sum of the two values', '90 MPa，兩個值相加'), tx('75 MPa, the stress amplitude', '75 MPa，應力振幅')], a: 0, e: tx('Compression closes the crack and does not grow it, so only the tensile part counts: Δσ = 120 − 0.', '壓應力把裂紋闔上，不會讓它長，所以只算拉的部分：Δσ = 120 − 0。') },
-    { q: tx('With m = 3, Δσ is doubled. Fatigue life N_f becomes', 'm = 3 時把 Δσ 加倍，疲勞壽命 N_f 變成'), o: [tx('1/8 of before, since N_f ∝ Δσ⁻³', '原來的 1/8，因為 N_f ∝ Δσ⁻³'), tx('1/2 of before, since N_f ∝ Δσ⁻¹', '原來的 1/2，因為 N_f ∝ Δσ⁻¹'), tx('1/4 of before, since N_f ∝ Δσ⁻²', '原來的 1/4，因為 N_f ∝ Δσ⁻²'), tx('the same, since a_f absorbs it', '不變，因為 a_f 會抵消')], a: 0, e: tx('Δσ<sup>m</sup> sits in the denominator. a<sub>f</sub> also shrinks with a larger σ<sub>max</sub>, so the real drop is slightly more than 8×.', 'Δσ<sup>m</sup> 在分母。σ<sub>max</sub> 變大時 a<sub>f</sub> 也變小，所以實際下降會比 8 倍再多一點。') },
-    { q: tx('During secondary creep the strain rate is constant because', '第二期潛變的應變速率固定，是因為'), o: [tx('strain hardening and recovery balance', '應變硬化和回復打平'), tx('strain hardening has stopped entirely', '應變硬化完全停止'), tx('the neck has stabilized in size', '頸縮的大小已經穩定'), tx('diffusion has stopped at this stage', '這一期擴散已經停止')], a: 0, e: tx('Primary: hardening outpaces recovery, rate falls. Secondary: they balance. Tertiary: necking and voids, rate rises (slide 28).', '第一期：硬化比回復快，速率下降。第二期：兩者打平。第三期：頸縮與孔洞，速率上升（投影片第 28 頁）。') },
-    { q: tx('Why are the hottest turbine blades cast as single crystals?', '最熱的渦輪葉片為什麼要鑄成單晶？'), o: [tx('No grain boundaries for boundary diffusion and sliding', '沒有晶界，就沒有晶界擴散與滑移'), tx('More grain boundaries to block dislocations', '更多晶界可以擋住差排'), tx('A lower melting point for easier casting', '熔點比較低，容易鑄造'), tx('A finer grain size for Hall–Petch strength', '晶粒比較細，靠 Hall–Petch 強化')], a: 0, e: tx('Hall–Petch helps at low T, but at high T boundaries are where Coble creep, grain sliding and creep voids happen. Columnar grains remove transverse boundaries; single crystals remove all (slide 32).', 'Hall–Petch 在低溫有用，但高溫時晶界正是 Coble 潛變、晶粒滑移和潛變孔洞發生的地方。柱狀晶去掉橫向晶界，單晶全部去掉（投影片第 32 頁）。') },
-    { q: tx('CM 247 at 207 MPa has P = 27.8 × 10³ K·h. Rupture time at 1080 °C?', 'CM 247 在 207 MPa 時 P = 27.8 × 10³ K·h。1080 °C 時的斷裂時間？'), o: [tx('About 3.5 h, from 27 800/1353 − 20', '約 3.5 h，由 27 800/1353 − 20'), tx('About 155 h, the same as at 980 °C', '約 155 h，和 980 °C 一樣'), tx('About 1.6 h, from 27 800/1080 − 24', '約 1.6 h，由 27 800/1080 − 24'), tx('About 1600 h, from 27 800/1353 − 17', '約 1600 h，由 27 800/1353 − 17')], a: 0, e: tx('\\(\\log t_r = 27\\,800/1353 - 20 = 0.55\\), so \\(t_r \\approx 3.5\\) h. 100 °C hotter cuts the life from 155 h by about 45 times.', '\\(\\log t_r = 27\\,800/1353 - 20 = 0.55\\)，所以 \\(t_r \\approx 3.5\\) h。熱 100 °C，壽命就從 155 h 縮短約 45 倍。') }
+    { q: tx('In a cup-and-cone fracture, why is the centre flat and the rim at 45°?', '杯錐斷口為什麼中央平坦、外圈是 45°？'), o: [tx('Voids join ⟂ to the load; the rim then fails along maximum shear', '孔洞垂直負載連成一片；外圈再沿最大剪應力斷開'), tx('The centre cleaves on a crystal plane; the rim yields in tension', '中央沿晶面劈裂；外圈因拉應力而降伏'), tx('The centre cools faster; the rim stays ductile and stretches', '中央冷得比較快；外圈保持延性而被拉長'), tx('The centre is a fatigue zone; the rim is the final rupture', '中央是疲勞區；外圈是最後的斷裂區')], a: 0, e: tx('Voids nucleate in the neck, coalesce into a central crack perpendicular to the stress, and near the free surface, where the stress turns uniaxial, the crack turns to the 45° plane of maximum shear, τ<sub>max</sub> = σ/2 (slides 3–4).', '孔洞在頸縮處成核，合併成垂直於應力的中央裂紋；接近自由表面時應力變成單軸，裂紋轉向剪應力最大的 45° 面，τ<sub>max</sub> = σ/2（投影片第 3–4 頁）。') },
+    { q: tx('Where do microcracks start in a brittle fracture?', '脆性斷裂的微裂紋從哪裡開始？'), o: [tx('Where piled-up dislocations are blocked at an obstacle', '在堆積的差排被障礙物擋住的地方'), tx('Where voids grow inside a neck at high strain', '在高應變下、頸縮內部孔洞長大的地方'), tx('Where vacancies collect on grain boundaries when hot', '在高溫時空位聚集在晶界的地方'), tx('Where the slip bands extrude from the surface', '在滑移帶從表面擠出的地方')], a: 0, e: tx('Dislocations accumulate at obstacles; the stress at the pile-up nucleates a microcrack, which then propagates (slides 5–6).', '差排堆積在障礙物前；堆積處的應力讓微裂紋成核，再擴展開來（投影片第 5–6 頁）。') },
+    { q: tx('The Titanic plate passed a tensile test as well as SAE 1020. Why did it fail?', '鐵達尼號的鋼板拉伸試驗和 SAE 1020 一樣好，為什麼還是壞了？'), o: [tx('Its DBTT (32–56 °C) was far above the −2 °C sea', '它的 DBTT（32–56 °C）遠高於 −2 °C 的海水'), tx('Its yield strength was far below the design stress', '它的降伏強度遠低於設計應力'), tx('Its endurance limit was exceeded by the waves', '海浪讓它超過了疲勞限'), tx('Its creep rate was too high at sea temperature', '在海水溫度下潛變速率太高')], a: 0, e: tx('Tensile tests are slow and at room temperature. In impact the plate was brittle below 32 °C (longitudinal) or 56 °C (transverse), and the water was −2 °C (slide 11).', '拉伸試驗是慢速、室溫做的。衝擊時，鋼板在 32 °C（縱向）或 56 °C（橫向）以下就是脆的，而海水是 −2 °C（投影片第 11 頁）。') },
+    { q: tx('Al 2024-T851 (K<sub>IC</sub> = 26.4 MPa√m, Y = 1) carries 207 MPa. Largest edge crack?', 'Al 2024-T851（K<sub>IC</sub> = 26.4 MPa√m，Y = 1）承受 207 MPa。最大容許邊緣裂紋是？'), o: [tx('5.2 mm', '5.2 mm'), tx('10.4 mm', '10.4 mm'), tx('16 mm', '16 mm'), tx('41 mm', '41 mm')], a: 0, e: tx('\\(a = \\frac{1}{\\pi}(26.4/207)^2 = 5.18\\times10^{-3}\\) m. 16 mm forgets the 1/π, 41 mm forgets to square, and 10.4 mm is 2a, the largest <i>internal</i> flaw (Problem 7.1, slide p. 17).', '\\(a = \\frac{1}{\\pi}(26.4/207)^2 = 5.18\\times10^{-3}\\) m。16 mm 是漏了 1/π，41 mm 是忘了平方，10.4 mm 是 2a，那是<i>內部</i>缺陷的最大長度（例題 7.1，投影片第 17 頁）。') },
+    { q: tx('At the same stress the crack becomes four times longer. K<sub>I</sub> becomes', '應力不變，裂紋變成四倍長。K<sub>I</sub> 變成'), o: [tx('2 times larger', '原來的 2 倍'), tx('4 times larger', '原來的 4 倍'), tx('16 times larger', '原來的 16 倍'), tx('the same as before', '和原來一樣')], a: 0, e: tx('K<sub>I</sub> = Yσ√(πa), so K<sub>I</sub> ∝ √a and √4 = 2. It is K<sub>IC</sub>, not K<sub>I</sub>, that is the material property.', 'K<sub>I</sub> = Yσ√(πa)，所以 K<sub>I</sub> ∝ √a，√4 = 2。材料性質是 K<sub>IC</sub>，不是 K<sub>I</sub>。') },
+    { q: tx('How do stage I and stage II fatigue cracks differ?', '第 I 階段與第 II 階段的疲勞裂紋有什麼不同？'), o: [tx('I follows a slip plane slowly; II runs ⟂ to tension faster', 'I 沿滑移面慢慢長；II 垂直拉應力、長得快'), tx('I runs ⟂ to tension slowly; II follows a slip plane faster', 'I 垂直拉應力慢慢長；II 沿滑移面、長得快'), tx('I grows only in compression; II only in tension', 'I 只在壓的時候長；II 只在拉的時候長'), tx('I grows along boundaries; II grows through voids', 'I 沿晶界長；II 穿過孔洞長')], a: 0, e: tx('Stage I: along the plane of high shear, ~10⁻¹⁰ m/cycle. Stage II: perpendicular to the maximum tensile stress, ~10⁻⁶ m/cycle (slide 22).', '第 I 階段沿剪應力大的面，約 10⁻¹⁰ m/週次。第 II 階段垂直最大拉應力，約 10⁻⁶ m/週次（投影片第 22 頁）。') },
+    { q: tx('What drives the crack forward in stage II fatigue?', '第 II 階段疲勞，是什麼推動裂紋前進？'), o: [tx('Plasticity at the tip that reverses each cycle', '尖端每個週次都會反轉的塑性變形'), tx('The peak stress reaching the fracture toughness', '最大應力達到破壞韌性'), tx('Atoms diffusing away from the tip', '原子從尖端擴散離開'), tx('Corrosion dissolving the tip each cycle', '每個週次腐蝕溶解尖端')], a: 0, e: tx('Loading blunts the tip, unloading squeezes it shut into a new sharp tip Δa ahead. Fatigue is caused by reversing plasticity, not static stress (slide 32).', '負載上升讓尖端鈍化，卸載把它擠成往前 Δa 的新尖端。疲勞來自反轉的塑性變形，不是靜態應力（投影片第 32 頁）。') },
+    { q: tx('Problem 7.2 cycles between +120 and −30 MPa. Which Δσ goes into ΔK?', '例題 7.2 在 +120 與 −30 MPa 之間反覆。ΔK 要用哪個 Δσ？'), o: [tx('120 MPa, the tensile part only', '120 MPa，只算拉的部分'), tx('150 MPa, the full peak-to-peak range', '150 MPa，完整的峰對峰範圍'), tx('90 MPa, the sum of the two values', '90 MPa，兩個值相加'), tx('75 MPa, the stress amplitude', '75 MPa，應力振幅')], a: 0, e: tx('Compression closes the crack and does not grow it, so K<sub>min</sub> = 0 and only the tensile part counts: Δσ = 120 − 0.', '壓應力把裂紋闔上，不會讓它長，所以 K<sub>min</sub> = 0，只算拉的部分：Δσ = 120 − 0。') },
+    { q: tx('With m = 3, Δσ is doubled. Fatigue life N<sub>f</sub> becomes', 'm = 3 時把 Δσ 加倍，疲勞壽命 N<sub>f</sub> 變成'), o: [tx('about 1/8 of before', '約原來的 1/8'), tx('about 1/2 of before', '約原來的 1/2'), tx('about 1/4 of before', '約原來的 1/4'), tx('about the same as before', '和原來差不多')], a: 0, e: tx('N<sub>f</sub> ∝ Δσ<sup>−m</sup>: Δσ<sup>m</sup> sits in the denominator, and 2<sup>3</sup> = 8. a<sub>f</sub> also shrinks with a larger σ<sub>max</sub>, so the real drop is slightly more than 8×.', 'N<sub>f</sub> ∝ Δσ<sup>−m</sup>：Δσ<sup>m</sup> 在分母，2<sup>3</sup> = 8。σ<sub>max</sub> 變大時 a<sub>f</sub> 也變小，所以實際下降會比 8 倍再多一點。') },
+    { q: tx('During secondary creep the strain rate is constant because', '第二期潛變的應變速率固定，是因為'), o: [tx('strain hardening and recovery balance', '應變硬化和回復打平'), tx('strain hardening has stopped entirely', '應變硬化完全停止'), tx('the neck has stabilized in size', '頸縮的大小已經穩定'), tx('diffusion has stopped at this stage', '這一期擴散已經停止')], a: 0, e: tx('Primary: hardening outpaces recovery, rate falls. Secondary: they balance. Tertiary: necking and voids, rate rises (slide 38).', '第一期：硬化比回復快，速率下降。第二期：兩者打平。第三期：頸縮與孔洞，速率上升（投影片第 38 頁）。') },
+    { q: tx('Why are the hottest turbine blades cast as single crystals?', '最熱的渦輪葉片為什麼要鑄成單晶？'), o: [tx('No grain boundaries for boundary diffusion and sliding', '沒有晶界，就沒有晶界擴散與滑移'), tx('More grain boundaries to block dislocations', '更多晶界可以擋住差排'), tx('A lower melting point for easier casting', '熔點比較低，容易鑄造'), tx('A finer grain size for Hall–Petch strength', '晶粒比較細，靠 Hall–Petch 強化')], a: 0, e: tx('Hall–Petch helps at low T, but at high T boundaries are where Coble creep, grain sliding and creep voids happen. Columnar grains remove transverse boundaries; single crystals remove all (slide 44).', 'Hall–Petch 在低溫有用，但高溫時晶界正是 Coble 潛變、晶粒滑移和潛變孔洞發生的地方。柱狀晶去掉橫向晶界，單晶全部去掉（投影片第 44 頁）。') },
+    { q: tx('CM 247 at 207 MPa has P = 27.8 × 10³ K·h. Rupture time at 1080 °C?', 'CM 247 在 207 MPa 時 P = 27.8 × 10³ K·h。1080 °C 時的斷裂時間？'), o: [tx('About 3.5 h', '約 3.5 h'), tx('About 1.7 h', '約 1.7 h'), tx('About 155 h', '約 155 h'), tx('About 5.5 × 10⁵ h', '約 5.5 × 10⁵ h')], a: 0, e: tx('\\(\\log t_r = 27\\,800/1353 - 20 = 0.55\\), so \\(t_r = 10^{0.55} \\approx 3.5\\) h. 100 °C hotter cuts the life from 155 h by about 45 times. The traps: 5.5 × 10⁵ h forgets to add 273 (27 800/1080 − 20 = 5.74); 1.7 h takes e<sup>0.55</sup> instead of 10<sup>0.55</sup>, but the log is base 10; 155 h is the 980 °C answer: the same P does not mean the same life.', '\\(\\log t_r = 27\\,800/1353 - 20 = 0.55\\)，所以 \\(t_r = 10^{0.55} \\approx 3.5\\) h。熱 100 °C，壽命就從 155 h 縮短約 45 倍。常見的陷阱：5.5 × 10⁵ h 是忘了加 273（27 800/1080 − 20 = 5.74）；1.7 h 是算成 e<sup>0.55</sup>，但這裡的 log 以 10 為底；155 h 是 980 °C 的答案：P 一樣不代表壽命一樣。') },
+    { q: tx('Refining the grain size of a BCC steel moves its DBTT', '把 BCC 鋼的晶粒細化，它的 DBTT 會'), o: [tx('lower: cleavage stress rises more than yield stress', '下降：劈裂應力升得比降伏應力多'), tx('higher: Hall–Petch raises the yield stress', '上升：Hall–Petch 讓降伏應力變高'), tx('nowhere: both stresses rise by the same amount', '不變：兩個應力升高的幅度一樣'), tx('lower: finer grains lower the yield stress', '下降：晶粒變細讓降伏應力變低')], a: 0, e: tx('In the Yoffee diagram σ<sub>FS</sub> > σ<sub>FA</sub> > σ<sub>FL</sub>. Finer grains do raise σ<sub>y</sub> a little (Hall–Petch), but they raise σ<sub>F</sub> much more, so the two lines cross at a lower temperature (slide 12).', 'Yoffee 圖上 σ<sub>FS</sub> > σ<sub>FA</sub> > σ<sub>FL</sub>。晶粒變細確實讓 σ<sub>y</sub> 升高一點（Hall–Petch），但 σ<sub>F</sub> 升得多很多，所以兩條線交在更低溫（投影片第 12 頁）。') },
+    { q: tx('4340 steel: K<sub>IC</sub> = 60.4 MPa√m, σ<sub>y</sub> = 1515 MPa, Y = 1. Below what edge crack does it yield before it fractures?', '4340 鋼：K<sub>IC</sub> = 60.4 MPa√m，σ<sub>y</sub> = 1515 MPa，Y = 1。邊緣裂紋短於多少時，它會先降伏而不是先斷？'), o: [tx('0.51 mm', '0.51 mm'), tx('1.6 mm', '1.6 mm'), tx('12.7 mm', '12.7 mm'), tx('0.16 mm', '0.16 mm')], a: 0, e: tx('The transition crack length is where σ<sub>f</sub> = K<sub>IC</sub>/(Y√(πa)) falls to σ<sub>y</sub>: \\(a_t = \\frac{1}{\\pi}(60.4/1515)^2 = 5.1\\times10^{-4}\\) m. A strong, less tough steel is flaw-sensitive at half a millimetre. 1.6 mm forgets the 1/π (slide 19).', '轉換裂紋長度是 σ<sub>f</sub> = K<sub>IC</sub>/(Y√(πa)) 降到 σ<sub>y</sub> 的地方：\\(a_t = \\frac{1}{\\pi}(60.4/1515)^2 = 5.1\\times10^{-4}\\) m。強度高、韌性低的鋼，半公釐的缺陷就有影響。1.6 mm 是漏了 1/π（投影片第 19 頁）。') },
+    { q: tx('A broken shaft shows a flat, bright surface with chevron marks. What does it tell you?', '斷掉的軸，斷面平整、明亮，上面有人字紋。這代表什麼？'), o: [tx('Brittle fracture; the chevrons point back to the origin', '脆性斷裂；人字紋指回裂紋起點'), tx('Ductile fracture; the chevrons mark the 45° shear lip', '延性斷裂；人字紋標出 45° 剪切唇'), tx('Fatigue fracture; the chevrons are the beach marks', '疲勞斷裂；人字紋就是海灘紋'), tx('Creep rupture; the chevrons are boundary voids', '潛變破斷；人字紋是晶界孔洞')], a: 0, e: tx('Flat, bright and granular with no shear lip is brittle cleavage at 90° to the load; the chevrons fan out from the flaw where the crack started (slides 6–7).', '平整、明亮、顆粒狀而且沒有剪切唇，是垂直負載的脆性劈裂；人字紋從裂紋起頭的缺陷呈扇形展開（投影片第 6–7 頁）。') },
+    { q: tx('An Al 7075-T651 plate (K<sub>IC</sub> = 24.2 MPa√m, Y = 1) at 300 MPa has an <i>internal</i> crack 4.0 mm long, tip to tip. What happens?', 'Al 7075-T651 板（K<sub>IC</sub> = 24.2 MPa√m，Y = 1）承受 300 MPa，裡面有一條<i>內部</i>裂紋，兩端尖端相距 4.0 mm。結果會怎樣？'), o: [tx('K ≈ 23.8 MPa√m, it holds', 'K ≈ 23.8 MPa√m，撐得住'), tx('K ≈ 33.6 MPa√m, it breaks', 'K ≈ 33.6 MPa√m，會斷裂'), tx('K ≈ 16.8 MPa√m, it holds', 'K ≈ 16.8 MPa√m，撐得住'), tx('K ≈ 47.6 MPa√m, it breaks', 'K ≈ 47.6 MPa√m，會斷裂')], a: 0, e: tx('An internal crack of total length 2a enters the formula as a, half its length: a = 2.0 mm, \\(K_I = 300\\sqrt{\\pi \\times 0.002} = 23.8\\) MPa√m, just below K<sub>IC</sub>. Putting in the whole 4.0 mm gives 33.6 MPa√m and a wrong "fracture" (slides p. 13–15).', '總長 2a 的內部裂紋，代進公式的是一半 a：a = 2.0 mm，\\(K_I = 300\\sqrt{\\pi \\times 0.002} = 23.8\\) MPa√m，剛好低於 K<sub>IC</sub>。把 4.0 mm 整條代進去會得到 33.6 MPa√m，誤判成「會斷」（投影片第 13–15 頁）。') },
+    { q: tx('Halve the grain size. Coble creep and Nabarro–Herring creep speed up by', '把晶粒尺寸減半。Coble 潛變和 Nabarro–Herring 潛變分別加快'), o: [tx('8 times and 4 times', '8 倍和 4 倍'), tx('4 times and 8 times', '4 倍和 8 倍'), tx('2 times and 2 times', '2 倍和 2 倍'), tx('8 times and 8 times', '8 倍和 8 倍')], a: 0, e: tx('Coble creep runs along grain boundaries, ε̇ ∝ σd<sup>−3</sup>, so 2<sup>3</sup> = 8. Nabarro–Herring runs through the lattice, ε̇ ∝ σd<sup>−2</sup>, so 2<sup>2</sup> = 4. Boundary diffusion is hit harder by grain size because finer grains add both more boundary and shorter paths (slide 43).', 'Coble 潛變沿晶界，ε̇ ∝ σd<sup>−3</sup>，所以 2<sup>3</sup> = 8。Nabarro–Herring 穿過晶格，ε̇ ∝ σd<sup>−2</sup>，所以 2<sup>2</sup> = 4。晶粒變細時，晶界擴散受的影響更大，因為晶界變多、路徑也變短（投影片第 43 頁）。') }
   ]; });
-  const QUIZ_N = 12;
+  const QUIZ_N = 17;
   const QPERM = (() => { const r = rng(20261204); return Array.from({ length: QUIZ_N }, () => { const p = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; }); })();
   dataset(() => { QUIZ.forEach((q, i) => { const p = QPERM[i], o = q.o.slice(); q.o = p.map(k => o[k]); q.a = p.indexOf(q.a); }); });
 
@@ -2299,7 +2594,7 @@
       const fallback = () => $$('.stage').forEach(s => { s.innerHTML = tx('<div class="stage-fallback">This browser cannot show 3D (WebGL). Please use a recent version of Chrome, Safari, Edge or Firefox.</div>', '<div class="stage-fallback">這個瀏覽器無法顯示 3D（WebGL）。請改用新版 Chrome、Safari、Edge 或 Firefox。</div>'); });
       fallback(); onLang(fallback);
     }
-    [secDBTT, secSN, secLife, secCC, secMap, secLM].forEach(f => { try { redraw2D.push(f()); } catch (e) { console.error(e); } });
+    [secFS, secDBTT, secYoffee, secAT, secSN, secLife, secCC, secMap, secLM].forEach(f => { try { redraw2D.push(f()); } catch (e) { console.error(e); } });
     secQuiz(); toc();
   }
 
