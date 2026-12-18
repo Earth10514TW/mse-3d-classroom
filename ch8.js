@@ -640,8 +640,8 @@
   })();
 
   const PBSN = (() => {
-    const solA = crv([[183, 19.2], [327, 0]]), solvA = crv([[0, 1.5], [50, 2], [100, 5], [150, 10.5], [183, 19.2]]);
-    const liqL = crv([[183, 61.9], [245, 40], [285, 20], [327, 0]]), liqR = crv([[183, 61.9], [232, 100]]);
+    const solA = crv([[183, 19.2], [230, 14.9], [275, 8.5], [327, 0]]), solvA = crv([[0, 1.5], [50, 2], [100, 5], [150, 10.5], [183, 19.2]]);
+    const liqL = crv([[183, 61.9], [230, 47.9], [245, 40], [285, 20], [327, 0]]), liqR = crv([[183, 61.9], [232, 100]]);
     const solB = crv([[183, 97.5], [232, 100]]), solvB = crv([[0, 99.8], [100, 99], [183, 97.5]]);
     return {
       comp: ['Pb', 'Sn'], xr: [0, 100], Tr: [0, 350], xs: 10, Ts: 50, xstep: 0.1, Tstep: 0.5,
@@ -662,7 +662,7 @@
   const PTAG = (() => {
     const liqA = crv([[1186, 66.3], [1400, 55], [1575, 30], [1769, 0]]), solA = crv([[1186, 10.5], [1400, 7], [1769, 0]]);
     const liqB = crv([[961, 100], [1150, 77], [1186, 66.3]]), solB = crv([[961, 100], [1050, 68], [1150, 48], [1186, 42.4]]);
-    const solvA = crv([[400, 2.5], [800, 6], [1000, 8.5], [1186, 10.5]]), solvB = crv([[400, 90], [600, 78], [800, 64], [1000, 52], [1150, 43.2], [1186, 42.4]]);
+    const solvA = crv([[400, 0.5], [800, 2], [1000, 4.5], [1186, 10.5]]), solvB = crv([[400, 90], [600, 86], [800, 73], [1000, 56], [1150, 44], [1186, 42.4]]);
     return {
       comp: ['Pt', 'Ag'], xr: [0, 100], Tr: [400, 1900], xs: 10, Ts: 200, xstep: 0.1, Tstep: 0.5,
       ph: { L: { n: 'L', c: 'L' }, a: { n: 'α', c: 'a' }, b: { n: 'β', c: 'b' } },
@@ -681,17 +681,17 @@
 
   const FENI = (() => {
     const liqD = crv([[1517, 5.4], [1538, 0]]), solD = crv([[1517, 4.0], [1538, 0]]);
-    const liqG = crv([[1490, 9], [1517, 5.4]]), solG = crv([[1470, 9], [1517, 4.3]]);
+    const liqG = crv([[1503, 9], [1517, 5.4]]), solG = crv([[1487, 9], [1517, 4.3]]);
     const dgL = crv([[1394, 0], [1517, 4.0]]), dgR = crv([[1394, 0], [1517, 4.3]]);
     return {
       comp: ['Fe', 'Ni'], xr: [0, 9], Tr: [1380, 1560], xs: 1, Ts: 20, xstep: 0.01, Tstep: 0.5,
       ph: { L: { n: 'L', c: 'L' }, d: { n: 'δ', c: 'a' }, g: { n: 'γ', c: 'b' } },
       reg: [
-        { p: ['L'], T: [1490, 1560], l: pw(1517, liqG, liqD), r: K(9), at: [6.5, 1545] },
+        { p: ['L'], T: [1503, 1560], l: pw(1517, liqG, liqD), r: K(9), at: [6.5, 1545] },
         { p: ['d', 'L'], T: [1517, 1538], l: solD, r: liqD, at: [2.2, 1532] },
         { p: ['d'], T: [1394, 1538], l: K(0), r: pw(1517, dgL, solD), at: [0.6, 1480] },
-        { p: ['g', 'L'], T: [1470, 1517], l: solG, r: liqG, at: [7.4, 1498] },
-        { p: ['g'], T: [1380, 1517], l: pw(1394, K(0), dgR), r: pw(1470, K(9), solG), at: [6, 1430] },
+        { p: ['g', 'L'], T: [1487, 1517], l: solG, r: liqG, at: [7.4, 1504] },
+        { p: ['g'], T: [1380, 1517], l: pw(1394, K(0), dgR), r: pw(1487, K(9), solG), at: [6, 1430] },
         { p: ['d', 'g'], T: [1394, 1517], l: dgL, r: dgR, at: [2.9, 1500] }
       ],
       inv: [{ T: 1517, x: [4.0, 5.4], xm: 4.3, kind: 'pe', p: ['d', 'L', 'g'], w: [4.0, 5.4, 4.3] }],
@@ -703,14 +703,17 @@
     const liq1 = crv([[955, 36], [1000, 21], [1050, 9], [1084.5, 0]]);
     const domeL = crv([[955, 36], [975, 44], [991, 63]]), domeR = crv([[955, 87], [975, 80], [991, 63]]);
     const liq2 = crv([[326, 99.94], [500, 99.2], [700, 97], [850, 93], [955, 87]]);
+    const leadEnd = crv([[326, 99.94], [327.502, 100]]);
     return {
-      comp: ['Cu', 'Pb'], xr: [0, 100], Tr: [200, 1100], xs: 10, Ts: 100, xstep: 0.1, Tstep: 0.5,
+      comp: ['Cu', 'Pb'], xr: [0, 100], Tr: [200, 1100], xs: 10, Ts: 100, xstep: 0.01, Tstep: 0.5,
       ph: { L: { n: 'L', c: 'L' }, L1: { n: 'L₁', c: 'L1' }, L2: { n: 'L₂', c: 'L2' }, a: { n: 'α', c: 'a' }, b: { n: 'β', c: 'b' } },
       reg: [
         { p: ['a'], T: [200, 1084.5], l: K(0), r: K(0) },
         { p: ['L'], T: [991, 1100], l: liq1, r: K(100), at: [60, 1050] },
         { p: ['L1'], T: [955, 991], l: liq1, r: domeL, at: [24, 975] },
-        { p: ['L2'], T: [326, 991], l: pw(955, liq2, domeR), r: K(100), at: [95.5, 905] },
+        { p: ['b'], T: [200, 327.502], l: K(100), r: K(100) },
+        { p: ['L2'], T: [326, 991], l: pw(955, liq2, domeR), r: leadEnd, at: [95.5, 905] },
+        { p: ['L2', 'b'], T: [326, 327.502], l: leadEnd, r: K(100) },
         { p: ['L1', 'L2'], T: [955, 991], l: domeL, r: domeR, at: [66, 975], callout: [84, 1040] },
         { p: ['a', 'L1'], T: [955, 1084.5], l: K(0), r: liq1, at: [8, 975] },
         { p: ['a', 'L2'], T: [326, 955], l: K(0), r: liq2, at: [45, 650] },
@@ -768,21 +771,22 @@
     };
   })();
 
-  // What is at (x, T)? Within 1 °C of a three-phase line the boundaries are read right at the line (the ±ΔT of the slides).
   function locate(D, x, T) {
-    for (const c of D.comps || []) if (Math.abs(x - c.x) < 0.35 && T <= c.T1 + 1e-9) return { kind: 'one', p: [c.p], w: [c.x], f: [1] };
-    for (const L of D.inv) if (Math.abs(T - L.T) < 0.26 && x >= L.x[0] - 1e-6 && x <= L.x[1] + 1e-6) return { kind: 'three', inv: L, p: L.p, w: L.w };
+    for (const L of D.inv) if (Math.abs(T - L.T) < 0.26 && x > L.x[0] + 1e-6 && x < L.x[1] - 1e-6) return { kind: 'three', inv: L, p: L.p, w: L.w };
+    for (const c of D.comps || []) if (Math.abs(x - c.x) < 1e-6 && T <= c.T1 + 1e-9) return { kind: 'one', p: [c.p], w: [c.x], f: [1] };
     let Te = T, near = null, nl = null;
-    for (const L of D.inv) if (Math.abs(T - L.T) <= 1.01 && x >= L.x[0] - 1e-6 && x <= L.x[1] + 1e-6) { near = T > L.T ? 'above' : 'below'; Te = L.T + (T > L.T ? 1e-4 : -1e-4); nl = L; }
+    for (const L of D.inv) if (T !== L.T && Math.abs(T - L.T) <= 0.51 && x > L.x[0] && x < L.x[1]) { near = T > L.T ? 'above' : 'below'; Te = L.T + (T > L.T ? 1e-4 : -1e-4); nl = L; }
     for (const R of D.reg) {
       if (Te < R.T[0] - 1e-9 || Te > R.T[1] + 1e-9) continue;
       const l = R.l(Te), r = R.r(Te), tol = (D.xr[1] - D.xr[0]) * 2e-5 + 1e-6;
       if (x < l - tol || x > r + tol) continue;
-      if (R.p.length === 1) return { kind: 'one', p: R.p, w: [x], f: [1], R, near, nl };
+      if (R.p.length === 1) return { kind: 'one', p: R.p, w: [x], f: [1], R, near, nl, digits: D.xstep < 0.1 ? 2 : 1 };
       const fr = r - l > 1e-9 ? clamp((x - l) / (r - l), 0, 1) : 0.5;
-      if (fr < 0.002) return { kind: 'one', p: [R.p[0]], w: [l], f: [1], R, near, nl, edge: true };
-      if (fr > 0.998) return { kind: 'one', p: [R.p[1]], w: [r], f: [1], R, near, nl, edge: true };
-      return { kind: 'two', p: R.p, w: [l, r], f: [1 - fr, fr], R, near, nl };
+      if (x <= l + tol) return { kind: 'one', p: [R.p[0]], w: [l], f: [1], R, near, nl, edge: true };
+      if (x >= r - tol) return { kind: 'one', p: [R.p[1]], w: [r], f: [1], R, near, nl, edge: true };
+      const distance = Math.min(x - l, r - x);
+      const digits = r - l < 0.1 || distance < 0.01 ? 3 : D.xstep < 0.1 || distance < 0.1 ? 2 : 1;
+      return { kind: 'two', p: R.p, w: [l, r], f: [1 - fr, fr], R, near, nl, digits };
     }
     return { kind: 'out' };
   }
@@ -791,16 +795,23 @@
   function microOf(D, x, T, st) {
     if (!st || st.kind === 'out') return null;
     if (st.kind === 'one') return { m: { p: st.p[0] } };
-    if (st.kind === 'three') { const T2 = st.inv.T + 0.5; return microOf(D, x, T2, locate(D, x, T2)); }
+    if (st.kind === 'three') return null;
     const [p0, p1] = st.p;
     if (!isLiq(p0) && !isLiq(p1)) {
       const E = D.inv.find(L => L.kind === 'eu' && L.T > T && x > L.x[0] && x < L.x[1] && L.p[1] === p0 && L.p[2] === p1);
       if (E) {
-        const [x1, x2] = E.x, xm = E.xm, lam = { lam: [p0, p1, (xm - x1) / (x2 - x1)] };
+        const [x1, x2] = E.x, xm = E.xm;
+        const second = composition => clamp((composition - st.w[0]) / (st.w[1] - st.w[0]), 0, 1);
+        const lam = { lam: [p0, p1, second(xm)] };
         if (Math.abs(x - xm) < 0.05) return { m: lam, prim: null };
         const left = x < xm, fp = left ? (xm - x) / (xm - x1) : (x - xm) / (x2 - xm), pp = left ? p0 : p1;
         // The proeutectic grains are the ones grown above the line (same nuclei, same fraction); only the liquid around them turns eutectic
-        return { m: lam, g: { p: pp }, f: fp, prim: [pp, fp] };
+        const fraction = left ? second(x1) : 1 - second(x2);
+        return { m: lam, g: { p: pp, precipitate: left ? p1 : p0, fraction }, f: fp, prim: [pp, fp] };
+      }
+      if (D === PBSN) {
+        const minor = st.f[0] < st.f[1] ? 0 : 1;
+        return { m: { p: st.p[1 - minor], precipitate: st.p[minor], fraction: st.f[minor] } };
       }
     }
     // Grains of one phase grow from fixed nuclei into the other. The growing phase is fixed for the whole region,
@@ -850,9 +861,23 @@
         x.restore();
       });
     }
+    function precipitates(region, path) {
+      const spacing = R / 8, random = rng(512);
+      const radius = spacing * Math.sqrt(region.fraction / Math.PI);
+      x.save(); path(); x.clip(); x.fillStyle = phaseFill(region.precipitate);
+      x.beginPath();
+      for (let row = -8; row <= 8; row++) for (let column = -8; column <= 8; column++) {
+        const px = cx + (column + 0.46 * (random() - 0.5)) * spacing;
+        const py = cy + (row + 0.46 * (random() - 0.5)) * spacing;
+        x.moveTo(px, py);
+        x.ellipse(px, py, radius * 1.35, radius / 1.35, random() * Math.PI, 0, 2 * Math.PI);
+      }
+      x.fill(); x.restore();
+    }
     function fillStyle(s, path) {
       if (s.lam) { x.save(); path(); x.clip(); stripes(s.lam[0], s.lam[1], s.lam[2]); x.restore(); return; }
       x.fillStyle = phaseFill(s.p); path(); x.fill();
+      if (s.fraction > 0) precipitates(s, path);
     }
     const whole = () => { x.beginPath(); x.rect(cx - R, cy - R, 2 * R, 2 * R); };
     fillStyle(desc.m, whole);
@@ -961,21 +986,22 @@
   const texPh = n => `\\mathrm{${n.replace(/[αβγδ]/g, c => GREEK[c]).replace(/[₀-₉]/g, c => '_' + (c.charCodeAt(0) - 0x2080))}}`;
   const pctT = v => (100 * v).toFixed(1) + '\\%';
   function reactionText(D, L) {
-    const n = k => nm(D, k), w = L.w.map(v => f1(v));
+    const n = k => nm(D, k), w = L.w.map(value => value.toFixed(D === CUPB && L.T === 326 ? 2 : 1));
     return L.kind === 'pe' ? `${n(L.p[0])} (${w[0]}) + ${n(L.p[1])} (${w[1]}) → ${n(L.p[2])} (${w[2]})` : `${n(L.p[0])} (${w[0]}) → ${n(L.p[1])} (${w[1]}) + ${n(L.p[2])} (${w[2]})`;
   }
 
   // Amounts as shown: worked from the rounded compositions on screen, so the table, the lever and a hand calculation agree
+  const compositionText = (state, value) => value.toFixed(state.digits ?? 1);
   function shownF(st, x) {
     if (st.kind !== 'two') return st.f;
-    const [a, b] = st.w.map(v => +f1(v)), x1 = +f1(x);
-    if (b - a < 0.05) return st.f;
+    const [a, b] = st.w.map(value => +compositionText(st, value)), x1 = +compositionText(st, x);
+    if (b <= a) return st.f;
     const q = Math.round(1000 * clamp((x1 - a) / (b - a), 0, 1)) / 1000; return [1 - q, q]; // rounded once, so the two add to 100.0%
   }
 
   // The reading as text: phases, compositions, amounts, lever arithmetic
   function readText(D, x, T, st, mic) {
-    const B = D.comp[1], wt = v => `${f1(v)} wt% ${B}`, N = k => nm(D, k);
+    const B = D.comp[1], wt = v => `${compositionText(st, v)} wt% ${B}`, N = k => nm(D, k);
     if (st.kind === 'out') return `<p>${tx('Outside the diagram.', '超出相圖範圍。')}</p>`;
     let near = '';
     if (st.near) near = `<p>${st.near === 'above' ? tx(`Just above the ${st.nl.T} °C ${KIND[st.nl.kind]()} line (+ΔT): read at the line itself.`, `剛好在 ${st.nl.T} °C ${KIND[st.nl.kind]()}線上方（+ΔT）：在線上讀。`) : tx(`Just below the ${st.nl.T} °C ${KIND[st.nl.kind]()} line (−ΔT): the reaction has finished.`, `剛好在 ${st.nl.T} °C ${KIND[st.nl.kind]()}線下方（−ΔT）：反應已經完成。`)}</p>`;
@@ -984,8 +1010,9 @@
       return `<h4>${tx(`On the ${KIND[L.kind]()} line, ${L.T} °C`, `在 ${L.T} °C 的${KIND[L.kind]()}線上`)}</h4><p>${tx('Three phases coexist, P = 3: ', '三相共存，P = 3：')}${TeX`F = C - P + 1 = 2 - 3 + 1 = 0`}${tx('. On cooling:', '。冷卻時：')}</p><p><b>${reactionText(D, L)}</b></p><p>${tx(`Numbers are wt% ${B}. The amounts change while the reaction runs; read them a little above (+ΔT) or below (−ΔT).`, `數字是 wt% ${B}。反應進行時各相的量一直在變；在稍上方（+ΔT）或稍下方（−ΔT）讀。`)}</p>`;
     }
     const H = k => N(k).replace(/[₀-₉]/g, c => `<sub>${c.charCodeAt(0) - 0x2080}</sub>`); // the heading font has no ₂
+    const fixed = D.comps?.some(compound => compound.p === st.p[0]);
     const head = st.kind === 'one'
-      ? `<h4>${tx('One phase: ', '單相：')}${H(st.p[0])} · F = 2</h4>`
+      ? `<h4>${tx('One phase: ', '單相：')}${H(st.p[0])} · ${fixed ? tx('Fixed composition', '固定成分') : 'F = 2'}</h4>`
       : `<h4>${tx('Two phases: ', '兩相：')}${H(st.p[0])} + ${H(st.p[1])} · F = 1</h4>`;
     const fr = shownF(st, x);
     let rows;
@@ -995,13 +1022,18 @@
     let lever = '';
     if (st.kind === 'two') {
       const [a, b] = st.w, s0 = N(st.p[0]), s1 = N(st.p[1]);
-      const A = f1(a), Bv = f1(b), X0 = f1(x), d = (p, q) => (+p - +q).toFixed(1);
+      const A = compositionText(st, a), Bv = compositionText(st, b), X0 = compositionText(st, x), d = (p, q) => compositionText(st, +p - +q);
       const line = (s, p, q, f) => `X_{${texPh(s)}} &= \\dfrac{${p} - ${q}}{${Bv} - ${A}} = \\dfrac{${d(p, q)}}{${d(Bv, A)}} = ${pctT(f)}`;
       lever = `<p>${tx(`Lever: each phase gets the arm on the far side, over the whole tie line (${A} to ${Bv}).`, `槓桿：每一相的比例 = 對側臂長 ÷ 連結線全長（${A} 到 ${Bv}）。`)}</p><div class="eq calc">${tex(`\\begin{aligned}${line(s0, Bv, X0, fr[0])} \\\\[10pt] ${line(s1, X0, A, fr[1])}\\end{aligned}`, true)}</div>`;
     }
     let micro = '';
     if (mic && mic.prim) micro = `<p>${tx('Microconstituents: ', '顯微組成：')}${tx('proeutectic', '初晶')} ${N(mic.prim[0])} ${pct(mic.prim[1])}${tx(', ', '，')}${tx('eutectic', '共晶組織')} ${pct(1 - mic.prim[1])}${tx('. ', '。')}${tx('These are read with the lever just above the eutectic line and do not change on further cooling.', '這兩個量用共晶線正上方的槓桿算，之後繼續冷卻也不會變。')}</p>`;
     else if (mic && mic.m.lam && !mic.b) micro = `<p>${tx('Microconstituent: 100% eutectic, fine layers of the two phases.', '顯微組成：100% 共晶組織，兩相細密交錯的層狀組織。')}</p>`;
+    const region = mic?.g?.fraction ? mic.g : mic?.m;
+    if (region?.fraction > 0.001) {
+      const phase = N(region.precipitate), matrix = N(region.p);
+      micro += `<p>${tx(`The fine particles show ${phase} precipitating from ${matrix} as solubility falls. The table includes all ${phase}.`, `固溶度隨降溫降低，${matrix} 內的細小顆粒是析出的 ${phase}。表格已把這些 ${phase} 算進去。`)}</p>`;
+    }
     return head + near + tbl + lever + micro;
   }
 
@@ -1022,7 +1054,7 @@
     }
     if (pre) seg(pre, v => { const p = D.pre[+v]; st.x = p.x; st.T = p.T; xS.value = st.x; TS.value = st.T; upd(); });
     function Ttxt() {
-      for (const L of D.inv) if (Math.abs(st.T - L.T) <= 1.01 && Math.abs(st.T - L.T) >= 0.26 && st.x >= L.x[0] && st.x <= L.x[1]) return `${L.T} °C ${st.T > L.T ? '+' : '−'} ΔT`;
+      for (const L of D.inv) if (Math.abs(st.T - L.T) <= 0.51 && Math.abs(st.T - L.T) >= 0.26 && st.x > L.x[0] && st.x < L.x[1]) return `${L.T} °C ${st.T > L.T ? '+' : '−'} ΔT`;
       return `${D.Tstep < 1 ? (+st.T.toFixed(1)) : Math.round(st.T)} °C`;
     }
     function paint(x, W, H) {
@@ -1052,7 +1084,7 @@
         x.font = MFONT(600, 10); x.textAlign = 'left';
         let previousEnd = box[0];
         s.p.forEach((key, index) => {
-          const label = `${D.ph[key].n} ${f1(s.w[index])}`, width = x.measureText(label).width;
+          const label = `${D.ph[key].n} ${compositionText(s, s.w[index])}`, width = x.measureText(label).width;
           const px = X(s.w[index]), left = clamp(index ? px + 5 : px - width - 5, box[0] + 3, box[2] - width - 3);
           const baseline = box[3] - 17 - (left < previousEnd ? 14 : 0);
           x.fillStyle = tint(PCOL(D.ph[key].c), T.ink, 0.3);
@@ -1084,6 +1116,11 @@
       const mic = microOf(D, st.x, st.T, s);
       x.font = FONT(600, 11); x.fillStyle = T.muted; x.textAlign = 'center'; if (2 * mc.R + 30 > x.measureText(tx('Microstructure (equilibrium)', '顯微組織（平衡）')).width) x.fillText(tx('Microstructure (equilibrium)', '顯微組織（平衡）'), mc.cx, mc.cy - mc.R - 10); else { x.fillText(tx('Microstructure', '顯微組織'), mc.cx, mc.cy - mc.R - 22); x.fillText(tx('(equilibrium)', '（平衡）'), mc.cx, mc.cy - mc.R - 8); }
       if (mic) drawMicro(x, mc.cx, mc.cy, mc.R, mic);
+      else if (s.kind === 'three') {
+        x.fillText(tx('Three phases', '三相共存'), mc.cx, mc.cy - 16);
+        x.fillText(s.p.map(key => D.ph[key].n).join(' + '), mc.cx, mc.cy);
+        x.fillText(tx('Try ±ΔT', '移到 ±ΔT 比較'), mc.cx, mc.cy + 19);
+      }
       cfg.extra && cfg.extra(x, map, box, s);
       paint.s = s; paint.mic = mic;
     }
@@ -1469,7 +1506,8 @@
       const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1, k = 4 * (j * n + i);
       if (u * u + v * v > 1) { d[k + 3] = 0; continue; }
       let d1 = 9, d2 = 9; for (const s of CSEED) { const q = Math.hypot(u - s[0], v - s[1]); if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; }
-      const rho = 2 * d1 / (d1 + d2), c = (d2 - d1) * n / 2 < 1.1 ? null : pix(rho, n * (d1 + d2) / 4);
+      const rho = 2 * d1 / (d1 + d2), boundary = (d2 - d1) * n / 2 < 1.1;
+      const c = boundary && !pix.liquid ? null : pix(rho, n * (d1 + d2) / 4, u, v, boundary);
       const col = c || pix.edge; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255;
     }
     const oc = document.createElement('canvas'); oc.width = n; oc.height = n; oc.getContext('2d').putImageData(img, 0, 0);
@@ -1592,8 +1630,15 @@
       x.textAlign = 'right'; plotText(x, tx('solidus', '固相線'), X(96), Y(1290));
       x.restore();
       const edge = rgbOf(tint(COL.corner, T.ink, 0.5)), red = rgbOf(T.hi);
-      const pix = (r, s) => (mf > 0 && r * r > 1 - mf ? red : layered(q => loc(q, h), r, s));
-      pix.edge = mf > 0 ? red : edge;
+      const coverage = mf > 0 ? Math.min(1, 0.14 + Math.sqrt(mf / 0.08)) : 0;
+      const pix = (radius, scale, horizontal, vertical, boundary) => {
+        const variation = 0.5 + 0.25 * (Math.sin(27 * horizontal + 12 * vertical) + Math.sin(35 * vertical - 9 * horizontal));
+        const depth = mf + Math.min(mf, 1 - mf) * (variation * 2 - 1);
+        if (mf >= 1 || (boundary ? variation > 1 - coverage : radius ** 2 > 1 - depth)) return red;
+        return boundary ? edge : layered(position => loc(position, h), radius, scale);
+      };
+      pix.liquid = mf > 0;
+      pix.edge = edge;
       paintGrains(x, mc.cx, mc.cy, mc.R, pix);
     }
     const draw = canvas2d($('#lq-cv'), paint);
@@ -1605,11 +1650,11 @@
       let rows = `<tr><th>${tx('Grain-edge composition', '晶粒邊緣成分')}</th><td class="num">${f1(lo)} wt% Ni</td></tr>`
         + `<tr><th>${tx('Onset of melting (local solidus)', '起熔溫度（邊緣固相線）')}</th><td class="num">${f1(Tlo)} °C</td></tr>`
         + `<tr><th>${tx('Liquid fraction', '液相比例')}</th><td class="num">${mf === 0 ? '0.0%' : mfTxt}</td></tr>`;
-      if (mf > 0 && mf < 1) rows += `<tr><th>${tx('Liquid-film composition', '晶界液膜成分')}</th><td class="num">${f1(xL)} wt% Ni (${f1(100 - xL)}% Cu)</td></tr>`;
+      if (mf > 0 && mf < 1) rows += `<tr><th>${tx('Liquid composition', '液相成分')}</th><td class="num">${f1(xL)} wt% Ni (${f1(100 - xL)}% Cu)</td></tr>`;
       let msg;
       if (mf === 0) msg = tx(`No melting: ${Tn} °C is below the lowest local solidus in the casting (${f1(Tlo)} °C), so no liquid film forms.`, `沒有熔化：${Tn} °C 低於鑄件最低的局部固相線（${f1(Tlo)} °C），不會產生晶界液膜。`);
       else if (mf >= 1) msg = tx(`Completely liquid: ${Tn} °C is above the liquidus everywhere in the casting (${f1(Thi)} °C).`, `完全熔化：${Tn} °C 已高於鑄件所有位置的液相線（${f1(Thi)} °C），整塊合金皆為液相。`);
-      else if (Tn < CORE.TS) msg = tx(`Premature liquation: ${Tn} °C is still below the alloy's equilibrium solidus (${f1(CORE.TS)} °C), yet the Cu-rich grain edges (local solidus ${f1(Tlo)} °C) have already formed ${mfTxt} Cu-rich liquid (${f1(xL)} wt% Ni) as a film along the boundaries.`, `提早局部熔化：雖然 ${Tn} °C 還低於合金的平衡固相線（${f1(CORE.TS)} °C），富 Cu 的晶粒邊緣（局部固相線 ${f1(Tlo)} °C）已先熔出 ${mfTxt} 的液相（${f1(xL)} wt% Ni）。晶界出現連續液膜後，鑄件失去結合強度。`);
+      else if (Tn < CORE.TS) msg = tx(`Below the alloy solidus (${f1(CORE.TS)} °C), Cu-rich edges have already produced ${mfTxt} liquid. A continuous film can weaken the casting.`, `雖然還低於合金的平衡固相線（${f1(CORE.TS)} °C），富 Cu 的晶粒邊緣已先熔出 ${mfTxt} 的液相。若液相連成薄膜，鑄件強度會下降。`);
       else if (h >= 0.99) msg = tx(`Overheated liquation (Fig. 8.11): the casting is homogenized, but ${Tn} °C exceeds the equilibrium solidus (${f1(CORE.TS)} °C). ${mfTxt} liquid nucleates along the grain boundaries with the Cu-rich liquidus composition (${f1(xL)} wt% Ni); on refreezing, Cu is rejected into the melted zone and leaves Cu-rich boundaries.`, `過熱局部熔化（圖 8.11）：鑄件雖已均質，但 ${Tn} °C 已超過平衡固相線（${f1(CORE.TS)} °C），沿晶界熔出 ${mfTxt} 的液膜。液膜成分落在液相線上（${f1(xL)} wt% Ni，富 Cu）；重新凝固時固相再把 Cu 排入熔融區，使晶界留下富 Cu 帶。`);
       else msg = tx(`Liquation: ${Tn} °C exceeds both the grain-edge solidus (${f1(Tlo)} °C) and the equilibrium solidus (${f1(CORE.TS)} °C). ${mfTxt} of the casting is Cu-rich liquid (${f1(xL)} wt% Ni) concentrated along the grain boundaries.`, `局部熔化：${Tn} °C 已超過晶界起熔點（${f1(Tlo)} °C）與平衡固相線（${f1(CORE.TS)} °C），鑄件熔出 ${mfTxt} 的富 Cu 液相（${f1(xL)} wt% Ni），在晶界形成連續液膜。`);
       info.innerHTML = `<table><tbody>${rows}</tbody></table><p>${msg}</p>`;
@@ -1637,8 +1682,8 @@
   function secMono() {
     const r = reader({ cv: '#mt-cv', x: '#mt-x', T: '#mt-T', info: '#mt-info', pre: '#mt-p', D: CUPB, more: (D, st, s) => {
       if (D !== MGNI) return '';
-      if (Math.abs(st.x - 82.8) < 0.4 && Math.abs(st.T - 1147) < 3) return `<p>${tx('MgNi₂ melts congruently here: the solid and the liquid have the same composition, the top of the dome.', 'MgNi₂ 在這裡一致熔融：固體與液體成分相同，就在圓頂的最高點。')}</p>`;
-      if (Math.abs(st.x - 54.6) < 0.4 && st.T > 760) return `<p>${tx('Above 760 °C there is no Mg₂Ni: it has decomposed into MgNi₂ + L, an incongruent melt.', '760 °C 以上已經沒有 Mg₂Ni：它分解成 MgNi₂ + L，不一致熔融。')}</p>`;
+      if (Math.abs(st.x - 82.8) < 1e-6 && Math.abs(st.T - 1147) < 3) return `<p>${tx('MgNi₂ melts congruently at 1147 °C. Solid and liquid have the same composition.', 'MgNi₂ 在 1147 °C 一致熔融，固體與液體成分相同。')}</p>`;
+      if (Math.abs(st.x - 54.6) < 1e-6 && st.T > 760 && s.kind === 'two') return `<p>${tx('On heating through 760 °C, Mg₂Ni decomposes into MgNi₂ + L.', '加熱越過 760 °C，Mg₂Ni 分解成 MgNi₂ + L，屬於不一致熔融。')}</p>`;
       return '';
     } });
     seg($('#mt-d'), v => r.setD(v === 'mgni' ? MGNI : CUPB));
@@ -1763,8 +1808,24 @@
     const xy = c => [c[0] * V[0][0] + c[1] * V[1][0] + c[2] * V[2][0], c[0] * V[0][1] + c[1] * V[1][1] + c[2] * V[2][1]];
     const z = t => (t - T0) / (T1 - T0) * Hh;
     // ternary eutectic: lowest point of the liquidus
-    let best = [1e9, null];
-    for (let i = 0; i <= 200; i++) for (let j = 0; i + j <= 200; j++) { const c = [i / 200, j / 200, 1 - (i + j) / 200], t = top(c)[0]; if (t < best[0]) best = [t, c]; }
+    const compositionAt = temp => Tm.map(melting => 1 - (Math.max(0, melting - temp) / k) ** (1 / p));
+    function liquidRegion(temp) {
+      const [maxA, maxB, maxC] = compositionAt(temp);
+      const triangle = [[0, 0], [1, 0], [0, 1]];
+      const polygon = clipHalf(clipHalf(clipHalf(triangle, -1, 0, maxA), 0, -1, maxB), 1, 1, maxC - 1);
+      const fraction = polygon.reduce((sum, point, index) => {
+        const next = polygon[(index + 1) % polygon.length];
+        return sum + point[0] * next[1] - point[1] * next[0];
+      }, 0);
+      return { fraction, corners: polygon.map(([first, second]) => [first, second, 1 - first - second]) };
+    }
+    let lower = T0, upper = Math.min(...Tm);
+    for (let iteration = 0; iteration < 48; iteration++) {
+      const mid = (lower + upper) / 2;
+      if (compositionAt(mid).reduce((sum, value) => sum + value, 0) < 1) lower = mid;
+      else upper = mid;
+    }
+    const cE = compositionAt(upper);
     const n = 64, verts = [], tris = [];
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) verts.push([i / n, j / n, (n - i - j) / n]);
     const id = (i, j) => { let s = 0; for (let q = 0; q < i; q++) s += n - q + 1; return s + j; };
@@ -1779,7 +1840,7 @@
         if (pts.length === 2) valleys.push(pts);
       });
     });
-    return { Tm, T0, T1, S, Hh, V, liqs, top, xy, z, TE: best[0], cE: best[1], verts, tris, valleys };
+    return { Tm, T0, T1, S, Hh, V, liqs, top, xy, z, TE: upper, cE, verts, tris, valleys, liquidRegion };
   })();
   const PRIM = () => [COL.corner, COL.face, COL.plane];
   function ternaryScene(v, o = {}) {
@@ -1812,8 +1873,12 @@
       plane.material.opacity = mode === 'sec' ? 0.95 : 0.5; plane.material.depthWrite = mode === 'sec';
       surf.visible = mode !== 'sec'; surf.material.opacity = 0.92;
       clearGroup(cont);
-      const f = TER.verts.map(vt => TER.top(vt)[0] - Ts), segs = [];
-      TER.tris.forEach(tr => { const pts = []; for (let e = 0; e < 3; e++) { const a = tr[e], b = tr[(e + 1) % 3]; if ((f[a] > 0) !== (f[b] > 0)) { const s = f[a] / (f[a] - f[b]); const p = TER.verts[a].map((vv, m) => vv + (TER.verts[b][m] - vv) * s); const [xx, yy] = TER.xy(p); pts.push(xx, yy, zz + 0.012); } } if (pts.length === 6) segs.push(...pts); });
+      const { corners } = TER.liquidRegion(Ts), segs = [];
+      corners.forEach((point, index) => {
+        const next = corners[(index + 1) % corners.length];
+        if (point.some((value, axis) => Math.abs(value) < 1e-9 && Math.abs(next[axis]) < 1e-9)) return;
+        segs.push(...TER.xy(point), zz + 0.012, ...TER.xy(next), zz + 0.012);
+      });
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
       cont.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: T.hi })));
       v.dirty = true;
@@ -1831,13 +1896,14 @@
     const Tsl = () => +S.value;
     function text() {
       const Ts = Tsl(); $('#tn-T-v').textContent = `${Math.round(Ts)} °C`;
-      const cnt = [0, 0, 0, 0]; let N = 0;
-      for (let i = 0; i <= 60; i++) for (let j = 0; i + j <= 60; j++) { const c = [i / 60, j / 60, 1 - (i + j) / 60], [tt, k] = TER.top(c); N++; if (tt > Ts) cnt[k]++; else cnt[3]++; }
-      const head = `<p>${tx(`A melts at ${TER.Tm[0]} °C, B at ${TER.Tm[1]} °C, C at ${TER.Tm[2]} °C; the ternary eutectic is at ${Math.round(TER.TE)} °C, ${Math.round(100 * TER.cE[0])}% A, ${Math.round(100 * TER.cE[1])}% B, ${Math.round(100 * TER.cE[2])}% C.`, `A 的熔點 ${TER.Tm[0]} °C、B ${TER.Tm[1]} °C、C ${TER.Tm[2]} °C；三元共晶在 ${Math.round(TER.TE)} °C，${Math.round(100 * TER.cE[0])}% A、${Math.round(100 * TER.cE[1])}% B、${Math.round(100 * TER.cE[2])}% C。`)}</p>`;
+      const { fraction } = TER.liquidRegion(Ts);
+      const area = fraction < 0.001 ? '&lt; 0.1%' : fraction > 0.999 ? '&gt; 99.9%' : pct(fraction);
+      const head = `<p>${tx(`A melts at ${TER.Tm[0]} °C, B at ${TER.Tm[1]} °C, C at ${TER.Tm[2]} °C; the ternary eutectic is at ${TER.TE.toFixed(1)} °C, ${Math.round(100 * TER.cE[0])}% A, ${Math.round(100 * TER.cE[1])}% B, ${Math.round(100 * TER.cE[2])}% C.`, `A 的熔點 ${TER.Tm[0]} °C、B ${TER.Tm[1]} °C、C ${TER.Tm[2]} °C；三元共晶在 ${TER.TE.toFixed(1)} °C，${Math.round(100 * TER.cE[0])}% A、${Math.round(100 * TER.cE[1])}% B、${Math.round(100 * TER.cE[2])}% C。`)}</p>`;
       let body;
-      if (Ts >= TER.Tm[0]) body = tx('Above every melting point: the whole slice is liquid.', '高於所有熔點：整個切片都是液體。');
+      if (Ts > TER.Tm[0]) body = tx('Above every melting point: the whole slice is liquid.', '高於所有熔點：整個切片都是液體。');
+      else if (Ts === TER.Tm[0]) body = tx('At the melting point of pure A, solid and liquid A can coexist at the A corner.', '剛好到達純 A 的熔點，在 A 頂點，固態 A 與液態 A 可以共存。');
       else if (Ts < TER.TE) body = tx('Below the ternary eutectic: every composition is solid, a mixture of A, B and C.', '低於三元共晶：所有成分都是固體，A、B、C 的混合。');
-      else body = tx(`At ${Math.round(Ts)} °C: ${pct(cnt[3] / N)} of the triangle is still liquid; A is freezing out over ${pct(cnt[0] / N)}, B over ${pct(cnt[1] / N)}, C over ${pct(cnt[2] / N)}. The red line is where this slice cuts the liquidus.`, `在 ${Math.round(Ts)} °C：三角形有 ${pct(cnt[3] / N)} 仍是液體；${pct(cnt[0] / N)} 的區域在析出 A，${pct(cnt[1] / N)} 析出 B，${pct(cnt[2] / N)} 析出 C。紅線是這個切片和液相面相交的地方。`);
+      else body = tx(`At ${Ts} °C the all-liquid region covers ${area} of the composition triangle. The red line traces the liquidus. Other colors identify the first solid to form on cooling.`, `在 ${Ts} °C，全液相區佔成分三角形的面積 ${area}。紅線是切片與液相面的交線，其他顏色標示冷卻時最先析出的固相。`);
       info.innerHTML = head + `<p>${body}</p>`;
     }
     if (GL) {
@@ -2009,7 +2075,9 @@
     seg($('#pp-scale'), value => { logarithmic = value === 'log'; drawSize(); });
     seg($('#pp-mode'), value => { factor = value === 'factor'; drawShape(); });
     function upd3() {
-      if (!mesh) return; const y = 10 ** +yS.value, a = Math.cbrt(1 / y), c = y * a, k = Math.min(1, 1.6 / Math.max(a, c));
+      if (!mesh) return;
+      const y = 10 ** +yS.value, a = Math.cbrt(1 / y), c = y * a;
+      const k = (0.56 + 0.56 * +sS.value / 100) / Math.max(1, Math.max(a, c) / 1.32);
       mesh.scale.set(a * k, a * k, c * k); ghost.scale.setScalar(k);
       clearGroup(ga);
       arrow(ga, V3(0, 0, 0), V3(a * k + 0.05, 0, 0), 0.018, T.ink); arrow(ga, V3(0, 0, 0), V3(0, 0, c * k + 0.05), 0.018, T.ink);
@@ -2018,27 +2086,30 @@
     }
     function text() {
       const y = 10 ** +yS.value, R = Rk(), yb = 10 ** best(R), rr = R / RC;
-      $('#pp-y-v').textContent = y.toFixed(y < 1 ? 2 : 1); $('#pp-s-v').textContent = +sS.value < 25 ? tx('small', '小') : +sS.value < 65 ? tx('medium', '中') : tx('large', '大');
+      $('#pp-y-v').textContent = y.toFixed(2);
+      $('#pp-s-v').textContent = `r = ${rN().toFixed(3)}`;
       $('#pp-e-v').textContent = (+eS.value).toFixed(1) + '%';
       const shape = q => (q < 0.7 ? tx('a flattened disc (plate)', '扁平的圓盤（片狀）') : q > 1.4 ? tx('an elongated needle', '細長的針') : tx('close to a sphere', '接近球形'));
       const Es = R * Ecurve(y), As = areaUnitV(y);
-      const result = tx(`Lowest total energy at c/a ≈ ${yb.toFixed(2)} (${shape(yb)}).`, `總能量最低時，c/a ≈ ${yb.toFixed(2)}，呈${shape(yb)}。`);
+      const result = tx(`Lowest energy in range at c/a ≈ ${yb.toFixed(2)} (${shape(yb)}).`, `範圍內總能量最低時，c/a ≈ ${yb.toFixed(2)}，呈${shape(yb)}。`);
       const explanation = R === 0 ? tx('Zero misfit leaves only interfacial energy. The sphere has the least area.', '零錯配時只剩界面能，球形的表面積最小。')
         : tx('For a sphere the two energies are equal at r / r<sub>crit</sub> = 1.', '球形的兩項能量在 r / r<sub>crit</sub> = 1 時相等。');
       info.innerHTML = `<table><tbody><tr><th>E(c/a)</th><td class="num">${Ecurve(y).toFixed(2)}</td></tr><tr><th>${tx('Strain share of ΔG', '應變能佔 ΔG')}</th><td class="num">${pct(Es / (Es + As))}</td></tr><tr><th>r / r<sub>crit</sub></th><td class="num">${R > 0 ? rr.toFixed(2) : '—'}</td></tr></tbody></table><p><b>${result}</b> ${explanation}</p>`;
     }
     // Jump to the minimum: ease the shape there over 0.6 s; touching a slider stops the move.
-    let tw = 0;
+    let tw = 0, followMinimum = false;
     const showEnergy = () => { factor = false; setSeg($('#pp-mode'), 'energy'); };
     seg($('#pp-demo'), value => {
       tw++;
       showEnergy();
-      yS.value = value === 'zero' ? -0.5 : 0;
       sS.value = value === 'small' ? 10 : 70;
       eS.value = value === 'zero' ? 0 : 1.5;
+      yS.value = best(Rk());
+      followMinimum = true;
       draw(); upd3(); text();
     });
     $('#pp-min').addEventListener('click', () => {
+      followMinimum = true;
       showEnergy();
       const y0 = +yS.value, y1 = best(Rk()), id = ++tw;
       if (REDUCED || Math.abs(y1 - y0) < 0.005) { yS.value = y1; draw(); upd3(); text(); return; }
@@ -2048,7 +2119,9 @@
     });
     [yS, sS, eS].forEach(slider => slider.addEventListener('input', () => {
       tw++;
-      if (slider !== yS) setSeg($('#pp-demo'), '');
+      setSeg($('#pp-demo'), '');
+      if (slider === yS) followMinimum = false;
+      else if (followMinimum) yS.value = best(Rk());
       draw(); upd3(); text();
     }));
     if (GL) {
@@ -2088,8 +2161,9 @@
       }
       // atoms in the open wedge: B inward from the liquid, A outward from α
       // Distance travelled = ∫ speed du, so slowing down never runs the atoms backwards.
-      // Fast cooling: speed 1 − 0.7·smooth(0.3, 0.6, u). Equilibrium: the atoms fade out as the α is used up.
-      const ph = 4.8 * (mode === 'fast' ? u - 0.7 * smoothInt(0.3, 0.6, u) : u), sc = mode === 'eq' ? 1 - smooth(0.84, 0.93, u) : 1, active = ra > 0.01 && sc > 0.02;
+      const ph = 4.8 * (mode === 'fast' ? u - smoothInt(0.3, 0.55, u) : u);
+      const sc = mode === 'eq' ? 1 - smooth(0.84, 0.93, u) : 1 - smooth(0.4, 0.55, u);
+      const active = ra > 0.01 && sc > 0.02;
       const put = (m, list, from, to) => { let n = 0; list.forEach(p => { if (!active) return; const q = (ph + p.o) % 1, r = lerp(from, to, q); m.put(n++, r * Math.sin(p.th) * Math.sin(p.ph), r * Math.cos(p.th), r * Math.sin(p.th) * Math.cos(p.ph), sc); }); m.done(n); };
       put(dB, PB, RL * 0.95, ra + 0.03); put(dA, PA, Math.max(ra * 0.7, 0.05), rb + 0.12);
       v.dirty = true;
