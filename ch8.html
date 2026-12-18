@@ -390,7 +390,7 @@ footer p{grid-column:2;max-width:56em}
 .seg.multi button{font-size:.8rem}
 </style>
 <header class="hero hc">
-  <nav class="course" aria-label="Chapters" data-ta="156"><span class="course-h" data-t="1">Materials Science and Engineering I</span><a href="ch1.html" data-t="2">Ch 1 · Introduction</a><a href="ch2.html" data-t="3">Ch 2 · Atoms and bonding</a><a href="index.html" data-t="4">Ch 3 · Crystal structures</a><a href="ch4.html" data-t="5">Ch 4 · Solidification and defects</a><a href="ch5.html" data-t="6">Ch 5 · Diffusion</a><a href="ch6.html" data-t="7">Ch 6 · Mechanical properties</a><a href="ch7.html" data-t="8">Ch 7 · Fracture, fatigue, creep</a><a href="ch8.html" aria-current="page" data-t="9">Ch 8 · Phase diagrams</a></nav>
+  <nav class="course" aria-label="Chapters" data-ta="160"><span class="course-h" data-t="1">Materials Science and Engineering I</span><a href="ch1.html" data-t="2">Ch 1 · Introduction</a><a href="ch2.html" data-t="3">Ch 2 · Atoms and bonding</a><a href="index.html" data-t="4">Ch 3 · Crystal structures</a><a href="ch4.html" data-t="5">Ch 4 · Solidification and defects</a><a href="ch5.html" data-t="6">Ch 5 · Diffusion</a><a href="ch6.html" data-t="7">Ch 6 · Mechanical properties</a><a href="ch7.html" data-t="8">Ch 7 · Fracture, fatigue, creep</a><a href="ch8.html" aria-current="page" data-t="9">Ch 8 · Phase diagrams</a></nav>
   <div class="hero-in">
     <div class="hero-text" data-t="10">      <h1>Phase Diagrams<br><span class="d">3D</span> Classroom</h1>
       <p class="lede">When two metals are melted together and cooled slowly, the alloy can end up as liquid, a single solid solution, or two phases coexisting, depending on temperature and composition. A phase diagram maps those equilibrium states. In any two-phase region, a horizontal tie line gives each phase's composition at its two ends, and the lever rule gives their fractions. This chapter starts with how cooling curves trace out a diagram, looks at the coring that appears when cooling is too fast for diffusion to keep up, and then covers the eutectic, peritectic, and monotectic reactions that make up more complex binary diagrams.</p>
@@ -414,7 +414,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
 </header>
 
-<nav class="toc" aria-label="Units" data-ta="157">
+<nav class="toc" aria-label="Units" data-ta="161">
   <div class="toc-in"><ol>
     <li><a href="#s1" data-t="13"><span>01</span>Phases and the phase rule</a></li>
     <li><a href="#s2" data-t="14"><span>02</span>Cooling curves</a></li>
@@ -425,7 +425,7 @@ footer p{grid-column:2;max-width:56em}
     <li><a href="#s7" data-t="19"><span>07</span>Monotectic · compounds</a></li>
     <li><a href="#s8" data-t="20"><span>08</span>Ternary diagrams</a></li>
     <li><a href="#s9" data-t="21"><span>09</span>Quiz</a></li>
-  </ol><div class="toc-tools"><div class="lang" role="group" aria-label="Language" data-ta="158"><button type="button" id="lang-zh" lang="zh-Hant" aria-pressed="false">中文</button><button type="button" id="lang-en" lang="en" aria-pressed="true">English</button></div><button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark mode" data-ta="159"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg></button></div></div>
+  </ol><div class="toc-tools"><div class="lang" role="group" aria-label="Language" data-ta="162"><button type="button" id="lang-zh" lang="zh-Hant" aria-pressed="false">中文</button><button type="button" id="lang-en" lang="en" aria-pressed="true">English</button></div><button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark mode" data-ta="163"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg></button></div></div>
 </nav>
 
 <main class="wrap">
@@ -437,12 +437,12 @@ footer p{grid-column:2;max-width:56em}
     <p>For a pure substance the two variables are temperature and pressure. Lines (<span class="term">phase boundaries</span>) separate the phases; on a line two phases coexist; at a <span class="term">triple point</span> three do. Where the lines and triple points sit is a characteristic of each material: water and iron have different ones. How many variables can you still change without changing the number of phases? <span class="term">Gibbs' phase rule</span> counts them:</p>
     <p class="eq big">\(P + F = C + 2\)</p>
     <p>P is the number of coexisting phases, C the number of components and F the <span class="term">degrees of freedom</span>. At the triple point of water P = 3 and C = 1, so \(F = C - P + 2 = 1 - 3 + 2 = 0\): it is an <span class="term">invariant point</span>, and nudging either T or P loses a phase. Metallurgists work at 1 atm, which uses up one freedom: the <span class="term">condensed phase rule</span> is P + F = C + 1.</p>
-    <p>Drag the red point. Try to land it on a line and on a triple point, and watch F drop.</p>
+    <p>Use the presets to reach a phase boundary or triple point, then nudge one slider. The water curves are approximate, with melting at 0 °C and boiling at 100 °C at 760 torr. The iron diagram is schematic.</p>
     <p class="note">Slides p. 3–7.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="pr-plot"><canvas id="pr-cv" role="img" aria-label="Phase diagram with a draggable state point; the number of phases and degrees of freedom update as it moves" data-ta="160"></canvas></div>
+      <div class="plot" id="pr-plot"><canvas id="pr-cv" role="img" aria-label="Phase diagram with a draggable state point; the number of phases and degrees of freedom update as it moves" data-ta="164"></canvas></div>
       <div class="legend" data-t="24">        <span><i class="sq" style="background:var(--c-body)"></i>Liquid</span>
         <span><i class="sq" style="background:var(--c-corner)"></i>Solid (α, ice)</span>
         <span><i class="sq" style="background:var(--c-face)"></i>Second solid (β, γ)</span>
@@ -456,17 +456,17 @@ footer p{grid-column:2;max-width:56em}
         <span class="ctl-label" data-t="25">Diagram</span>
         <div class="seg multi" id="pr-m">
           <button type="button" data-v="w" aria-pressed="true" data-t="26">Water (P–T)</button>
-          <button type="button" data-v="fe" data-t="27">Iron (P–T)</button>
-          <button type="button" data-v="bin" data-t="28">Binary A–B at 1 atm</button>
+          <button type="button" data-v="fe" data-t="27">Iron (schematic P–T)</button>
+          <button type="button" data-v="bin" data-t="28">A–B schematic at 1 atm</button>
         </div>
       </div>
       <div class="ctl">
         <span class="ctl-label"><span id="pr-a-l"></span> · <b id="pr-a-v"></b></span>
-        <input type="range" id="pr-a" min="0" max="1000" step="1" value="500" aria-label="Horizontal axis" data-ta="161">
+        <input type="range" id="pr-a" min="0" max="1000" step="1" value="500" aria-label="Horizontal axis" data-ta="165">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span id="pr-b-l"></span> · <b id="pr-b-v"></b></span>
-        <input type="range" id="pr-b" min="0" max="1000" step="1" value="500" aria-label="Vertical axis" data-ta="162">
+        <input type="range" id="pr-b" min="0" max="1000" step="1" value="500" aria-label="Vertical axis" data-ta="166">
       </div>
       <div class="ctl">
         <span class="ctl-label" data-t="29">Jump to</span>
@@ -478,8 +478,8 @@ footer p{grid-column:2;max-width:56em}
   <div class="key" data-t="30"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>A phase differs from its neighbours in state, crystal structure or composition. A phase diagram shows the phases present, the solubility limits, the freezing range and where new phases form.</li>
-      <li>F = C − P + 2, or C − P + 1 at fixed pressure. Inside a region F is largest; on a line it drops by one; at a triple or eutectic point F = 0.</li>
-      <li>An invariant point fixes everything: temperature, pressure and the composition of every phase.</li>
+      <li>F = C − P + 2, or C − P + 1 at fixed pressure. Pure A and pure B each have C = 1. At fixed pressure, F = 1 in a single phase and F = 0 at melting.</li>
+      <li>At an invariant equilibrium, temperature, pressure and phase compositions are fixed. Phase fractions can vary.</li>
     </ul>
   </div>
 </section>
@@ -495,7 +495,7 @@ footer p{grid-column:2;max-width:56em}
   <div class="lab wide">
     <div class="stage-col">
       <div class="stage" id="v-cool"></div>
-      <div class="plot" id="cc-plot"><canvas id="cc-cv" role="img" aria-label="Cooling curves of Cu–Ni alloys and the phase diagram built from their bends" data-ta="163"></canvas></div>
+      <div class="plot" id="cc-plot"><canvas id="cc-cv" role="img" aria-label="Cooling curves of Cu–Ni alloys and the phase diagram built from their bends" data-ta="167"></canvas></div>
       <div class="legend" data-t="33">        <span><i class="sq" style="background:var(--c-body)"></i>Liquid</span>
         <span><i class="sq" style="background:var(--c-corner)"></i>Solid α</span>
         <span><i class="sq" style="background:var(--c-metal)"></i>Crucible, thermocouple</span>
@@ -516,7 +516,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="ctl">
         <span class="ctl-label" data-t="40">Animation</span>
         <button type="button" class="btn" id="cc-play"></button>
-        <input type="range" id="cc-u" min="0" max="1000" step="1" value="0" aria-label="Cooling timeline" data-ta="164">
+        <input type="range" id="cc-u" min="0" max="1000" step="1" value="0" aria-label="Cooling timeline" data-ta="168">
       </div>
       <div class="readout" id="cc-info"></div>
     </div>
@@ -527,7 +527,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="dsc-plot"><canvas id="dsc-cv" role="img" aria-label="DSC cell with sample and reference pans, and the heat-flow trace with glass transition, crystallization and melting" data-ta="165"></canvas></div>
+      <div class="plot" id="dsc-plot"><canvas id="dsc-cv" role="img" aria-label="DSC cell with sample and reference pans, and the heat-flow trace with glass transition, crystallization and melting" data-ta="169"></canvas></div>
       <div class="legend" data-t="43">        <span><i class="sq" style="background:var(--c-corner)"></i>Reference pan</span>
         <span><i class="sq" style="background:var(--c-body)"></i>Sample pan · heat flow</span>
         <span><i style="background:var(--hi)"></i>Furnace temperature now</span>
@@ -536,7 +536,7 @@ footer p{grid-column:2;max-width:56em}
     <div class="panel">
       <div class="ctl">
         <span class="ctl-label"><span data-t="44">Furnace temperature</span> · <b id="dsc-T-v"></b></span>
-        <input type="range" id="dsc-T" min="40" max="290" step="1" value="140" aria-label="Furnace temperature" data-ta="166">
+        <input type="range" id="dsc-T" min="40" max="290" step="1" value="140" aria-label="Furnace temperature" data-ta="170">
       </div>
       <div class="readout" id="dsc-info"></div>
     </div>
@@ -561,20 +561,20 @@ footer p{grid-column:2;max-width:56em}
       <dt>How much?</dt><dd>The <span class="term">lever rule</span>. Put the fulcrum at w<sub>0</sub>: each phase's fraction is the length of the arm on the <i>opposite</i> side, divided by the whole tie line. A phase with a small fraction sits at the end of the long arm.</dd>
     </dl>
     <p>Drag the point, or move the sliders. Problem 10: 70 wt% Ni at 1350 °C.</p>
-    <p class="note">Slides p. 9, 11 and 14–16.</p>
+    <p class="note">Slides pp. 9, 11 and 14–16. The binary diagrams interpolate between readings from the slides. A ±ΔT example uses the limiting compositions just above or below the reaction. The sliders use the specified temperature.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="cn-plot"><canvas id="cn-cv" role="img" aria-label="Cu–Ni phase diagram with a draggable point, its tie line, the lever and the microstructure" data-ta="167"></canvas></div>
+      <div class="plot" id="cn-plot"><canvas id="cn-cv" role="img" aria-label="Cu–Ni phase diagram with a draggable point, its tie line, the lever and the microstructure" data-ta="171"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
         <span class="ctl-label"><span data-t="48">Alloy composition w<sub>0</sub></span> · <b id="cn-x-v"></b></span>
-        <input type="range" id="cn-x" min="0" max="100" step="0.1" value="70" aria-label="Alloy composition" data-ta="168">
+        <input type="range" id="cn-x" min="0" max="100" step="0.1" value="70" aria-label="Alloy composition" data-ta="172">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="49">Temperature</span> · <b id="cn-T-v"></b></span>
-        <input type="range" id="cn-T" min="1000" max="1500" step="0.5" value="1350" aria-label="Temperature" data-ta="169">
+        <input type="range" id="cn-T" min="1000" max="1500" step="0.5" value="1350" aria-label="Temperature" data-ta="173">
       </div>
       <div class="ctl">
         <span class="ctl-label" data-t="50">Examples</span>
@@ -610,7 +610,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="hr-plot"><canvas id="hr-cv" role="img" aria-label="Grid of element pairs coloured by whether they pass the size and crystal-structure rules" data-ta="170"></canvas></div>
+      <div class="plot" id="hr-plot"><canvas id="hr-cv" role="img" aria-label="Grid of element pairs coloured by whether they pass the size and crystal-structure rules" data-ta="174"></canvas></div>
       <div class="legend" data-t="57">        <span><i class="sq" style="background:var(--c-corner)"></i>Passes both rules</span>
         <span><i class="sq" style="background:var(--c-body)"></i>Same structure, size off</span>
         <span><i class="sq" style="background:var(--muted)"></i>Different structure</span>
@@ -639,7 +639,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="ne-plot"><canvas id="ne-cv" role="img" aria-label="Cu–Ni diagram with the equilibrium and non-equilibrium solidus, beside grains growing with or without coring" data-ta="171"></canvas></div>
+      <div class="plot" id="ne-plot"><canvas id="ne-cv" role="img" aria-label="Cu–Ni diagram with the equilibrium and non-equilibrium solidus, beside grains growing with or without coring" data-ta="175"></canvas></div>
       <div class="legend" data-t="61">        <span><i class="sq" style="background:var(--c-body)"></i>Liquid</span>
         <span><i class="sq" style="background:linear-gradient(90deg, color-mix(in srgb, var(--c-corner) 65%, #0E1E5A), color-mix(in srgb, var(--c-corner) 28%, #fff))"></i>Ni-rich α (dark) → Cu-rich α (pale)</span>
         <span><i style="background:var(--hi)"></i>Now · non-equilibrium solidus</span>
@@ -655,7 +655,7 @@ footer p{grid-column:2;max-width:56em}
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="65">Temperature</span> · <b id="ne-T-v"></b></span>
-        <input type="range" id="ne-T" min="1260" max="1420" step="1" value="1320" aria-label="Temperature" data-ta="172">
+        <input type="range" id="ne-T" min="1260" max="1420" step="1" value="1320" aria-label="Temperature" data-ta="176">
       </div>
       <div class="readout" id="ne-info"></div>
     </div>
@@ -668,7 +668,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="lq-plot"><canvas id="lq-cv" role="img" aria-label="A cored casting being homogenized and reheated; grain boundaries form a Cu-rich liquid film when the temperature passes the local solidus" data-ta="173"></canvas></div>
+      <div class="plot" id="lq-plot"><canvas id="lq-cv" role="img" aria-label="A cored casting being homogenized and reheated; grain boundaries form a Cu-rich liquid film when the temperature passes the local solidus" data-ta="177"></canvas></div>
       <div class="legend" data-t="68">        <span><i class="sq" style="background:var(--c-corner)"></i>α, shaded by Ni content</span>
         <span><i class="sq" style="background:var(--hi)"></i>Liquid film (liquation)</span>
         <span><i style="background:var(--muted)"></i>Solid–liquid range of the casting</span>
@@ -677,11 +677,11 @@ footer p{grid-column:2;max-width:56em}
     <div class="panel">
       <div class="ctl">
         <span class="ctl-label"><span data-t="69">Homogenization done</span> · <b id="lq-h-v"></b></span>
-        <input type="range" id="lq-h" min="0" max="100" step="1" value="0" aria-label="Homogenization progress" data-ta="174">
+        <input type="range" id="lq-h" min="0" max="100" step="1" value="0" aria-label="Homogenization progress" data-ta="178">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="70">Reheat to</span> · <b id="lq-T-v"></b></span>
-        <input type="range" id="lq-T" min="1240" max="1385" step="1" value="1310" aria-label="Reheat temperature" data-ta="175">
+        <input type="range" id="lq-T" min="1240" max="1385" step="1" value="1310" aria-label="Reheat temperature" data-ta="179">
       </div>
       <div class="readout" id="lq-info"></div>
     </div>
@@ -706,16 +706,16 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="ps-plot"><canvas id="ps-cv" role="img" aria-label="Pb–Sn eutectic diagram with a draggable point, tie line, lever and microstructure" data-ta="176"></canvas></div>
+      <div class="plot" id="ps-plot"><canvas id="ps-cv" role="img" aria-label="Pb–Sn eutectic diagram with a draggable point, tie line, lever and microstructure" data-ta="180"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
         <span class="ctl-label"><span data-t="74">Alloy composition</span> · <b id="ps-x-v"></b></span>
-        <input type="range" id="ps-x" min="0" max="100" step="0.1" value="40" aria-label="Alloy composition" data-ta="177">
+        <input type="range" id="ps-x" min="0" max="100" step="0.1" value="40" aria-label="Alloy composition" data-ta="181">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="75">Temperature</span> · <b id="ps-T-v"></b></span>
-        <input type="range" id="ps-T" min="0" max="350" step="0.5" value="230" aria-label="Temperature" data-ta="178">
+        <input type="range" id="ps-T" min="0" max="350" step="0.5" value="230" aria-label="Temperature" data-ta="182">
       </div>
       <div class="ctl">
         <span class="ctl-label" data-t="76">Examples</span>
@@ -747,7 +747,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="ctl">
         <span class="ctl-label" data-t="85">Animation</span>
         <button type="button" class="btn" id="eu-play"></button>
-        <input type="range" id="eu-u" min="0" max="1000" step="1" value="0" aria-label="Eutectic growth timeline" data-ta="179">
+        <input type="range" id="eu-u" min="0" max="1000" step="1" value="0" aria-label="Eutectic growth timeline" data-ta="183">
       </div>
       <div class="readout" id="eu-info"></div>
     </div>
@@ -773,12 +773,12 @@ footer p{grid-column:2;max-width:56em}
         <button type="button" data-v="linear" aria-pressed="true" data-t="88">Linear</button>
         <button type="button" data-v="log" aria-pressed="false" data-t="89">Log–log</button>
       </div>
-      <div class="plot" id="pp-plot"><canvas id="pp-cv" role="img" aria-label="Energy versus sphere radius" data-ta="180"></canvas></div>
+      <div class="plot" id="pp-plot"><canvas id="pp-cv" role="img" aria-label="Energy versus sphere radius" data-ta="184"></canvas></div>
       <div class="seg" id="pp-mode">
         <button type="button" data-v="factor" aria-pressed="false" data-t="90">Shape factor · 26</button>
         <button type="button" data-v="energy" aria-pressed="true" data-t="91">Energy · 27</button>
       </div>
-      <div class="plot"><canvas id="pp-shape" role="img" aria-label="Shape factor or energies at fixed volume versus aspect ratio" data-ta="181"></canvas></div>
+      <div class="plot"><canvas id="pp-shape" role="img" aria-label="Shape factor or energies at fixed volume versus aspect ratio" data-ta="185"></canvas></div>
     </div>
     <div class="panel" id="pp-controls">
       <div class="seg" id="pp-demo">
@@ -788,15 +788,15 @@ footer p{grid-column:2;max-width:56em}
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="95">Shape c/a</span> · <b id="pp-y-v"></b></span>
-        <input type="range" id="pp-y" min="-1.3" max="1.3" step="0.005" value="0" aria-label="Aspect ratio c over a, logarithmic" data-ta="182">
+        <input type="range" id="pp-y" min="-1.3" max="1.3" step="0.005" value="0" aria-label="Aspect ratio c over a, logarithmic" data-ta="186">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="96">Particle size</span> · <b id="pp-s-v"></b></span>
-        <input type="range" id="pp-s" min="0" max="100" step="1" value="20" aria-label="Particle size" data-ta="183">
+        <input type="range" id="pp-s" min="0" max="100" step="1" value="20" aria-label="Particle size" data-ta="187">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="97">Misfit ε = (a<sub>p</sub> − a<sub>m</sub>)/a<sub>m</sub></span> · <b id="pp-e-v"></b></span>
-        <input type="range" id="pp-e" min="0" max="3" step="0.1" value="1.5" aria-label="Misfit strain in percent" data-ta="184">
+        <input type="range" id="pp-e" min="0" max="3" step="0.1" value="1.5" aria-label="Misfit strain in percent" data-ta="188">
       </div>
       <div class="ctl">
         <button type="button" class="btn" id="pp-min" data-t="98">Go to the lowest energy</button>
@@ -824,7 +824,7 @@ footer p{grid-column:2;max-width:56em}
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="pt-plot"><canvas id="pt-cv" role="img" aria-label="Peritectic phase diagram with a draggable point, tie line, lever and microstructure" data-ta="185"></canvas></div>
+      <div class="plot" id="pt-plot"><canvas id="pt-cv" role="img" aria-label="Peritectic phase diagram with a draggable point, tie line, lever and microstructure" data-ta="189"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
@@ -836,11 +836,11 @@ footer p{grid-column:2;max-width:56em}
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="105">Alloy composition</span> · <b id="pt-x-v"></b></span>
-        <input type="range" id="pt-x" min="0" max="100" step="0.1" value="42.4" aria-label="Alloy composition" data-ta="186">
+        <input type="range" id="pt-x" min="0" max="100" step="0.1" value="42.4" aria-label="Alloy composition" data-ta="190">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="106">Temperature</span> · <b id="pt-T-v"></b></span>
-        <input type="range" id="pt-T" min="400" max="1900" step="0.5" value="1400" aria-label="Temperature" data-ta="187">
+        <input type="range" id="pt-T" min="400" max="1900" step="0.5" value="1400" aria-label="Temperature" data-ta="191">
       </div>
       <div class="ctl">
         <span class="ctl-label" data-t="107">Examples</span>
@@ -874,7 +874,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="ctl">
         <span class="ctl-label" data-t="114">Animation</span>
         <button type="button" class="btn" id="en-play"></button>
-        <input type="range" id="en-u" min="0" max="1000" step="1" value="0" aria-label="Peritectic reaction timeline" data-ta="188">
+        <input type="range" id="en-u" min="0" max="1000" step="1" value="0" aria-label="Peritectic reaction timeline" data-ta="192">
       </div>
       <div class="readout" id="en-info"></div>
     </div>
@@ -890,14 +890,14 @@ footer p{grid-column:2;max-width:56em}
 
 <!-- ======================= 07 ======================= -->
 <section class="unit" id="s7">
-  <header class="unit-head" data-t="116"><p class="unit-no">07</p><h2>Monotectic, the five invariant reactions and intermetallic compounds</h2><p class="unit-tag">L₁ → α + L₂ · Mg₂Ni melts incongruently, MgNi₂ congruently</p></header>
-  <div class="prose" data-t="117">    <p>Some liquids do not mix. Above about 36 wt% Pb, liquid copper and liquid lead separate like oil and water, under a dome that peaks at 991 °C and 63% Pb. In a <span class="term">monotectic</span> reaction one liquid turns into a solid and a second liquid: at 955 °C, L₁ (36% Pb) → α (Cu) + L₂ (87% Pb). The α comes out as Cu-rich islands in what will become lead.</p>
+  <header class="unit-head" data-t="116"><p class="unit-no">07</p><h2>Monotectic, invariant reactions and intermetallic compounds</h2><p class="unit-tag">L₁ → α + L₂ · Mg₂Ni melts incongruently, MgNi₂ congruently</p></header>
+  <div class="prose" data-t="117">    <p>Two liquids coexist inside the dome between 955 and 991 °C. The dome peaks at 63 wt% Pb. On cooling through 955 °C the <span class="term">monotectic</span> reaction converts L₁ (36% Pb) into α (Cu) and L₂ (87% Pb).</p>
     <p>Between the two ends some systems form <span class="term">intermediate phases</span>. If one has a fixed composition, it appears as a vertical line: an <span class="term">intermetallic compound</span> (stoichiometric). In Mg–Ni, MgNi₂ melts <span class="term">congruently</span>: at 1147 °C the solid turns into a liquid of the same composition, and the diagram peaks there as if MgNi₂ were a pure metal. Mg₂Ni melts <span class="term">incongruently</span>: at 760 °C it falls apart into a different solid and a liquid, Mg₂Ni → MgNi₂ + L. Read on cooling, that is a peritectic.</p>
     <p class="note">Slides p. 32 and 35 (Exercise Problems 20 and 32).</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="mt-plot"><canvas id="mt-cv" role="img" aria-label="Monotectic Cu–Pb or Mg–Ni phase diagram with a draggable point, tie line, lever and microstructure" data-ta="189"></canvas></div>
+      <div class="plot" id="mt-plot"><canvas id="mt-cv" role="img" aria-label="Monotectic Cu–Pb or Mg–Ni phase diagram with a draggable point, tie line, lever and microstructure" data-ta="193"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
@@ -909,11 +909,11 @@ footer p{grid-column:2;max-width:56em}
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="121">Alloy composition</span> · <b id="mt-x-v"></b></span>
-        <input type="range" id="mt-x" min="0" max="100" step="0.1" value="70" aria-label="Alloy composition" data-ta="190">
+        <input type="range" id="mt-x" min="0" max="100" step="0.1" value="70" aria-label="Alloy composition" data-ta="194">
       </div>
       <div class="ctl">
         <span class="ctl-label"><span data-t="122">Temperature</span> · <b id="mt-T-v"></b></span>
-        <input type="range" id="mt-T" min="200" max="1100" step="0.5" value="955.5" aria-label="Temperature" data-ta="191">
+        <input type="range" id="mt-T" min="200" max="1100" step="0.5" value="955.5" aria-label="Temperature" data-ta="195">
       </div>
       <div class="ctl">
         <span class="ctl-label" data-t="123">Examples</span>
@@ -922,7 +922,7 @@ footer p{grid-column:2;max-width:56em}
       <div class="readout" id="mt-info"></div>
     </div>
   </div>
-  <h3 data-t="124"><span class="h3-no">7-1</span><span>The five three-phase invariant reactions</span></h3>
+  <h3 data-t="124"><span class="h3-no">7-1</span><span>Six three-phase invariant reactions</span></h3>
   <div class="prose" data-t="125">    <p>Every binary diagram is built from a few shapes. At each one, three phases meet on a horizontal line and F = 0. Read the shape: a V pointing down onto the line (two phases above, one splitting) means one phase decomposes into two on cooling; a Λ pointing up from the line means two phases combine into one. Names ending in <i>-ic</i> involve a liquid; <i>-oid</i> is the same shape with only solids.</p>
     <p>Real diagrams look crowded but are made of the same pieces. Cu–Zn on slide p. 11 steps down from Cu to Zn through five peritectics (903, 835, 700, 598 and 424 °C) with a eutectoid at 558 °C; Al–Cu has a eutectic at 548.2 °C between the Al solid solution and θ.</p>
     <p class="note">Slides p. 11 and 33–34 (Table 8.1).</p>
@@ -935,12 +935,13 @@ footer p{grid-column:2;max-width:56em}
         <tr><td>Peritectic</td><td>α + L → β</td><td>solid and liquid join into β below</td></tr>
         <tr><td>Peritectoid</td><td>α + β → γ</td><td>two solids join into γ below</td></tr>
         <tr><td>Monotectic</td><td>L₁ → α + L₂</td><td>one liquid gives a solid and a second liquid</td></tr>
+        <tr><td>Monotectoid</td><td>S₁ → S₂ + S₃</td><td>solid-state counterpart of the monotectic</td></tr>
       </tbody>
     </table>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="iv-plot"><canvas id="iv-cv" role="img" aria-label="The local shape of each three-phase invariant reaction on a phase diagram" data-ta="192"></canvas></div>
+      <div class="plot" id="iv-plot"><canvas id="iv-cv" role="img" aria-label="The local shape of each three-phase invariant reaction on a phase diagram" data-ta="196"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
@@ -970,14 +971,20 @@ footer p{grid-column:2;max-width:56em}
 <!-- ======================= 08 ======================= -->
 <section class="unit" id="s8">
   <header class="unit-head" data-t="135"><p class="unit-no">08</p><h2>Ternary phase diagrams</h2><p class="unit-tag">composition on an equilateral triangle · temperature upward · slice it to read</p></header>
-  <div class="prose" data-t="136">    <p>With three components, composition needs two numbers (the third is what is left to 100%), so it lives on an equilateral triangle, and temperature becomes the height of a prism. Each binary diagram stands on one side face. The liquidus becomes a set of curved surfaces, one sloping down from each corner; two surfaces meet in a valley (a binary eutectic carried into the triangle), and three valleys meet at the ternary eutectic, the lowest point where liquid can exist.</p>
-    <p>A 3D diagram is hard to read on paper, so it is cut. An <span class="term">isothermal section</span> is a horizontal slice at one temperature: it shows which compositions are liquid, which have started to freeze, and what solid is forming. Move the slice down through the prism.</p>
-    <p class="note">Slide p. 37. The model is a simple ternary eutectic with three pure solids, not the slide's α–β system.</p>
+  <div class="prose" data-t="136">    <p>The triangle gives composition, height gives temperature. On cooling, the first solid appears at the liquidus and the last liquid disappears at the solidus. Below it, crossing a solvus takes a single solid solution into the α + β field.</p>
+    <p class="mine">The slide shows two terminal solid solutions, α along A–C and β near B. This sketch assumes linear boundaries within each isothermal section and an illustrative temperature scale T*. The comparison model assumes three pure solids and invented melting points. Three valleys meet at one ternary eutectic where L, A, B and C coexist.</p>
+    <p class="note">Slide p. 37 · α–β system.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
       <div class="stage" id="v-tern"></div>
-      <div class="legend" data-t="137">        <span><i class="sq" style="background:var(--c-corner)"></i>A primary (A freezes first)</span>
+      <div class="legend" id="tn-ab-key" data-t="137">        <span><i style="background:var(--c-body)"></i>Liquidus · L</span>
+        <span><i style="background:var(--c-corner)"></i>α solidus · α</span>
+        <span><i style="background:var(--c-face)"></i>β solidus · β</span>
+        <span><i style="background:var(--c-plane)"></i>Solvus · α + β</span>
+        <span><i style="background:var(--hi)"></i>L + α + β</span>
+      </div>
+      <div class="legend" id="tn-eut-key" style="display:none" data-t="138">        <span><i class="sq" style="background:var(--c-corner)"></i>A primary (A freezes first)</span>
         <span><i class="sq" style="background:var(--c-face)"></i>B primary</span>
         <span><i class="sq" style="background:var(--c-plane)"></i>C primary</span>
         <span><i class="sq" style="background:var(--c-body)"></i>Still liquid at the slice</span>
@@ -986,51 +993,58 @@ footer p{grid-column:2;max-width:56em}
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label"><span data-t="138">Isothermal slice</span> · <b id="tn-T-v"></b></span>
-        <input type="range" id="tn-T" min="0" max="1000" step="1" value="560" aria-label="Isothermal slice temperature" data-ta="193">
+        <span class="ctl-label" data-t="139">Teaching model</span>
+        <div class="seg multi" id="tn-model">
+          <button type="button" data-v="ab" aria-pressed="true" data-t="140">α–β · p. 37</button>
+          <button type="button" data-v="eut" aria-pressed="false" data-t="141">Ternary eutectic</button>
+        </div>
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="139">Show</span>
+        <span class="ctl-label"><span data-t="142">Isothermal slice</span> · <b id="tn-T-v"></b></span>
+        <input type="range" id="tn-T" min="0" max="1000" step="1" value="460" aria-label="Isothermal slice temperature" data-ta="197">
+      </div>
+      <div class="ctl">
+        <span class="ctl-label" data-t="143">Show</span>
         <div class="seg multi" id="tn-m">
-          <button type="button" data-v="surf" aria-pressed="true" data-t="140">Liquidus surfaces</button>
-          <button type="button" data-v="sec" data-t="141">Isothermal section only</button>
+          <button type="button" data-v="surf" aria-pressed="true" data-t="144">3D surfaces + slice</button>
+          <button type="button" data-v="sec" data-t="145">Isothermal section only</button>
         </div>
       </div>
       <div class="readout" id="tn-info"></div>
     </div>
   </div>
-  <h3 data-t="142"><span class="h3-no">8-1</span><span>Reading a composition on the triangle</span></h3>
-  <div class="prose" data-t="143">    <p>Each corner is a pure metal (100%); the side opposite it is 0% of that metal. To read how much A a point holds, go along the perpendicular from corner A to the opposite side and see how far up it the point sits: the grid lines parallel to that side are the 10%, 20%, … marks. Do the same for B and C; the three always add to 100%. Problem 8.9 marks x = 40% A, 40% B, 20% C and y = 20% A, 30% B, 50% C. An isothermal section such as Fe–Cr–Ni at 650 °C is read on the same grid, with phase fields drawn on top.</p>
+  <h3 data-t="146"><span class="h3-no">8-1</span><span>Reading a composition on the triangle</span></h3>
+  <div class="prose" data-t="147">    <p>Each corner is a pure metal (100%); the side opposite it is 0% of that metal. To read how much A a point holds, go along the perpendicular from corner A to the opposite side and see how far up it the point sits: the grid lines parallel to that side are the 10%, 20%, … marks. Do the same for B and C; the three always add to 100%. Problem 8.9 marks x = 40% A, 40% B, 20% C and y = 20% A, 30% B, 50% C. An isothermal section such as Fe–Cr–Ni at 650 °C is read on the same grid, with phase fields drawn on top.</p>
     <p class="note">Slides p. 38–39.</p>
   </div>
   <div class="lab wide">
     <div class="stage-col">
-      <div class="plot" id="tr-plot"><canvas id="tr-cv" role="img" aria-label="Composition triangle with a draggable point and the three perpendiculars that read its composition" data-ta="194"></canvas></div>
+      <div class="plot" id="tr-plot"><canvas id="tr-cv" role="img" aria-label="Composition triangle with a draggable point and the three perpendiculars that read its composition" data-ta="198"></canvas></div>
     </div>
     <div class="panel">
       <div class="ctl">
-        <span class="ctl-label"><span data-t="144">A</span> · <b id="tr-a-v"></b></span>
-        <input type="range" id="tr-a" min="0" max="100" step="1" value="40" aria-label="Percent A" data-ta="195">
+        <span class="ctl-label"><span data-t="148">A</span> · <b id="tr-a-v"></b></span>
+        <input type="range" id="tr-a" min="0" max="100" step="1" value="40" aria-label="Percent A" data-ta="199">
       </div>
       <div class="ctl">
-        <span class="ctl-label"><span data-t="145">B</span> · <b id="tr-b-v"></b></span>
-        <input type="range" id="tr-b" min="0" max="100" step="1" value="40" aria-label="Percent B" data-ta="196">
+        <span class="ctl-label"><span data-t="149">B</span> · <b id="tr-b-v"></b></span>
+        <input type="range" id="tr-b" min="0" max="100" step="1" value="40" aria-label="Percent B" data-ta="200">
       </div>
       <div class="ctl">
-        <span class="ctl-label" data-t="146">Problem 8.9</span>
+        <span class="ctl-label" data-t="150">Problem 8.9</span>
         <div class="seg multi" id="tr-p">
-          <button type="button" data-v="x" aria-pressed="true" data-t="147">Point x</button>
-          <button type="button" data-v="y" data-t="148">Point y</button>
+          <button type="button" data-v="x" aria-pressed="true" data-t="151">Point x</button>
+          <button type="button" data-v="y" data-t="152">Point y</button>
         </div>
       </div>
       <div class="readout" id="tr-info"></div>
     </div>
   </div>
-  <h3 data-t="149"><span class="h3-no">8-2</span><span>One method for every diagram</span></h3>
-  <div class="cards wide" data-t="150">    <article class="card">
+  <h3 data-t="153"><span class="h3-no">8-2</span><span>One method for every diagram</span></h3>
+  <div class="cards wide" data-t="154">    <article class="card">
       <p class="card-no">COUNT</p>
       <h4>F = C − P + 1</h4>
-      <p>Single-phase field: F = 2, change T and composition freely. Two-phase field: F = 1, pick T and the compositions are fixed by the tie line. Three-phase line: F = 0, nothing is free.</p>
+      <p>At fixed pressure in a binary system, a single solution has F = 2. In a two-phase field, temperature fixes the phase compositions. On a three-phase line, F = 0 fixes temperature and phase compositions, while the amounts can change.</p>
     </article>
     <article class="card">
       <p class="card-no">READ</p>
@@ -1043,27 +1057,27 @@ footer p{grid-column:2;max-width:56em}
       <p>The diagram is what diffusion would reach given enough time. Diffusion in solids is slow (Chapter 5), so fast cooling leaves coring and encasement that the diagram does not show.</p>
     </article>
   </div>
-  <div class="key" data-t="151"><span class="key-tag">KEY POINTS</span>
+  <div class="key" data-t="155"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>Ternary composition: a point in an equilateral triangle; read each component along the perpendicular from its corner.</li>
-      <li>Temperature makes the triangle a prism; liquidus surfaces descend from each corner to valleys and a ternary eutectic.</li>
+      <li>The α–β model has a three-phase field over a temperature interval. The comparison model has four phases at one ternary eutectic temperature.</li>
       <li>Isothermal sections are the practical way to read a ternary diagram.</li>
     </ul>
   </div>
-  <p class="next" data-t="152"><a href="ch7.html">← Back to Chapter 7: Fracture, Fatigue and Creep 3D Classroom</a></p>
+  <p class="next" data-t="156"><a href="ch7.html">← Back to Chapter 7: Fracture, Fatigue and Creep 3D Classroom</a></p>
 </section>
 
 <!-- ======================= 09 ======================= -->
 <section class="unit" id="s9">
-  <header class="unit-head" data-t="153"><p class="unit-no">09</p><h2>Quiz</h2><p class="unit-tag">18 questions</p></header>
-  <p class="quiz-intro" data-t="154">You can answer each question only once. An explanation appears after you choose.</p>
+  <header class="unit-head" data-t="157"><p class="unit-no">09</p><h2>Quiz</h2><p class="unit-tag">18 questions</p></header>
+  <p class="quiz-intro" data-t="158">You can answer each question only once. An explanation appears after you choose.</p>
   <p class="score" id="quiz-score"></p>
   <div class="quiz" id="quiz"></div>
 </section>
 
 </main>
 
-<footer class="wrap" data-t="155">  <span class="lbl">SOURCES</span>
+<footer class="wrap" data-t="159">  <span class="lbl">SOURCES</span>
   <p>Lecture slides for Ch. 8 of Materials Science and Engineering I, National Tsing Hua University (115 academic year), and the Ch. 8 exercise questions; W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering</i>, 6th ed., McGraw-Hill, 2019. Pure-substance diagrams: W. G. Moffatt et al., <i>The Structure and Properties of Materials</i>, vol. I, Wiley, 1965. Cu–Ni, Pb–Sn, Cu–Pb, Mg–Ni and Fe–Cr–Ni diagrams: <i>Metals Handbook</i>, vol. 8, 8th ed., ASM, 1973. Peritectic coring: F. Rhines, <i>Phase Diagrams in Metallurgy</i>, McGraw-Hill, 1956. Pb–Sn microstructures: J. Nutting and R. G. Baker, <i>Microstructure of Metals</i>, Institute of Metals, 1965. Invariant-reaction shapes: Springer, doi:10.1007/978-3-031-57152-7_10. DSC: Shimadzu thermal analysis basics.</p></footer>
 
 <script>
@@ -1091,14 +1105,14 @@ window.XI18N=(function(){
 "20":"<span>08<\/span>三元相圖",
 "21":"<span>09<\/span>小測驗",
 "22":"<p class=\"unit-no\">01<\/p><h2>相、相圖與 Gibbs 相律<\/h2><p class=\"unit-tag\">P + F = C + 2・壓力固定時 P + F = C + 1<\/p>",
-"23":"    <p><span class=\"term\">相<\/span>是材料中在物質狀態、晶體結構或成分上與周圍不同的區域。水裡漂著冰是兩相；鹽水是一相。<span class=\"term\">相圖<\/span>標出每一組條件（溫度、壓力、成分）下存在哪些相。從相圖可以讀出四件事：某個條件下存在哪些相；一個元素在另一個元素裡的平衡固溶度（<span class=\"term\">固溶線<\/span>，solvus）；合金從液相線到固相線的凝固溫度範圍；以及新的相開始形成的溫度（共晶、包晶、越過固溶線開始析出）。<\/p>\n    <p>純物質的兩個變數是溫度和壓力。線（<span class=\"term\">相界<\/span>）把各相分開；在線上兩相共存；在<span class=\"term\">三相點<\/span>三相共存。相界和三相點的位置是每種材料自己的特徵：水和鐵各不相同。在不改變相數的前提下，還能自由改變幾個變數？<span class=\"term\">Gibbs 相律<\/span>算的就是這個：<\/p>\n    <p class=\"eq big\">\\(P + F = C + 2\\)<\/p>\n    <p>P 是共存的相數，C 是成分（組元）數，F 是<span class=\"term\">自由度<\/span>。水的三相點 P = 3、C = 1，所以 \\(F = C - P + 2 = 1 - 3 + 2 = 0\\)：它是<span class=\"term\">不變點<\/span>，T 或 P 稍微一動就少掉一相。冶金在 1 atm 下做，壓力固定用掉一個自由度，得到<span class=\"term\">凝聚相律<\/span> P + F = C + 1。<\/p>\n    <p>拖動紅點。試著讓它落在線上、落在三相點上，看 F 怎麼減少。<\/p>\n    <p class=\"note\">投影片第 3–7 頁。<\/p>\n  ",
+"23":"    <p><span class=\"term\">相<\/span>是材料中在物質狀態、晶體結構或成分上與周圍不同的區域。水裡漂著冰是兩相；鹽水是一相。<span class=\"term\">相圖<\/span>標出每一組條件（溫度、壓力、成分）下存在哪些相。從相圖可以讀出四件事：某個條件下存在哪些相；一個元素在另一個元素裡的平衡固溶度（<span class=\"term\">固溶線<\/span>，solvus）；合金從液相線到固相線的凝固溫度範圍；以及新的相開始形成的溫度（共晶、包晶、越過固溶線開始析出）。<\/p>\n    <p>純物質的兩個變數是溫度和壓力。線（<span class=\"term\">相界<\/span>）把各相分開；在線上兩相共存；在<span class=\"term\">三相點<\/span>三相共存。相界和三相點的位置是每種材料自己的特徵：水和鐵各不相同。在不改變相數的前提下，還能自由改變幾個變數？<span class=\"term\">Gibbs 相律<\/span>算的就是這個：<\/p>\n    <p class=\"eq big\">\\(P + F = C + 2\\)<\/p>\n    <p>P 是共存的相數，C 是成分（組元）數，F 是<span class=\"term\">自由度<\/span>。水的三相點 P = 3、C = 1，所以 \\(F = C - P + 2 = 1 - 3 + 2 = 0\\)：它是<span class=\"term\">不變點<\/span>，T 或 P 稍微一動就少掉一相。冶金在 1 atm 下做，壓力固定用掉一個自由度，得到<span class=\"term\">凝聚相律<\/span> P + F = C + 1。<\/p>\n    <p>用「直接跳到」選取相界或三相點，再微調一個滑桿，觀察 F 怎麼變。水的相界採近似曲線，760 torr 下取熔點 0 °C、沸點 100 °C。鐵的相圖僅供示意。<\/p>\n    <p class=\"note\">投影片第 3–7 頁。<\/p>\n  ",
 "24":"        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>液相<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>固相（α、冰）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-face)\"><\/i>第二種固相（β、γ）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>第三種固相（δ）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--muted)\"><\/i>氣相<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>狀態點<\/span>\n      ",
 "25":"相圖",
 "26":"水（P–T）",
-"27":"鐵（P–T）",
-"28":"二元 A–B，1 atm",
+"27":"鐵（P–T 示意圖）",
+"28":"A–B 示意圖，1 atm",
 "29":"直接跳到",
-"30":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>相和周圍的差別在狀態、晶體結構或成分。相圖告訴你存在哪些相、固溶限、凝固溫度範圍，以及新相從哪裡開始形成。<\/li>\n      <li>F = C − P + 2，壓力固定時 F = C − P + 1。區域內 F 最大；線上少一；三相點或共晶點 F = 0。<\/li>\n      <li>不變點把所有東西都固定了：溫度、壓力，以及每一相的成分。<\/li>\n    <\/ul>\n  ",
+"30":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>相和周圍的差別在狀態、晶體結構或成分。相圖告訴你存在哪些相、固溶限、凝固溫度範圍，以及新相從哪裡開始形成。<\/li>\n      <li>F = C − P + 2，壓力固定時 F = C − P + 1。純 A 和純 B 都只有一個組元。定壓下，純物質在單相區的 F = 1，熔點的 F = 0。<\/li>\n      <li>不變平衡下，溫度、壓力和各相成分固定，各相所占的比例可以改變。<\/li>\n    <\/ul>\n  ",
 "31":"<p class=\"unit-no\">02<\/p><h2>冷卻曲線：相圖從哪裡來<\/h2><p class=\"unit-tag\">\\(\\dot Q = mC_p\\,\\Delta T/\\Delta t\\)・相變在曲線上是轉折或平台<\/p>",
 "32":"    <p>把金屬放進坩堝熔化，插一支熱電偶，記錄冷卻時的溫度。沒有相變時，熔液以 \\(\\dot Q = mC_p\\,\\Delta T/\\Delta t\\) 的速率散熱，曲線平順下降。一開始凝固，凝固的金屬就放出潛熱。<b>純金屬<\/b>散掉的熱剛好等於凝固補回的熱，溫度停住：在熔點出現一段平的<span class=\"term\">熱停滯<\/span>（常先有一點<span class=\"term\">過冷<\/span>）。鐵有三段停滯，每一段對應一次晶體結構改變。<\/p>\n    <p><b>合金<\/b>在一段溫度範圍內凝固，所以沒有平台，而是斜率改變兩次：第一顆固體出現時曲線變平緩（<span class=\"term\">液相線<\/span>），最後一滴液體消失時又變陡（<span class=\"term\">固相線<\/span>）。兩者之間，\\(\\dot Q = (m_\\alpha C_{p,\\alpha} + m_L C_{p,L})\\,\\Delta T/\\Delta t\\) 再加上潛熱。對一系列成分各量一條曲線，標出轉折點再連起來，就是 Cu–Ni 相圖。<\/p>\n    <p>選一個成分，開始冷卻。坩堝剖開：固體（藍）從壁面往內長，液體（橘）越縮越小。<\/p>\n    <p class=\"note\">投影片第 8、12 頁。<\/p>\n  ",
 "33":"        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>液相<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>固相 α<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-metal)\"><\/i>坩堝、熱電偶<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>目前<\/span>\n      ",
@@ -1115,7 +1129,7 @@ window.XI18N=(function(){
 "44":"爐溫",
 "45":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>純金屬：在 T<sub>m<\/sub> 有一段平的熱停滯。合金：斜率改變兩次，一次在液相線、一次在固相線。<\/li>\n      <li>把一系列成分的轉折點連起來，就是液相線和固相線。<\/li>\n      <li>DSC 量試樣與參考盤的熱流差：吸熱峰朝下、放熱峰朝上，玻璃轉換是階梯。<\/li>\n    <\/ul>\n  ",
 "46":"<p class=\"unit-no\">03<\/p><h2>全率固溶的 Cu–Ni：連結線與槓桿法則<\/h2><p class=\"unit-tag\">\\(X_L = \\dfrac{w_S - w_0}{w_S - w_L}\\)・\\(X_S = \\dfrac{w_0 - w_L}{w_S - w_L}\\)<\/p>",
-"47":"    <p><span class=\"term\">二元合金<\/span>有兩個組元。<span class=\"term\">全率固溶<\/span>（isomorphous）系統裡，兩者在液態和固態都能完全互溶：Cu–Ni 在任何成分都形成同一種 FCC 固溶體 α。相圖分三區：<span class=\"term\">液相線<\/span>以上是液體，<span class=\"term\">固相線<\/span>以下是固體 α，中間的透鏡狀區域是 L + α。透鏡的兩端，1084 °C 的純 Cu 和 1455 °C 的純 Ni，是不變點（C = 1、P = 2、F = 0）。<\/p>\n    <p>在透鏡裡，三個問題分三步：<\/p>\n    <dl class=\"defs\">\n      <dt>有哪些相？<\/dt><dd>看點落在哪一區：L + α。<\/dd>\n      <dt>成分是多少？<\/dt><dd>過這個點畫一條水平的<span class=\"term\">連結線<\/span>（tie line）到兩邊的邊界。碰到液相線的地方是液體成分 w<sub>L<\/sub>，碰到固相線的地方是固體成分 w<sub>S<\/sub>。合金本身的成分 w<sub>0<\/sub> 兩者都不是。<\/dd>\n      <dt>各有多少？<\/dt><dd>用<span class=\"term\">槓桿法則<\/span>。支點放在 w<sub>0<\/sub>：某一相的比例等於<i>另一側<\/i>那段臂長除以整條連結線。比例小的相，坐在長臂那一端。<\/dd>\n    <\/dl>\n    <p>拖動紅點，或用滑桿。例題 10：70 wt% Ni、1350 °C。<\/p>\n    <p class=\"note\">投影片第 9、11、14–16 頁。<\/p>\n  ",
+"47":"    <p><span class=\"term\">二元合金<\/span>有兩個組元。<span class=\"term\">全率固溶<\/span>（isomorphous）系統裡，兩者在液態和固態都能完全互溶：Cu–Ni 在任何成分都形成同一種 FCC 固溶體 α。相圖分三區：<span class=\"term\">液相線<\/span>以上是液體，<span class=\"term\">固相線<\/span>以下是固體 α，中間的透鏡狀區域是 L + α。透鏡的兩端，1084 °C 的純 Cu 和 1455 °C 的純 Ni，是不變點（C = 1、P = 2、F = 0）。<\/p>\n    <p>在透鏡裡，三個問題分三步：<\/p>\n    <dl class=\"defs\">\n      <dt>有哪些相？<\/dt><dd>看點落在哪一區：L + α。<\/dd>\n      <dt>成分是多少？<\/dt><dd>過這個點畫一條水平的<span class=\"term\">連結線<\/span>（tie line）到兩邊的邊界。碰到液相線的地方是液體成分 w<sub>L<\/sub>，碰到固相線的地方是固體成分 w<sub>S<\/sub>。合金本身的成分 w<sub>0<\/sub> 兩者都不是。<\/dd>\n      <dt>各有多少？<\/dt><dd>用<span class=\"term\">槓桿法則<\/span>。支點放在 w<sub>0<\/sub>：某一相的比例等於<i>另一側<\/i>那段臂長除以整條連結線。比例小的相，坐在長臂那一端。<\/dd>\n    <\/dl>\n    <p>拖動紅點，或用滑桿。例題 10：70 wt% Ni、1350 °C。<\/p>\n    <p class=\"note\">投影片第 9、11、14–16 頁。二元相圖依講義讀值內插。標有 ±ΔT 的例題取反應溫度上方或下方的極限成分，手動調整滑桿則按選定的溫度計算。<\/p>\n  ",
 "48":"合金成分 w<sub>0<\/sub>",
 "49":"溫度",
 "50":"例題",
@@ -1184,17 +1198,17 @@ window.XI18N=(function(){
 "113":"快速",
 "114":"動畫",
 "115":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>包晶：冷卻時 L + α → β，溫度固定；β 的成分介於 α 和 L 之間。<\/li>\n      <li>上下兩側分開讀：正上方是 L + α，用槓桿算；正下方是新相 β（加上過量的那個反應物）。<\/li>\n      <li>β 在 α 外面長成殼、擋住擴散，所以冷得快會在 β 裡留下 α 核。<\/li>\n    <\/ul>\n  ",
-"116":"<p class=\"unit-no\">07<\/p><h2>偏晶、五種不變反應與介金屬化合物<\/h2><p class=\"unit-tag\">L₁ → α + L₂・Mg₂Ni 不一致熔融，MgNi₂ 一致熔融<\/p>",
-"117":"    <p>有些液體不互溶。鉛含量超過約 36 wt% 時，液態銅和液態鉛像油和水一樣分層，範圍是一個頂點在 991 °C、63% Pb 的圓頂。<span class=\"term\">偏晶<\/span>（monotectic）反應是一種液體變成一種固體和另一種液體：955 °C 時，L₁（36% Pb）→ α（Cu）+ L₂（87% Pb）。α 以富 Cu 島的形式出現在之後會變成鉛的區域裡。<\/p>\n    <p>兩端之間，有些系統會形成<span class=\"term\">中間相<\/span>。如果它的成分固定，在相圖上就是一條垂直線：<span class=\"term\">介金屬化合物<\/span>（化學計量）。在 Mg–Ni 裡，MgNi₂ <span class=\"term\">一致熔融<\/span>：1147 °C 時固體變成同成分的液體，相圖在那裡出現一個頂點，好像 MgNi₂ 是一種純金屬。Mg₂Ni <span class=\"term\">不一致熔融<\/span>：760 °C 時分解成另一種固體和液體，Mg₂Ni → MgNi₂ + L。反過來從冷卻的方向讀，就是包晶。<\/p>\n    <p class=\"note\">投影片第 32、35 頁（習題 20、32）。<\/p>\n  ",
+"116":"<p class=\"unit-no\">07<\/p><h2>偏晶、不變反應與介金屬化合物<\/h2><p class=\"unit-tag\">L₁ → α + L₂・Mg₂Ni 不一致熔融，MgNi₂ 一致熔融<\/p>",
+"117":"    <p>在 955 到 991 °C 之間，落在圓頂內的成分會分成兩種液相。圓頂的最高點在 63 wt% Pb。冷卻到 955 °C 時發生<span class=\"term\">偏晶<\/span>（monotectic）反應，L₁（36% Pb）→ α（Cu）+ L₂（87% Pb）。<\/p>\n    <p>兩端之間，有些系統會形成<span class=\"term\">中間相<\/span>。如果它的成分固定，在相圖上就是一條垂直線：<span class=\"term\">介金屬化合物<\/span>（化學計量）。在 Mg–Ni 裡，MgNi₂ <span class=\"term\">一致熔融<\/span>：1147 °C 時固體變成同成分的液體，相圖在那裡出現一個頂點，好像 MgNi₂ 是一種純金屬。Mg₂Ni <span class=\"term\">不一致熔融<\/span>：760 °C 時分解成另一種固體和液體，Mg₂Ni → MgNi₂ + L。反過來從冷卻的方向讀，就是包晶。<\/p>\n    <p class=\"note\">投影片第 32、35 頁（習題 20、32）。<\/p>\n  ",
 "118":"系統",
 "119":"Cu–Pb（偏晶）",
 "120":"Mg–Ni（化合物）",
 "121":"合金成分",
 "122":"溫度",
 "123":"例題",
-"124":"<span class=\"h3-no\">7-1<\/span><span>五種三相不變反應<\/span>",
+"124":"<span class=\"h3-no\">7-1<\/span><span>六種三相不變反應<\/span>",
 "125":"    <p>所有二元相圖都由幾種形狀組成。每一種都是三相在一條水平線上相遇，F = 0。看形狀：線上方是往下的 V（一相分成兩相），表示冷卻時一相分解成兩相；線下方是往上的 Λ，表示兩相合成一相。英文字尾 <i>-ic<\/i>（共晶、包晶、偏晶）有液相參與；<i>-oid<\/i>（共析、包析）是同樣的形狀，但全是固相。<\/p>\n    <p>實際的相圖看起來很擠，但都由這幾種形狀拼成。第 11 頁的 Cu–Zn 從 Cu 到 Zn 一路經過五個包晶（903、835、700、598、424 °C），558 °C 還有一個共析；Al–Cu 在 548.2 °C 有一個共晶，兩側是 Al 固溶體和 θ。<\/p>\n    <p class=\"note\">投影片第 11、33–34 頁（表 8.1）。<\/p>\n  ",
-"126":"    <table>\n      <thead><tr><th>反應<\/th><th>冷卻時<\/th><th>形狀怎麼讀<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>共晶（eutectic）<\/td><td>L → α + β<\/td><td>液相的 V 分成兩種固相<\/td><\/tr>\n        <tr><td>共析（eutectoid）<\/td><td>α → β + γ<\/td><td>固相的 V 分成兩種固相<\/td><\/tr>\n        <tr><td>包晶（peritectic）<\/td><td>α + L → β<\/td><td>固相和液相在下方合成 β<\/td><\/tr>\n        <tr><td>包析（peritectoid）<\/td><td>α + β → γ<\/td><td>兩種固相在下方合成 γ<\/td><\/tr>\n        <tr><td>偏晶（monotectic）<\/td><td>L₁ → α + L₂<\/td><td>一種液相變成一種固相和第二種液相<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
+"126":"    <table>\n      <thead><tr><th>反應<\/th><th>冷卻時<\/th><th>形狀怎麼讀<\/th><\/tr><\/thead>\n      <tbody>\n        <tr><td>共晶（eutectic）<\/td><td>L → α + β<\/td><td>液相的 V 分成兩種固相<\/td><\/tr>\n        <tr><td>共析（eutectoid）<\/td><td>α → β + γ<\/td><td>固相的 V 分成兩種固相<\/td><\/tr>\n        <tr><td>包晶（peritectic）<\/td><td>α + L → β<\/td><td>固相和液相在下方合成 β<\/td><\/tr>\n        <tr><td>包析（peritectoid）<\/td><td>α + β → γ<\/td><td>兩種固相在下方合成 γ<\/td><\/tr>\n        <tr><td>偏晶（monotectic）<\/td><td>L₁ → α + L₂<\/td><td>一種液相變成一種固相和第二種液相<\/td><\/tr>\n        <tr><td>固相偏晶（monotectoid）<\/td><td>S₁ → S₂ + S₃<\/td><td>相界形狀與偏晶相似，三相都是固相<\/td><\/tr>\n      <\/tbody>\n    <\/table>\n  ",
 "127":"反應",
 "128":"共晶",
 "129":"共析",
@@ -1204,67 +1218,71 @@ window.XI18N=(function(){
 "133":"固相偏晶",
 "134":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>偏晶：在液相不互溶區下方，L₁ → α + L₂。<\/li>\n      <li>共晶、共析、偏晶：一相分成兩相。包晶、包析：兩相合成一相。<\/li>\n      <li>一致熔融：固體熔成同成分的液體（相圖上的頂點）。不一致熔融：分解成另一種固體加液體。<\/li>\n      <li>中間相有一段成分範圍；介金屬化合物的化學計量比固定。<\/li>\n    <\/ul>\n  ",
 "135":"<p class=\"unit-no\">08<\/p><h2>三元相圖<\/h2><p class=\"unit-tag\">成分在正三角形上・溫度往上・切一刀來讀<\/p>",
-"136":"    <p>三個組元時，成分要兩個數字才定得下來（第三個是補到 100% 的剩下部分），所以畫在正三角形上，溫度變成三角柱的高度。每個二元相圖立在一個側面上。液相線變成幾片曲面，每個角各有一片往下斜；兩片曲面相交成谷線（二元共晶延伸進三角形），三條谷線匯集到三元共晶點，那是液體能存在的最低點。<\/p>\n    <p>立體的相圖在紙上很難讀，所以要切。<span class=\"term\">等溫截面<\/span>是某一個溫度的水平切片：它告訴你哪些成分是液體、哪些已經開始凝固、析出的是哪種固體。把切片往下移過整個三角柱。<\/p>\n    <p class=\"note\">投影片第 37 頁。模型是三個純固相的簡單三元共晶，不是投影片上的 α–β 系統。<\/p>\n  ",
-"137":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>A 為初晶（A 先凝固）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-face)\"><\/i>B 為初晶<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>C 為初晶<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>切片處仍是液體<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>三元共晶點<\/span>\n      ",
-"138":"等溫切片",
-"139":"顯示",
-"140":"液相面",
-"141":"只看等溫截面",
-"142":"<span class=\"h3-no\">8-1<\/span><span>在三角形上讀成分<\/span>",
-"143":"    <p>每個角是純金屬（100%）；它對面的那一邊是這種金屬的 0%。要讀某一點含多少 A，就沿著從 A 角到對邊的垂線，看這個點在多高：和那條邊平行的格線就是 10%、20%……的刻度。B、C 也一樣讀；三者加起來永遠是 100%。習題 8.9 標了 x = 40% A、40% B、20% C 和 y = 20% A、30% B、50% C。像 Fe–Cr–Ni 650 °C 這樣的等溫截面，也是在同樣的格子上讀，只是上面多畫了相區。<\/p>\n    <p class=\"note\">投影片第 38–39 頁。<\/p>\n  ",
-"144":"A",
-"145":"B",
-"146":"習題 8.9",
-"147":"點 x",
-"148":"點 y",
-"149":"<span class=\"h3-no\">8-2<\/span><span>每一張相圖都用同一套方法<\/span>",
-"150":"    <article class=\"card\">\n      <p class=\"card-no\">數<\/p>\n      <h4>F = C − P + 1<\/h4>\n      <p>單相區：F = 2，溫度和成分都能自由改。兩相區：F = 1，選定溫度，連結線就把成分定死。三相線：F = 0，什麼都不能動。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">讀<\/p>\n      <h4>先連結線，再槓桿<\/h4>\n      <p>相看區域，成分看連結線兩端，比例看槓桿。Cu–Ni、Pb–Sn、Pt–Ag、Cu–Pb 都一樣，三元截面裡的連結線也一樣。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">記得<\/p>\n      <h4>平衡只是假設<\/h4>\n      <p>相圖是給擴散足夠時間後會到達的狀態。固體裡的擴散很慢（第 5 章），所以冷得快會留下相圖上看不到的偏析和包覆。<\/p>\n    <\/article>\n  ",
-"151":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>三元成分：正三角形裡的一點；每個組元沿著從它那個角出發的垂線讀。<\/li>\n      <li>加上溫度，三角形變成三角柱；液相面從每個角往下降到谷線和三元共晶點。<\/li>\n      <li>實務上用等溫截面來讀三元相圖。<\/li>\n    <\/ul>\n  ",
-"152":"<a href=\"ch7.html\">← 回到第 7 章：斷裂、疲勞與潛變 3D 教室<\/a>",
-"153":"<p class=\"unit-no\">09<\/p><h2>小測驗<\/h2><p class=\"unit-tag\">18 題<\/p>",
-"154":"每題只能作答一次，選完會顯示解說。",
-"155":"  <span class=\"lbl\">資料來源<\/span>\n  <p>國立清華大學「材料科學與工程導論（一）」第 8 章投影片（115 學年）與第 8 章習題；W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering<\/i>, 6th ed., McGraw-Hill, 2019。純物質相圖：W. G. Moffatt 等人，<i>The Structure and Properties of Materials<\/i>, vol. I, Wiley, 1965。Cu–Ni、Pb–Sn、Cu–Pb、Mg–Ni 與 Fe–Cr–Ni 相圖：<i>Metals Handbook<\/i>, vol. 8, 8th ed., ASM, 1973。包晶偏析：F. Rhines, <i>Phase Diagrams in Metallurgy<\/i>, McGraw-Hill, 1956。Pb–Sn 顯微組織：J. Nutting 與 R. G. Baker, <i>Microstructure of Metals<\/i>, Institute of Metals, 1965。不變反應形狀：Springer, doi:10.1007/978-3-031-57152-7_10。DSC：島津熱分析基礎。<\/p>",
-"156":"章節",
-"157":"單元",
-"158":"語言",
-"159":"深色模式",
-"160":"可拖動狀態點的相圖，移動時顯示相數與自由度",
-"161":"橫軸",
-"162":"縱軸",
-"163":"Cu–Ni 合金的冷卻曲線，以及由轉折點連成的相圖",
-"164":"冷卻時間軸",
-"165":"DSC 量測室的試樣盤與參考盤，以及含玻璃轉換、結晶與熔化的熱流曲線",
-"166":"爐溫",
-"167":"Cu–Ni 相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
-"168":"合金成分",
-"169":"溫度",
-"170":"元素配對格子，依是否通過尺寸與晶體結構規則上色",
-"171":"Cu–Ni 相圖上的平衡與非平衡固相線，旁邊是有無偏析的晶粒成長",
-"172":"溫度",
-"173":"鑄件均質化與重新加熱；溫度超過局部固相線時沿晶界形成富 Cu 液膜",
-"174":"均質化進度",
-"175":"重新加熱溫度",
-"176":"Pb–Sn 共晶相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
-"177":"合金成分",
-"178":"溫度",
-"179":"共晶成長時間軸",
-"180":"球形析出物的能量與半徑",
-"181":"固定體積下，形狀因子或各項能量與長寬比的關係",
-"182":"長寬比 c/a（對數）",
-"183":"顆粒大小",
-"184":"錯配應變（%）",
-"185":"包晶相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
-"186":"合金成分",
-"187":"溫度",
-"188":"包晶反應時間軸",
-"189":"偏晶 Cu–Pb 或 Mg–Ni 相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
+"136":"    <p>底面三角形表示成分，高度表示溫度。固定成分往下降溫，碰到液相面（liquidus）時開始凝固，穿過固相面（solidus）後液相消失。繼續冷卻，若跨過固溶面（solvus），單一固溶體就會分成 α 和 β 兩相。<\/p>\n    <p class=\"mine\">講義畫了兩種末端固溶體，α 沿 A–C 側延伸，β 靠近 B 角。示意模型用直線近似各等溫截面內的相界，溫標 T* 與相界位置均為教學假設。切換到三元共晶模型，則假設固相為純 A、B、C，熔點為示例值。三條谷線匯集到一個共晶點，L 與三種固相在此共存。<\/p>\n    <p class=\"note\">投影片第 37 頁 · α–β 系統。<\/p>\n  ",
+"137":"        <span><i style=\"background:var(--c-body)\"><\/i>液相面 · L<\/span>\n        <span><i style=\"background:var(--c-corner)\"><\/i>α 固相面 · α<\/span>\n        <span><i style=\"background:var(--c-face)\"><\/i>β 固相面 · β<\/span>\n        <span><i style=\"background:var(--c-plane)\"><\/i>固溶面 · α + β<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>三相區 L + α + β<\/span>\n      ",
+"138":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>A 為初晶（A 先凝固）<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-face)\"><\/i>B 為初晶<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-plane)\"><\/i>C 為初晶<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>切片處仍是液體<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>三元共晶點<\/span>\n      ",
+"139":"教學模型",
+"140":"α–β · 第 37 頁",
+"141":"三元共晶",
+"142":"等溫切片",
+"143":"顯示",
+"144":"3D 曲面與切片",
+"145":"只看等溫截面",
+"146":"<span class=\"h3-no\">8-1<\/span><span>在三角形上讀成分<\/span>",
+"147":"    <p>每個角是純金屬（100%）；它對面的那一邊是這種金屬的 0%。要讀某一點含多少 A，就沿著從 A 角到對邊的垂線，看這個點在多高：和那條邊平行的格線就是 10%、20%……的刻度。B、C 也一樣讀；三者加起來永遠是 100%。習題 8.9 標了 x = 40% A、40% B、20% C 和 y = 20% A、30% B、50% C。像 Fe–Cr–Ni 650 °C 這樣的等溫截面，也是在同樣的格子上讀，只是上面多畫了相區。<\/p>\n    <p class=\"note\">投影片第 38–39 頁。<\/p>\n  ",
+"148":"A",
+"149":"B",
+"150":"習題 8.9",
+"151":"點 x",
+"152":"點 y",
+"153":"<span class=\"h3-no\">8-2<\/span><span>每一張相圖都用同一套方法<\/span>",
+"154":"    <article class=\"card\">\n      <p class=\"card-no\">數<\/p>\n      <h4>F = C − P + 1<\/h4>\n      <p>定壓二元系統中，單一溶液相的 F = 2。兩相區的 F = 1，選定溫度就能讀出兩相成分。三相線的 F = 0，溫度和各相成分固定，各相比例仍可改變。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">讀<\/p>\n      <h4>先連結線，再槓桿<\/h4>\n      <p>相看區域，成分看連結線兩端，比例看槓桿。Cu–Ni、Pb–Sn、Pt–Ag、Cu–Pb 都一樣，三元截面裡的連結線也一樣。<\/p>\n    <\/article>\n    <article class=\"card\">\n      <p class=\"card-no\">記得<\/p>\n      <h4>平衡只是假設<\/h4>\n      <p>相圖是給擴散足夠時間後會到達的狀態。固體裡的擴散很慢（第 5 章），所以冷得快會留下相圖上看不到的偏析和包覆。<\/p>\n    <\/article>\n  ",
+"155":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>三元成分：正三角形裡的一點；每個組元沿著從它那個角出發的垂線讀。<\/li>\n      <li>α–β 模型在一段溫度範圍內有三相區。三元共晶模型在特定共晶溫度有四相共存。<\/li>\n      <li>實務上用等溫截面來讀三元相圖。<\/li>\n    <\/ul>\n  ",
+"156":"<a href=\"ch7.html\">← 回到第 7 章：斷裂、疲勞與潛變 3D 教室<\/a>",
+"157":"<p class=\"unit-no\">09<\/p><h2>小測驗<\/h2><p class=\"unit-tag\">18 題<\/p>",
+"158":"每題只能作答一次，選完會顯示解說。",
+"159":"  <span class=\"lbl\">資料來源<\/span>\n  <p>國立清華大學「材料科學與工程導論（一）」第 8 章投影片（115 學年）與第 8 章習題；W. F. Smith &amp; J. Hashemi, <i>Foundations of Materials Science and Engineering<\/i>, 6th ed., McGraw-Hill, 2019。純物質相圖：W. G. Moffatt 等人，<i>The Structure and Properties of Materials<\/i>, vol. I, Wiley, 1965。Cu–Ni、Pb–Sn、Cu–Pb、Mg–Ni 與 Fe–Cr–Ni 相圖：<i>Metals Handbook<\/i>, vol. 8, 8th ed., ASM, 1973。包晶偏析：F. Rhines, <i>Phase Diagrams in Metallurgy<\/i>, McGraw-Hill, 1956。Pb–Sn 顯微組織：J. Nutting 與 R. G. Baker, <i>Microstructure of Metals<\/i>, Institute of Metals, 1965。不變反應形狀：Springer, doi:10.1007/978-3-031-57152-7_10。DSC：島津熱分析基礎。<\/p>",
+"160":"章節",
+"161":"單元",
+"162":"語言",
+"163":"深色模式",
+"164":"可拖動狀態點的相圖，移動時顯示相數與自由度",
+"165":"橫軸",
+"166":"縱軸",
+"167":"Cu–Ni 合金的冷卻曲線，以及由轉折點連成的相圖",
+"168":"冷卻時間軸",
+"169":"DSC 量測室的試樣盤與參考盤，以及含玻璃轉換、結晶與熔化的熱流曲線",
+"170":"爐溫",
+"171":"Cu–Ni 相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
+"172":"合金成分",
+"173":"溫度",
+"174":"元素配對格子，依是否通過尺寸與晶體結構規則上色",
+"175":"Cu–Ni 相圖上的平衡與非平衡固相線，旁邊是有無偏析的晶粒成長",
+"176":"溫度",
+"177":"鑄件均質化與重新加熱；溫度超過局部固相線時沿晶界形成富 Cu 液膜",
+"178":"均質化進度",
+"179":"重新加熱溫度",
+"180":"Pb–Sn 共晶相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
+"181":"合金成分",
+"182":"溫度",
+"183":"共晶成長時間軸",
+"184":"球形析出物的能量與半徑",
+"185":"固定體積下，形狀因子或各項能量與長寬比的關係",
+"186":"長寬比 c/a（對數）",
+"187":"顆粒大小",
+"188":"錯配應變（%）",
+"189":"包晶相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
 "190":"合金成分",
 "191":"溫度",
-"192":"每一種三相不變反應在相圖上的局部形狀",
-"193":"等溫切片溫度",
-"194":"成分三角形：可拖動的點，以及讀出成分的三條垂線",
-"195":"A 的百分比",
-"196":"B 的百分比"}, KEY='xtal-lang';
+"192":"包晶反應時間軸",
+"193":"偏晶 Cu–Pb 或 Mg–Ni 相圖：可拖動的狀態點、連結線、槓桿與顯微組織",
+"194":"合金成分",
+"195":"溫度",
+"196":"每一種三相不變反應在相圖上的局部形狀",
+"197":"等溫切片溫度",
+"198":"成分三角形：可拖動的點，以及讀出成分的三條垂線",
+"199":"A 的百分比",
+"200":"B 的百分比"}, KEY='xtal-lang';
   function stored(){try{return localStorage.getItem(KEY)==='zh'?'zh':'en'}catch(e){return 'en'}}
   function save(l){try{localStorage.setItem(KEY,l)}catch(e){}}
   function apply(l){
@@ -1283,6 +1301,6 @@ window.XI18N=(function(){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="ch8.js?v=202612181022"></script>
+<script src="ch8.js?v=202612181240"></script>
 
 </body></html>

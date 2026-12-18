@@ -628,6 +628,7 @@
     const liq = crv([[1084, 0], [1300, 45], [1350, 62], [1455, 100]]), sol = crv([[1084, 0], [1300, 58], [1350, 74], [1455, 100]]);
     return {
       comp: ['Cu', 'Ni'], xr: [0, 100], Tr: [1000, 1500], xs: 10, Ts: 50, xstep: 0.1, Tstep: 0.5,
+      transitions: [[0, 1084, 'a', 'L'], [100, 1455, 'a', 'L']],
       ph: { L: { n: 'L', c: 'L' }, a: { n: 'α', c: 'a' } },
       reg: [
         { p: ['L'], T: [1084, 1500], l: K(0), r: liq, at: [22, 1420] },
@@ -645,6 +646,7 @@
     const solB = crv([[183, 97.5], [232, 100]]), solvB = crv([[0, 99.8], [100, 99], [183, 97.5]]);
     return {
       comp: ['Pb', 'Sn'], xr: [0, 100], Tr: [0, 350], xs: 10, Ts: 50, xstep: 0.1, Tstep: 0.5,
+      transitions: [[0, 327, 'a', 'L'], [100, 232, 'b', 'L']],
       ph: { L: { n: 'L', c: 'L' }, a: { n: 'α', c: 'a' }, b: { n: 'β', c: 'b' } },
       reg: [
         { p: ['L'], T: [183, 350], l: liqL, r: liqR, at: [66, 300] },
@@ -655,7 +657,7 @@
         { p: ['a', 'b'], T: [0, 183], l: solvA, r: solvB, at: [55, 90] }
       ],
       inv: [{ T: 183, x: [19.2, 97.5], xm: 61.9, kind: 'eu', p: ['L', 'a', 'b'], w: [61.9, 19.2, 97.5] }],
-      pre: [{ x: 40, T: 300, l: ['40% Sn, 300 °C (a)', '40% Sn，300 °C（a）'] }, { x: 40, T: 230, l: ['40% Sn, 230 °C (c)', '40% Sn，230 °C（c）'] }, { x: 40, T: 183.5, l: ['40% Sn, 183 °C + ΔT (d)', '40% Sn，183 °C + ΔT（d）'] }, { x: 40, T: 182.5, l: ['40% Sn, 183 °C − ΔT (e)', '40% Sn，183 °C − ΔT（e）'] }, { x: 61.9, T: 182.5, l: ['Eutectic 61.9% Sn', '共晶 61.9% Sn'] }, { x: 41.2, T: 50, l: ['Problem 26: 41.2% Sn, 50 °C', '習題 26：41.2% Sn，50 °C'] }]
+      pre: [{ x: 40, T: 300, l: ['40% Sn, 300 °C (a)', '40% Sn，300 °C（a）'] }, { x: 40, T: 230, l: ['40% Sn, 230 °C (c)', '40% Sn，230 °C（c）'] }, { x: 40, T: 183, side: 1, l: ['40% Sn, 183 °C + ΔT (d)', '40% Sn，183 °C + ΔT（d）'] }, { x: 40, T: 183, side: -1, l: ['40% Sn, 183 °C − ΔT (e)', '40% Sn，183 °C − ΔT（e）'] }, { x: 61.9, T: 183, side: -1, l: ['Eutectic 61.9% Sn', '共晶 61.9% Sn'] }, { x: 41.2, T: 50, l: ['Problem 26: 41.2% Sn, 50 °C', '習題 26：41.2% Sn，50 °C'] }]
     };
   })();
 
@@ -665,6 +667,7 @@
     const solvA = crv([[400, 0.5], [800, 2], [1000, 4.5], [1186, 10.5]]), solvB = crv([[400, 90], [600, 86], [800, 73], [1000, 56], [1150, 44], [1186, 42.4]]);
     return {
       comp: ['Pt', 'Ag'], xr: [0, 100], Tr: [400, 1900], xs: 10, Ts: 200, xstep: 0.1, Tstep: 0.5,
+      transitions: [[0, 1769, 'a', 'L'], [100, 961, 'b', 'L']],
       ph: { L: { n: 'L', c: 'L' }, a: { n: 'α', c: 'a' }, b: { n: 'β', c: 'b' } },
       reg: [
         { p: ['L'], T: [961, 1900], l: pw(1186, liqB, liqA), r: K(100), at: [75, 1550] },
@@ -675,7 +678,7 @@
         { p: ['a', 'b'], T: [400, 1186], l: solvA, r: solvB, at: [30, 750] }
       ],
       inv: [{ T: 1186, x: [10.5, 66.3], xm: 42.4, kind: 'pe', p: ['a', 'L', 'b'], w: [10.5, 66.3, 42.4] }],
-      pre: [{ x: 42.4, T: 1400, l: ['42.4% Ag, 1400 °C', '42.4% Ag，1400 °C'] }, { x: 42.4, T: 1186.5, l: ['42.4% Ag, 1186 °C + ΔT', '42.4% Ag，1186 °C + ΔT'] }, { x: 42.4, T: 1185.5, l: ['42.4% Ag, 1186 °C − ΔT', '42.4% Ag，1186 °C − ΔT'] }, { x: 25, T: 1185.5, l: ['25% Ag, 1186 °C − ΔT', '25% Ag，1186 °C − ΔT'] }, { x: 55, T: 1185.5, l: ['55% Ag, 1186 °C − ΔT', '55% Ag，1186 °C − ΔT'] }]
+      pre: [{ x: 42.4, T: 1400, l: ['42.4% Ag, 1400 °C', '42.4% Ag，1400 °C'] }, { x: 42.4, T: 1186, side: 1, l: ['42.4% Ag, 1186 °C + ΔT', '42.4% Ag，1186 °C + ΔT'] }, { x: 42.4, T: 1186, side: -1, l: ['42.4% Ag, 1186 °C − ΔT', '42.4% Ag，1186 °C − ΔT'] }, { x: 25, T: 1186, side: -1, l: ['25% Ag, 1186 °C − ΔT', '25% Ag，1186 °C − ΔT'] }, { x: 55, T: 1186, side: -1, l: ['55% Ag, 1186 °C − ΔT', '55% Ag，1186 °C − ΔT'] }]
     };
   })();
 
@@ -685,6 +688,7 @@
     const dgL = crv([[1394, 0], [1517, 4.0]]), dgR = crv([[1394, 0], [1517, 4.3]]);
     return {
       comp: ['Fe', 'Ni'], xr: [0, 9], Tr: [1380, 1560], xs: 1, Ts: 20, xstep: 0.01, Tstep: 0.5,
+      transitions: [[0, 1394, 'g', 'd'], [0, 1538, 'd', 'L']],
       ph: { L: { n: 'L', c: 'L' }, d: { n: 'δ', c: 'a' }, g: { n: 'γ', c: 'b' } },
       reg: [
         { p: ['L'], T: [1503, 1560], l: pw(1517, liqG, liqD), r: K(9), at: [6.5, 1545] },
@@ -695,7 +699,7 @@
         { p: ['d', 'g'], T: [1394, 1517], l: dgL, r: dgR, at: [2.9, 1500] }
       ],
       inv: [{ T: 1517, x: [4.0, 5.4], xm: 4.3, kind: 'pe', p: ['d', 'L', 'g'], w: [4.0, 5.4, 4.3] }],
-      pre: [{ x: 4.2, T: 1517.5, l: ['Problem 36: 4.2% Ni, 1517 °C + ΔT', '習題 36：4.2% Ni，1517 °C + ΔT'] }, { x: 4.3, T: 1516.5, l: ['4.3% Ni, 1517 °C − ΔT', '4.3% Ni，1517 °C − ΔT'] }, { x: 4.3, T: 1525, l: ['4.3% Ni, 1525 °C', '4.3% Ni，1525 °C'] }]
+      pre: [{ x: 4.2, T: 1517, side: 1, l: ['Problem 36: 4.2% Ni, 1517 °C + ΔT', '習題 36：4.2% Ni，1517 °C + ΔT'] }, { x: 4.3, T: 1517, side: -1, l: ['4.3% Ni, 1517 °C − ΔT', '4.3% Ni，1517 °C − ΔT'] }, { x: 4.3, T: 1525, l: ['4.3% Ni, 1525 °C', '4.3% Ni，1525 °C'] }]
     };
   })();
 
@@ -705,7 +709,8 @@
     const liq2 = crv([[326, 99.94], [500, 99.2], [700, 97], [850, 93], [955, 87]]);
     const leadEnd = crv([[326, 99.94], [327.502, 100]]);
     return {
-      comp: ['Cu', 'Pb'], xr: [0, 100], Tr: [200, 1100], xs: 10, Ts: 100, xstep: 0.01, Tstep: 0.5,
+      comp: ['Cu', 'Pb'], xr: [0, 100], Tr: [200, 1100], xs: 10, Ts: 100, xstep: 0.01, Tstep: 0.001,
+      transitions: [[0, 1084.5, 'a', 'L1'], [100, 327.502, 'b', 'L2']],
       ph: { L: { n: 'L', c: 'L' }, L1: { n: 'L₁', c: 'L1' }, L2: { n: 'L₂', c: 'L2' }, a: { n: 'α', c: 'a' }, b: { n: 'β', c: 'b' } },
       reg: [
         { p: ['a'], T: [200, 1084.5], l: K(0), r: K(0) },
@@ -720,7 +725,7 @@
         { p: ['a', 'b'], T: [200, 326], l: K(0), r: K(100), at: [45, 260] }
       ],
       inv: [{ T: 955, x: [0, 87], xm: 36, kind: 'mo', p: ['L1', 'a', 'L2'], w: [36, 0, 87] }, { T: 326, x: [0, 100], xm: 99.94, kind: 'eu', p: ['L2', 'a', 'b'], w: [99.94, 0, 100] }],
-      pre: [{ x: 70, T: 955.5, l: ['Problem 32: 70% Pb, 955 °C + ΔT', '習題 32：70% Pb，955 °C + ΔT'] }, { x: 70, T: 954.5, l: ['70% Pb, 955 °C − ΔT', '70% Pb，955 °C − ΔT'] }, { x: 70, T: 200, l: ['70% Pb, 200 °C', '70% Pb，200 °C'] }, { x: 36, T: 1020, l: ['36% Pb, 1020 °C', '36% Pb，1020 °C'] }]
+      pre: [{ x: 70, T: 955, side: 1, l: ['Problem 32: 70% Pb, 955 °C + ΔT', '習題 32：70% Pb，955 °C + ΔT'] }, { x: 70, T: 955, side: -1, l: ['70% Pb, 955 °C − ΔT', '70% Pb，955 °C − ΔT'] }, { x: 70, T: 200, l: ['70% Pb, 200 °C', '70% Pb，200 °C'] }, { x: 36, T: 1020, l: ['36% Pb, 1020 °C', '36% Pb，1020 °C'] }]
     };
   })();
 
@@ -728,15 +733,16 @@
     const A = crv([[506, 23.5], [650, 0]]), B = crv([[506, 23.5], [650, 36], [760, 50.5]]);
     const C = crv([[760, 50.5], [950, 63], [1100, 75], [1147, 82.8]]), D = crv([[1097, 89], [1130, 86], [1147, 82.8]]);
     const E = crv([[1097, 89], [1300, 95], [1455, 100]]);
-    const Lr = T => (T < 760 ? B(T) : T < 1147 ? C(T) : E(T));
     return {
       comp: ['Mg', 'Ni'], xr: [0, 100], Tr: [300, 1550], xs: 10, Ts: 200, xstep: 0.1, Tstep: 0.5,
+      transitions: [[0, 650, 'a', 'L'], [82.8, 1147, 'm2', 'L'], [100, 1455, 'b', 'L']],
       ph: { L: { n: 'L', c: 'L' }, a: { n: 'α', c: 'a' }, m1: { n: 'Mg₂Ni', c: 'm1' }, m2: { n: 'MgNi₂', c: 'm2' }, b: { n: 'β', c: 'b' } },
       comps: [{ x: 54.6, T1: 760, p: 'm1' }, { x: 82.8, T1: 1147, p: 'm2' }],
       reg: [
         { p: ['a'], T: [300, 650], l: K(0), r: K(0) },
         { p: ['b'], T: [300, 1455], l: K(100), r: K(100) },
-        { p: ['L'], T: [506, 1550], l: pw(650, A, K(0)), r: Lr, at: [30, 1300] },
+        { p: ['L'], T: [506, 1147], l: pw(650, A, K(0)), r: pw(760, B, C) },
+        { p: ['L'], T: [1147, 1550], l: K(0), r: E, at: [30, 1300] },
         { p: ['L'], T: [1097, 1147], l: D, r: E },
         { p: ['a', 'L'], T: [506, 650], l: K(0), r: A },
         { p: ['L', 'm1'], T: [506, 760], l: B, r: K(54.6), at: [46, 650] },
@@ -748,7 +754,7 @@
         { p: ['m2', 'b'], T: [300, 1097], l: K(82.8), r: K(100), at: [91.4, 700] }
       ],
       inv: [{ T: 506, x: [0, 54.6], xm: 23.5, kind: 'eu', p: ['L', 'a', 'm1'], w: [23.5, 0, 54.6] }, { T: 760, x: [50.5, 82.8], xm: 54.6, kind: 'pe', p: ['m2', 'L', 'm1'], w: [82.8, 50.5, 54.6] }, { T: 1097, x: [82.8, 100], xm: 89, kind: 'eu', p: ['L', 'm2', 'b'], w: [89, 82.8, 100] }],
-      pre: [{ x: 54.6, T: 700, l: ['Mg₂Ni, 700 °C', 'Mg₂Ni，700 °C'] }, { x: 54.6, T: 760.5, l: ['Mg₂Ni composition, 760 °C + ΔT', 'Mg₂Ni 的成分，760 °C + ΔT'] }, { x: 82.8, T: 1146, l: ['MgNi₂ just below its melting point', 'MgNi₂ 熔點正下方'] }, { x: 82.8, T: 1148, l: ['MgNi₂ just above its melting point', 'MgNi₂ 熔點正上方'] }, { x: 23.5, T: 505.5, l: ['Eutectic 23.5% Ni', '共晶 23.5% Ni'] }]
+      pre: [{ x: 54.6, T: 700, l: ['Mg₂Ni, 700 °C', 'Mg₂Ni，700 °C'] }, { x: 54.6, T: 760, side: 1, l: ['Mg₂Ni composition, 760 °C + ΔT', 'Mg₂Ni 的成分，760 °C + ΔT'] }, { x: 82.8, T: 1146, l: ['MgNi₂ just below its melting point', 'MgNi₂ 熔點正下方'] }, { x: 82.8, T: 1148, l: ['MgNi₂ just above its melting point', 'MgNi₂ 熔點正上方'] }, { x: 23.5, T: 506, side: -1, l: ['Eutectic 23.5% Ni', '共晶 23.5% Ni'] }]
     };
   })();
 
@@ -758,6 +764,7 @@
     const solB = crv([[40, 92], [75, 100]]), solvB = crv([[0, 97], [40, 92]]);
     return {
       comp: ['A', 'B'], xr: [0, 100], Tr: [0, 100], xs: 20, Ts: 20, xstep: 0.1, Tstep: 0.5,
+      transitions: [[0, 90, 'a', 'L'], [100, 75, 'b', 'L']],
       ph: { L: { n: 'L', c: 'L' }, a: { n: 'α', c: 'a' }, b: { n: 'β', c: 'b' } },
       reg: [
         { p: ['L'], T: [40, 100], l: liqL, r: liqR, at: [55, 85] },
@@ -771,39 +778,60 @@
     };
   })();
 
-  function locate(D, x, T) {
-    for (const L of D.inv) if (Math.abs(T - L.T) < 0.26 && x > L.x[0] + 1e-6 && x < L.x[1] - 1e-6) return { kind: 'three', inv: L, p: L.p, w: L.w };
-    for (const c of D.comps || []) if (Math.abs(x - c.x) < 1e-6 && T <= c.T1 + 1e-9) return { kind: 'one', p: [c.p], w: [c.x], f: [1] };
-    let Te = T, near = null, nl = null;
-    for (const L of D.inv) if (T !== L.T && Math.abs(T - L.T) <= 0.51 && x > L.x[0] && x < L.x[1]) { near = T > L.T ? 'above' : 'below'; Te = L.T + (T > L.T ? 1e-4 : -1e-4); nl = L; }
+  const phaseTolerance = 1e-8;
+  const fractionUnits = fraction => Math.round(1000 * fraction + 1e-9);
+  function locate(D, x, T, side = 0) {
+    const same = (first, second) => Math.abs(first - second) < phaseTolerance;
+    const pure = same(x, 0) || same(x, 100);
+    const transition = D.transitions.find(([composition, temp]) => same(composition, x) && same(temp, T));
+    if (transition) return { kind: 'transition', pure, p: transition.slice(2), w: [x, x] };
+    const line = D.inv.find(item => same(T, item.T) && x > item.x[0] + phaseTolerance && x < item.x[1] - phaseTolerance);
+    if (line && !side) return { kind: 'three', inv: line, p: line.p, w: line.w };
+    const near = line && side ? (side > 0 ? 'above' : 'below') : null;
+    const limit = { near, nl: line };
+    const digits = D.xstep < 0.1 ? 2 : 1;
+    for (const compound of D.comps || []) if (same(x, compound.x) && (T < compound.T1 || T === compound.T1 && side <= 0)) return { kind: 'one', p: [compound.p], w: [compound.x], f: [1], digits, ...limit };
+    let single;
     for (const R of D.reg) {
-      if (Te < R.T[0] - 1e-9 || Te > R.T[1] + 1e-9) continue;
-      const l = R.l(Te), r = R.r(Te), tol = (D.xr[1] - D.xr[0]) * 2e-5 + 1e-6;
-      if (x < l - tol || x > r + tol) continue;
-      if (R.p.length === 1) return { kind: 'one', p: R.p, w: [x], f: [1], R, near, nl, digits: D.xstep < 0.1 ? 2 : 1 };
-      const fr = r - l > 1e-9 ? clamp((x - l) / (r - l), 0, 1) : 0.5;
-      if (x <= l + tol) return { kind: 'one', p: [R.p[0]], w: [l], f: [1], R, near, nl, edge: true };
-      if (x >= r - tol) return { kind: 'one', p: [R.p[1]], w: [r], f: [1], R, near, nl, edge: true };
+      if (T < R.T[0] || T > R.T[1]) continue;
+      if (near && T === R.T[side > 0 ? 1 : 0]) continue;
+      const l = R.l(T), r = R.r(T);
+      if (x < l - phaseTolerance || x > r + phaseTolerance) continue;
+      if (R.p.length === 1) {
+        single ??= { kind: 'one', pure, p: R.p, w: [x], f: [1], R, digits, ...limit };
+        continue;
+      }
+      if (same(l, r)) continue;
+      if (same(x, l) || same(x, r)) {
+        const index = same(x, l) ? 0 : 1;
+        return { kind: 'one', pure, p: [R.p[index]], w: [x], f: [1], R, digits, edge: pure || near ? null : R.p[1 - index], ...limit };
+      }
+      const fr = (x - l) / (r - l);
       const distance = Math.min(x - l, r - x);
-      const digits = r - l < 0.1 || distance < 0.01 ? 3 : D.xstep < 0.1 || distance < 0.1 ? 2 : 1;
-      return { kind: 'two', p: R.p, w: [l, r], f: [1 - fr, fr], R, near, nl, digits };
+      let precision = Math.min(8, Math.max(digits, Math.ceil(-Math.log10(distance)), Math.ceil(2 - Math.log10(r - l))));
+      while (precision < 8) {
+        const start = +l.toFixed(precision), end = +r.toFixed(precision);
+        if (fractionUnits((x - start) / (end - start)) === fractionUnits(fr)) break;
+        precision++;
+      }
+      return { kind: 'two', p: R.p, w: [l, r], f: [1 - fr, fr], R, digits: precision, ...limit };
     }
-    return { kind: 'out' };
+    return single || { kind: 'out' };
   }
 
   // Equilibrium microstructure as a matrix and blobs (the minority). A eutectic constituent is a striped fill.
   function microOf(D, x, T, st) {
     if (!st || st.kind === 'out') return null;
     if (st.kind === 'one') return { m: { p: st.p[0] } };
-    if (st.kind === 'three') return null;
+    if (st.kind === 'three' || st.kind === 'transition') return null;
     const [p0, p1] = st.p;
     if (!isLiq(p0) && !isLiq(p1)) {
-      const E = D.inv.find(L => L.kind === 'eu' && L.T > T && x > L.x[0] && x < L.x[1] && L.p[1] === p0 && L.p[2] === p1);
+      const E = D.inv.find(L => L.kind === 'eu' && (L.T > T || st.near === 'below' && L === st.nl) && x > L.x[0] && x < L.x[1] && L.p[1] === p0 && L.p[2] === p1);
       if (E) {
         const [x1, x2] = E.x, xm = E.xm;
         const second = composition => clamp((composition - st.w[0]) / (st.w[1] - st.w[0]), 0, 1);
         const lam = { lam: [p0, p1, second(xm)] };
-        if (Math.abs(x - xm) < 0.05) return { m: lam, prim: null };
+        if (Math.abs(x - xm) < phaseTolerance) return { m: lam, prim: null };
         const left = x < xm, fp = left ? (xm - x) / (xm - x1) : (x - xm) / (x2 - xm), pp = left ? p0 : p1;
         // The proeutectic grains are the ones grown above the line (same nuclei, same fraction); only the liquid around them turns eutectic
         const fraction = left ? second(x1) : 1 - second(x2);
@@ -977,7 +1005,11 @@
       (D.comps || []).forEach(c => { x.save(); x.translate(X(c.x) - 5, Y(Tr[0]) - 8); x.rotate(-Math.PI / 2); x.font = FONT(600, 10.5); x.fillStyle = tint(PCOL(D.ph[c.p].c), T.ink, 0.3); x.textAlign = 'left'; x.fillText(D.ph[c.p].n, 0, 0); x.restore(); });
     }
     x.restore();
-    if (!o.noEnds) { x.font = MFONT(600, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText(D.comp[0], box[0] + 4, box[3] - 5); x.textAlign = 'right'; x.fillText(D.comp[1], box[2] - 4, box[3] - 5); }
+    if (!o.noEnds) {
+      x.font = MFONT(600, 10); x.fillStyle = T.muted;
+      x.textAlign = 'left'; if (xr[0] === 0) x.fillText(D.comp[0], box[0] + 4, box[3] - 5);
+      x.textAlign = 'right'; if (xr[1] === 100) x.fillText(D.comp[1], box[2] - 4, box[3] - 5);
+    }
     return fr;
   }
   const nm = (D, k) => D.ph[k].n;
@@ -990,19 +1022,23 @@
     return L.kind === 'pe' ? `${n(L.p[0])} (${w[0]}) + ${n(L.p[1])} (${w[1]}) → ${n(L.p[2])} (${w[2]})` : `${n(L.p[0])} (${w[0]}) → ${n(L.p[1])} (${w[1]}) + ${n(L.p[2])} (${w[2]})`;
   }
 
-  // Amounts as shown: worked from the rounded compositions on screen, so the table, the lever and a hand calculation agree
   const compositionText = (state, value) => value.toFixed(state.digits ?? 1);
-  function shownF(st, x) {
+  function shownF(st) {
     if (st.kind !== 'two') return st.f;
-    const [a, b] = st.w.map(value => +compositionText(st, value)), x1 = +compositionText(st, x);
-    if (b <= a) return st.f;
-    const q = Math.round(1000 * clamp((x1 - a) / (b - a), 0, 1)) / 1000; return [1 - q, q]; // rounded once, so the two add to 100.0%
+    const q = fractionUnits(st.f[1]) / 1000;
+    return [1 - q, q];
   }
 
   // The reading as text: phases, compositions, amounts, lever arithmetic
   function readText(D, x, T, st, mic) {
     const B = D.comp[1], wt = v => `${compositionText(st, v)} wt% ${B}`, N = k => nm(D, k);
     if (st.kind === 'out') return `<p>${tx('Outside the diagram.', '超出相圖範圍。')}</p>`;
+    if (st.kind === 'transition') {
+      const title = !st.p.some(isLiq) ? tx('Solid-state transition', '固態轉變點')
+        : st.pure ? tx('Melting point', '熔點') : tx('Congruent melting', '一致熔融點');
+      const subject = st.pure ? D.comp[x === 0 ? 0 : 1] : N(st.p[0]);
+      return `<h4>${subject} · ${title} · ${T} °C</h4><p><b>${st.p.map(N).join(' + ')}</b> · F = 0</p><p>${tx('At fixed pressure both phases can coexist here. They have the same composition, so the lever rule cannot determine their amounts.', '固定壓力下，兩相可以在這個溫度共存。兩相的成分相同，無法用槓桿法則決定各相比例。')}</p>`;
+    }
     let near = '';
     if (st.near) near = `<p>${st.near === 'above' ? tx(`Just above the ${st.nl.T} °C ${KIND[st.nl.kind]()} line (+ΔT): read at the line itself.`, `剛好在 ${st.nl.T} °C ${KIND[st.nl.kind]()}線上方（+ΔT）：在線上讀。`) : tx(`Just below the ${st.nl.T} °C ${KIND[st.nl.kind]()} line (−ΔT): the reaction has finished.`, `剛好在 ${st.nl.T} °C ${KIND[st.nl.kind]()}線下方（−ΔT）：反應已經完成。`)}</p>`;
     if (st.kind === 'three') {
@@ -1011,10 +1047,12 @@
     }
     const H = k => N(k).replace(/[₀-₉]/g, c => `<sub>${c.charCodeAt(0) - 0x2080}</sub>`); // the heading font has no ₂
     const fixed = D.comps?.some(compound => compound.p === st.p[0]);
-    const head = st.kind === 'one'
-      ? `<h4>${tx('One phase: ', '單相：')}${H(st.p[0])} · ${fixed ? tx('Fixed composition', '固定成分') : 'F = 2'}</h4>`
+    const head = st.edge
+      ? `<h4>${tx('Phase boundary', '相界')} · ${H(st.p[0])} + ${H(st.edge)} · F = 1</h4><p>${tx(`At this endpoint the fraction of ${N(st.edge)} tends to zero.`, `在連結線的這一端，${N(st.edge)} 的比例趨近於零。`)}</p>`
+      : st.kind === 'one'
+      ? `<h4>${tx('One phase: ', '單相：')}${H(st.p[0])} · ${fixed ? tx('Fixed composition', '固定成分') : st.pure ? 'F = 1' : 'F = 2'}</h4>`
       : `<h4>${tx('Two phases: ', '兩相：')}${H(st.p[0])} + ${H(st.p[1])} · F = 1</h4>`;
-    const fr = shownF(st, x);
+    const fr = shownF(st);
     let rows;
     if (st.kind === 'one') rows = `<tr><td>${N(st.p[0])}</td><td class="num">${wt(st.w[0] ?? x)}</td><td class="num">100%</td></tr>`;
     else rows = st.p.map((k, i) => `<tr><td>${N(k)}</td><td class="num">${wt(st.w[i])}</td><td class="num">${pct(fr[i])}</td></tr>`).join('');
@@ -1041,28 +1079,35 @@
   function reader(cfg) {
     const cv = $(cfg.cv), xS = $(cfg.x), TS = $(cfg.T), info = $(cfg.info), pre = $(cfg.pre);
     let D = cfg.D, map = null, box = null;
-    const st = { x: +xS.value, T: +TS.value };
+    const st = { x: +xS.value, T: +TS.value, side: 0 };
+    let examples = [];
     function setD(nd, keep) {
       D = nd; xS.min = D.xr[0]; xS.max = D.xr[1]; xS.step = D.xstep; TS.min = D.Tr[0]; TS.max = D.Tr[1]; TS.step = D.Tstep;
-      if (!keep && D.pre) { st.x = D.pre[0].x; st.T = D.pre[0].T; }
+      examples = [...D.pre, ...D.transitions.map(([composition, temp, solid, product]) => {
+        const label = composition === 0 ? D.comp[0] : composition === 100 ? D.comp[1] : nm(D, solid);
+        const pair = `${nm(D, solid)} ⇌ ${nm(D, product)}`;
+        return { x: composition, T: temp, l: [`${label} · ${temp} °C (${pair})`, `${label} · ${temp} °C（${pair}）`] };
+      })];
+      if (D === CUPB) examples.push({ x: 99.99, T: 326.5, l: ['99.99% Pb, 326.5 °C', '99.99% Pb，326.5 °C'] });
+      if (!keep || D === CUPB) { st.x = examples[0].x; st.T = examples[0].T; st.side = examples[0].side || 0; }
       xS.value = st.x; TS.value = st.T; presets();
     }
     function presets() {
       if (!pre) return;
-      pre.innerHTML = (D.pre || []).map((p, i) => `<button type="button" data-v="${i}">${tx(p.l[0], p.l[1])}</button>`).join('');
-      const i = (D.pre || []).findIndex(p => Math.abs(p.x - st.x) < 1e-6 && Math.abs(p.T - st.T) < 1e-6); if (i >= 0) setSeg(pre, String(i));
+      pre.innerHTML = examples.map((p, i) => `<button type="button" data-v="${i}">${tx(p.l[0], p.l[1])}</button>`).join('');
+      const i = examples.findIndex(p => Math.abs(p.x - st.x) < 1e-6 && Math.abs(p.T - st.T) < 1e-6 && (p.side || 0) === st.side);
+      setSeg(pre, String(i));
     }
-    if (pre) seg(pre, v => { const p = D.pre[+v]; st.x = p.x; st.T = p.T; xS.value = st.x; TS.value = st.T; upd(); });
+    if (pre) seg(pre, v => { const p = examples[+v]; st.x = p.x; st.T = p.T; st.side = p.side || 0; xS.value = st.x; TS.value = st.T; upd(); });
     function Ttxt() {
-      for (const L of D.inv) if (Math.abs(st.T - L.T) <= 0.51 && Math.abs(st.T - L.T) >= 0.26 && st.x > L.x[0] && st.x < L.x[1]) return `${L.T} °C ${st.T > L.T ? '+' : '−'} ΔT`;
-      return `${D.Tstep < 1 ? (+st.T.toFixed(1)) : Math.round(st.T)} °C`;
+      return `${st.T} °C${st.side ? (st.side > 0 ? ' + ΔT' : ' − ΔT') : ''}`;
     }
     function paint(x, W, H) {
       blank(x, W, H);
       const wide = W >= 380 && H < 600; let mc;
       if (wide) { const dw = Math.round(W * (W >= 600 ? 0.6 : 0.64)); box = [56, 16, dw, H - 98]; const cw = W - dw; mc = { R: Math.max(40, Math.min(cw / 2 - (W >= 600 ? 26 : 12), (H - 130) / 2)) }; mc.cx = dw + cw / 2 + 6; mc.cy = 52 + mc.R; }
       else { const dh = Math.round(H * 0.56); box = [50, 14, W - 14, dh]; mc = { R: Math.max(40, Math.min(W / 2 - 34, (H - dh - 140) / 2)) }; mc.cx = W / 2; mc.cy = dh + 104 + mc.R; }
-      const s = locate(D, st.x, st.T), Tl = s.nl ? s.nl.T : st.T;
+      const s = locate(D, st.x, st.T, st.side);
       map = drawDiagram(x, D, box, { showF: cfg.showF, point: [st.x, st.T], alloy: true, tie: s.kind === 'two' && s.w });
       const { X, Y } = map;
       // tie line
@@ -1094,7 +1139,9 @@
       }
       // lever
       if (s.kind === 'two') {
-        const yb = box[3] + 43, a = X(s.w[0]), b = X(s.w[1]), f = X(st.x);
+        const yb = box[3] + 43, zoom = X(s.w[1]) - X(s.w[0]) < 50;
+        const a = zoom ? box[0] + 34 : X(s.w[0]), b = zoom ? box[2] - 34 : X(s.w[1]);
+        const f = lerp(a, b, s.f[1]);
         x.strokeStyle = T.ink; x.lineWidth = 3; x.beginPath(); x.moveTo(a, yb); x.lineTo(b, yb); x.stroke();
         x.fillStyle = T.hi; x.beginPath(); x.moveTo(f, yb + 2); x.lineTo(f - 7, yb + 13); x.lineTo(f + 7, yb + 13); x.closePath(); x.fill();
         let lastR = -1e9;
@@ -1103,21 +1150,26 @@
           x.strokeStyle = T.muted; x.lineWidth = 1; x.beginPath(); x.moveTo(px, yb); x.lineTo(px, yb + 6); x.stroke();
           x.fillStyle = PCOL(D.ph[k].c); x.globalAlpha = 0.85; x.fillRect(px - wdt / 2, yb + 6, wdt, hgt); x.globalAlpha = 1;
           x.font = MFONT(600, 10); x.fillStyle = T.ink; x.textAlign = 'left';
-          const lab = `${D.ph[k].n} ${pct(shownF(s, st.x)[i])}`, lw = x.measureText(lab).width;
+          const lab = `${D.ph[k].n} ${pct(shownF(s)[i])}`, lw = x.measureText(lab).width;
           // beside the weight if there is room, otherwise under it
           let lx = i ? px + wdt / 2 + 4 : px - wdt / 2 - 4 - lw, ly = yb + 18;
           if (lx < 2 || lx + lw > W - 2) { lx = clamp(px - lw / 2, 2, W - lw - 2); ly = yb + 6 + hgt + 12; }
           if (lx < lastR + 4 && i) lx = Math.min(lastR + 4, W - lw - 2);
           x.fillText(lab, lx, ly); lastR = lx + lw;
         });
-        x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText(tx('lever', '槓桿'), box[0] - 50, yb + 4);
+        x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left';
+        x.fillText(zoom ? tx('Expanded', '放大槓桿') : tx('Lever', '槓桿'), box[0] - 48, yb + 3);
+        if (zoom) {
+          x.textAlign = 'center';
+          x.fillText(s.w.map(value => compositionText(s, value)).join(' – ') + ' wt%', (a + b) / 2, yb + 31);
+        }
       }
       // microstructure
       const mic = microOf(D, st.x, st.T, s);
       x.font = FONT(600, 11); x.fillStyle = T.muted; x.textAlign = 'center'; if (2 * mc.R + 30 > x.measureText(tx('Microstructure (equilibrium)', '顯微組織（平衡）')).width) x.fillText(tx('Microstructure (equilibrium)', '顯微組織（平衡）'), mc.cx, mc.cy - mc.R - 10); else { x.fillText(tx('Microstructure', '顯微組織'), mc.cx, mc.cy - mc.R - 22); x.fillText(tx('(equilibrium)', '（平衡）'), mc.cx, mc.cy - mc.R - 8); }
       if (mic) drawMicro(x, mc.cx, mc.cy, mc.R, mic);
-      else if (s.kind === 'three') {
-        x.fillText(tx('Three phases', '三相共存'), mc.cx, mc.cy - 16);
+      else if (s.kind === 'three' || s.kind === 'transition') {
+        x.fillText(s.kind === 'three' ? tx('Three phases', '三相共存') : tx('Coexistence', '兩相共存'), mc.cx, mc.cy - 16);
         x.fillText(s.p.map(key => D.ph[key].n).join(' + '), mc.cx, mc.cy);
         x.fillText(tx('Try ±ΔT', '移到 ±ΔT 比較'), mc.cx, mc.cy + 19);
       }
@@ -1128,20 +1180,21 @@
     function text() {
       $(cfg.x + '-v').textContent = `${D.xstep < 0.1 ? st.x.toFixed(2) : f1(st.x)} wt% ${D.comp[1]}`;
       $(cfg.T + '-v').textContent = Ttxt();
-      const s = locate(D, st.x, st.T); info.innerHTML = readText(D, st.x, st.T, s, microOf(D, st.x, st.T, s)) + (cfg.more ? cfg.more(D, st, s) : '');
+      const s = locate(D, st.x, st.T, st.side); info.innerHTML = readText(D, st.x, st.T, s, microOf(D, st.x, st.T, s)) + (cfg.more ? cfg.more(D, st, s) : '');
     }
     function upd() { draw(); text(); }
-    xS.addEventListener('input', () => { st.x = +xS.value; pre && setSeg(pre, ''); upd(); });
-    TS.addEventListener('input', () => { st.T = +TS.value; pre && setSeg(pre, ''); upd(); });
+    function fromSliders() {
+      st.x = +xS.value; st.T = +TS.value; st.side = 0;
+      if (pre) setSeg(pre, '');
+      upd();
+    }
+    xS.addEventListener('input', fromSliders);
+    TS.addEventListener('input', fromSliders);
     dragOn(cv, (px, py) => box && px >= box[0] && px <= box[2] && py >= box[1] && py <= box[3], (px, py) => {
       if (!map) return;
-      let xv = clamp(map.iX(px), D.xr[0], D.xr[1]), Tv = clamp(map.iY(py), D.Tr[0], D.Tr[1]);
-      const pxT = (D.Tr[1] - D.Tr[0]) / (box[3] - box[1]), pxX = (D.xr[1] - D.xr[0]) / (box[2] - box[0]);
-      for (const L of D.inv) if (Math.abs(Tv - L.T) < 5 * pxT && xv >= L.x[0] && xv <= L.x[1]) { Tv = L.T; if (Math.abs(xv - L.xm) < 5 * pxX) xv = L.xm; }
-      for (const c of D.comps || []) if (Math.abs(xv - c.x) < 5 * pxX) xv = c.x;
-      st.x = Math.round(xv / D.xstep) * D.xstep; st.T = Math.round(Tv / D.Tstep) * D.Tstep;
-      for (const L of D.inv) if (Math.abs(st.T - L.T) < 0.26) st.T = L.T;
-      xS.value = st.x; TS.value = st.T; pre && setSeg(pre, ''); upd();
+      xS.value = map.iX(px);
+      TS.value = map.iY(py);
+      fromSliders();
     });
     setD(D, true); text();
     onLang(() => { presets(); text(); });
@@ -1155,58 +1208,50 @@
     const cv = $('#pr-cv'), aS = $('#pr-a'), bS = $('#pr-b'), info = $('#pr-info'), pre = $('#pr-p');
     let mode = 'w', map = null, box = null;
     const TK = c => c + 273.15;
+    const triple = [0.01, Math.log10(4.58)], normal = Math.log10(760);
+    const reciprocal = temp => 1 / TK(triple[0]) - 1 / TK(temp);
     const W = {
       Tr: [-40, 140], Pr: [-1, 4],
-      vap: t => Math.log10(4.58 * Math.exp(5211 * (1 / 273.16 - 1 / TK(t)))),
-      sub: t => Math.log10(4.58 * Math.exp(5900 * (1 / 273.16 - 1 / TK(t)))),
-      melt: lp => 0.01 - 1.6 * (lp - Math.log10(4.58)) / (4 - Math.log10(4.58)),
-      tp: [0.01, Math.log10(4.58)]
+      vap: temp => triple[1] + (normal - triple[1]) * (reciprocal(temp) / reciprocal(100)),
+      sub: temp => triple[1] + 5900 * reciprocal(temp) / Math.LN10,
+      melt: lp => triple[0] * (760 - 10 ** lp) / (760 - 4.58),
+      tp: triple
     };
     const FE = { Pr: [-12, 4], Tr: [400, 2000], A: 7.15, B: 21000, lines: [[910, 'a', 'g'], [1394, 'g', 'd'], [1538, 'd', 'L']] };
     FE.lpv = t => FE.A - FE.B / TK(t);            // vapor boundary: log P at temperature t
-    const st = { w: [50, 2.2], fe: [-2, 1200], bin: [30, 60] };
+    const st = { w: [50, Math.log10(158.49)], fe: [-2, 1200], bin: [30, 60] };
     const AX = {
-      w: { a: [-40, 140], b: [-1, 4], la: () => tx('Temperature', '溫度'), lb: () => tx('Pressure', '壓力'), va: v => `${v.toFixed(1)} °C`, vb: v => `${(10 ** v) < 10 ? (10 ** v).toFixed(2) : Math.round(10 ** v)} torr` },
-      fe: { a: [-12, 4], b: [400, 2000], la: () => tx('Pressure (log)', '壓力（對數）'), lb: () => tx('Temperature', '溫度'), va: v => `${sci(10 ** v, 1)} atm`, vb: v => `${Math.round(v)} °C` },
+      w: { a: W.Tr, b: W.Pr, la: () => tx('Temperature', '溫度'), lb: () => tx('Pressure (log)', '壓力（對數）'), va: v => `${v.toFixed(2)} °C`, vb: v => `${+(10 ** v).toFixed(2)} torr` },
+      fe: { a: FE.Pr, b: FE.Tr, la: () => tx('Pressure (log)', '壓力（對數）'), lb: () => tx('Temperature', '溫度'), va: v => `≈ ${sci(10 ** v, 4)} atm`, vb: v => `${v.toFixed(1)} °C` },
       bin: { a: [0, 100], b: [0, 100], la: () => tx('Composition, % B', '成分，% B'), lb: () => tx('Temperature (relative)', '溫度（相對）'), va: v => `${v.toFixed(1)}% B`, vb: v => v.toFixed(1) }
     };
     const PRE = {
-      w: [{ v: [0.01, Math.log10(4.58)], l: ['Triple point', '三相點'] }, { v: [100, Math.log10(760)], l: ['Boiling at 760 torr', '760 torr 沸點'] }, { v: [50, 2.2], l: ['Liquid', '液相'] }],
-      fe: [{ v: [FE.lpv(910), 910], l: ['α–γ–vapor', 'α–γ–氣'] }, { v: [FE.lpv(1538), 1538], l: ['δ–L–vapor', 'δ–L–氣'] }, { v: [0, 1200], l: ['γ at 1 atm', '1 atm 的 γ'] }],
-      bin: [{ v: [62, 40], l: ['Eutectic point', '共晶點'] }, { v: [0, 90], l: ['Pure A melts', '純 A 熔點'] }, { v: [30, 60], l: ['L + α', 'L + α'] }]
+      w: [{ v: triple, l: ['Triple point', '三相點'] }, { v: [100, normal], l: ['Boiling at 760 torr', '760 torr 沸點'] }, { v: st.w, l: ['Liquid', '液相'] }, { v: [0, normal], l: ['Melting at 760 torr', '760 torr 熔點'] }],
+      fe: [{ v: [FE.lpv(910), 910], l: ['α–γ–vapor', 'α–γ–氣'] }, { v: [FE.lpv(1538), 1538], l: ['δ–L–vapor', 'δ–L–氣'] }, { v: [0, 1200], l: ['γ at 1 atm', '1 atm 的 γ'] }, { v: [FE.lpv(1394), 1394], l: ['γ–δ–vapor', 'γ–δ–氣'] }, { v: [0, 1538], l: ['Melting at 1 atm', '1 atm 熔點'] }],
+      bin: [{ v: [62, 40], l: ['Eutectic point', '共晶點'] }, { v: [0, 90], l: ['Pure A melts', '純 A 熔點'] }, { v: [30, 60], l: ['L + α', 'L + α'] }, { v: [100, 75], l: ['Pure B melts', '純 B 熔點'] }]
     };
-    // which phases at (a, b), with on-line detection in pixels
     function phases(a, b) {
-      if (!map) return { p: [], C: 1 };
-      const { X, Y } = map, d = (x0, y0, x1, y1) => Math.hypot(X(x0) - X(x1), Y(y0) - Y(y1)), tol = 7;
+      const equal = (left, right) => Math.abs(left - right) < 1e-12;
       if (mode === 'w') {
-        if (d(a, b, W.tp[0], W.tp[1]) < tol + 3) return { p: ['s', 'L', 'V'], C: 1 };
-        const tm = W.melt(b);
-        if (b > W.tp[1] && Math.abs(X(a) - X(tm)) < tol) return { p: ['s', 'L'], C: 1 };
-        if (a >= tm && a > 0 && Math.abs(Y(b) - Y(W.vap(a))) < tol) return { p: ['L', 'V'], C: 1 };
-        if (a < W.tp[0] && Math.abs(Y(b) - Y(W.sub(a))) < tol) return { p: ['s', 'V'], C: 1 };
-        if (a < tm && b > W.sub(Math.min(a, 0.01))) return { p: ['s'], C: 1 };
-        if (a >= tm && b > W.vap(a)) return { p: ['L'], C: 1 };
-        return { p: ['V'], C: 1 };
+        if (a === triple[0] && equal(b, triple[1])) return { p: ['s', 'L', 'V'], C: 1 };
+        const ice = a < triple[0], boundary = ice ? W.sub(a) : W.vap(a);
+        if (equal(b, boundary)) return { p: [ice ? 's' : 'L', 'V'], C: 1 };
+        if (b < boundary) return { p: ['V'], C: 1 };
+        if (b < triple[1]) return { p: ['s'], C: 1 };
+        const melting = W.melt(b);
+        return { p: equal(a, melting) ? ['s', 'L'] : [a < melting ? 's' : 'L'], C: 1 };
       }
       if (mode === 'fe') {
         const lv = FE.lpv(b);
-        for (const [t, p, q] of FE.lines) if (d(a, b, FE.lpv(t), t) < tol + 3) return { p: [p, q, 'V'], C: 1 };
-        for (const [t, p, q] of FE.lines) if (a > FE.lpv(t) && Math.abs(Y(b) - Y(t)) < tol) return { p: [p, q], C: 1 };
-        const ph = b < 910 ? 'a' : b < 1394 ? 'g' : b < 1538 ? 'd' : 'L';
-        if (Math.abs(X(a) - X(lv)) < tol) return { p: [ph, 'V'], C: 1 };
-        return { p: a > lv ? [ph] : ['V'], C: 1 };
+        const vapor = equal(a, lv);
+        if (!vapor && a < lv) return { p: ['V'], C: 1 };
+        const transition = FE.lines.find(([temp]) => b === temp);
+        const solidOrLiquid = FE.lines.find(([temp]) => b < temp)?.[1] || 'L';
+        const condensed = transition ? transition.slice(1) : [solidOrLiquid];
+        return { p: vapor ? [...condensed, 'V'] : condensed, C: 1 };
       }
-      const D = SCHEM;
-      if ((a < 0.6 || a > 99.4) && Math.abs(Y(b) - Y(a < 50 ? 90 : 75)) < tol) return { p: [a < 50 ? 'a' : 'b', 'L'], C: 1 };
-      const s = locate(D, a, b);
-      if (s.kind === 'three') return { p: ['L', 'a', 'b'], C: 2 };
-      if (s.kind === 'out') return { p: [], C: 2 };
-      // near a boundary curve: two phases meet there
-      if (s.kind === 'one') {
-        for (const R of D.reg) { if (R.p.length !== 2 || b < R.T[0] || b > R.T[1]) continue; for (const f of [R.l, R.r]) if (!f.k && Math.abs(X(f(b)) - X(a)) < tol && s.p[0] && R.p.includes(s.p[0])) return { p: R.p.slice(), C: 2, edge: true }; }
-      }
-      return { p: s.p.slice(), C: 2 };
+      const state = locate(SCHEM, a, b);
+      return { p: state.edge ? [...state.p, state.edge] : state.p, C: state.pure ? 1 : 2, edge: state.edge };
     }
     const NAME = k => ({ s: tx('ice', '冰'), L: tx('liquid', '液相'), V: tx('vapor', '氣相'), a: 'α', g: 'γ', d: 'δ', b: 'β' }[k]);
     const CK = k => ({ s: 'a', L: 'L', V: 'V', a: 'a', g: 'b', d: 'g', b: 'b' }[k]);
@@ -1231,7 +1276,7 @@
           fillPoly([...mel, [140, 4], ...vap.slice().reverse()], 'L');
           fillPoly([[-40, -1], ...sub, ...vap, [140, -1]], 'V');
           x.strokeStyle = T.ink; x.lineWidth = 1.7; line(sub); line(vap); line(mel);
-          x.setLineDash([4, 4]); x.strokeStyle = T.muted; x.lineWidth = 1; line([[-40, Math.log10(760)], [140, Math.log10(760)]]); x.setLineDash([]);
+          x.setLineDash([4, 4]); x.strokeStyle = T.muted; x.lineWidth = 1; line([[-40, normal], [140, normal]]); x.setLineDash([]);
           x.font = FONT(600, 11); x.textAlign = 'center';
           [[-20, 3.5, 'a', tx('Solid (ice)', Wd < 350 ? '冰' : '固相（冰）')], [55, 3.3, 'L', tx('Liquid', '液相')], [80, 0, 'V', tx('Vapor', '氣相')]].forEach(([a, b, k, s]) => { x.fillStyle = tint(PCOL(k), T.ink, 0.35); x.fillText(s, X(a), Y(b), k === 'a' ? X(0) - X(-40) - 5 : 80); });
           x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText('760 torr', X(-38), Y(Math.log10(760)) - 4);
@@ -1260,7 +1305,10 @@
     const draw = canvas2d(cv, paint);
     function sync() {
       const ax = AX[mode], [a, b] = st[mode];
-      aS.value = Math.round((a - ax.a[0]) / (ax.a[1] - ax.a[0]) * 1000); bS.value = Math.round((b - ax.b[0]) / (ax.b[1] - ax.b[0]) * 1000);
+      const steps = { w: [0.01, 'any'], fe: ['any', 0.1], bin: [0.1, 0.1] }[mode];
+      Object.assign(aS, { min: ax.a[0], max: ax.a[1], step: steps[0], value: a });
+      Object.assign(bS, { min: ax.b[0], max: ax.b[1], step: steps[1], value: b });
+      aS.setAttribute('aria-valuetext', ax.va(a)); bS.setAttribute('aria-valuetext', ax.vb(b));
     }
     function text() {
       const ax = AX[mode], [a, b] = st[mode], P = phases(a, b), C = P.C, n = P.p.length, cond = mode === 'bin';
@@ -1268,21 +1316,41 @@
       aS.setAttribute('aria-label', ax.la()); bS.setAttribute('aria-label', ax.lb());
       const F = C - n + (cond ? 1 : 2), names = P.p.map(k => (mode === 'bin' ? nm(SCHEM, k) : NAME(k))).join(' + ');
       const rule = tex(cond ? `F = C - P + 1 = ${C} - ${n} + 1 = \\mathbf{${F}}` : `F = C - P + 2 = ${C} - ${n} + 2 = \\mathbf{${F}}`, true);
-      const say = F === 2 ? tx('You can change both variables a little and still have the same phases.', '兩個變數都可以稍微改變，相不會變。')
+      const say = P.edge ? tx(`At the boundary, the fraction of ${NAME(P.edge)} tends to zero.`, `在相界上，${NAME(P.edge)} 的比例趨近於零。`)
+        : cond && C === 1 ? (n === 2
+        ? tx('At fixed pressure, solid and liquid coexist only at the melting temperature.', '定壓下，純物質只有在熔點才能固液共存。')
+        : tx('At fixed pressure and pure composition, only temperature can vary.', '純物質的成分固定，定壓下只有溫度可以改變。'))
+        : cond && n === 3 ? tx('Temperature and phase compositions are fixed. The phase fractions can vary.', '溫度和各相成分固定，各相所占的比例可以改變。')
+        : cond && n === 2 ? tx('Temperature sets both phase compositions. Overall composition sets their fractions.', '溫度決定兩相的成分。溫度固定時，整體成分決定兩相的比例。')
+        : F === 2 ? tx('You can change both variables a little and still have the same phases.', '兩個變數都可以稍微改變，相不會變。')
         : F === 1 ? tx('Change one variable and the other must follow the boundary, or a phase disappears.', '改一個變數，另一個就得跟著邊界走，否則會少掉一相。')
         : tx('An invariant point: any change at all loses a phase.', '不變點：任何改變都會少掉一相。');
-      const note = mode === 'bin' && P.edge ? `<p>${tx('On a boundary curve the two phases of the neighbouring field just coexist, which is why the slide labels the liquidus F = 1.', '在邊界線上，相鄰兩相區的兩相剛好共存，所以投影片在液相線上標 F = 1。')}</p>` : '';
+      const note = mode === 'fe' ? `<p>${tx('Schematic only. The vapor pressure is approximate and transition temperatures are held constant with pressure. Triple-point pressures are model estimates.', '鐵的蒸氣壓曲線為近似值，圖中忽略壓力對相變溫度的影響。三相點壓力是模型估計值。')}</p>` : '';
       info.innerHTML = `<h4>${names || '—'}</h4><p>C = ${C}, P = ${n}${cond ? tx(', pressure fixed at 1 atm', '，壓力固定在 1 atm') : ''}</p><div class="eq calc">${rule}</div><p>${say}</p>${note}`;
     }
     function presets() { pre.innerHTML = PRE[mode].map((p, i) => `<button type="button" data-v="${i}">${tx(p.l[0], p.l[1])}</button>`).join(''); }
     seg(pre, v => { st[mode] = PRE[mode][+v].v.slice(); sync(); draw(); text(); });
     seg($('#pr-m'), v => { mode = v; presets(); sync(); draw(); requestAnimationFrame(text); });
-    const fromSl = () => { const ax = AX[mode]; st[mode] = [lerp(ax.a[0], ax.a[1], +aS.value / 1000), lerp(ax.b[0], ax.b[1], +bS.value / 1000)]; setSeg(pre, ''); draw(); text(); };
+    function changePoint(first, second) {
+      st[mode] = [first, second];
+      sync(); setSeg(pre, ''); draw(); text();
+    }
+    const rounded = (value, axis) => {
+      if (mode === 'w') return axis === 0 ? +value.toFixed(2) : Math.log10(+(10 ** value).toFixed(2));
+      if (mode === 'fe' && axis === 0) return Math.log10(+(10 ** value).toPrecision(5));
+      return +value.toFixed(1);
+    };
+    const fromSl = event => {
+      const [first, second] = st[mode];
+      if (event.target === aS) changePoint(rounded(+aS.value, 0), second);
+      else changePoint(first, rounded(+bS.value, 1));
+    };
     aS.addEventListener('input', fromSl); bS.addEventListener('input', fromSl);
     dragOn(cv, (px, py) => box && px >= box[0] && px <= box[2] && py >= box[1] && py <= box[3], (px, py) => {
-      const ax = AX[mode]; st[mode] = [clamp(map.iX(px), ax.a[0], ax.a[1]), clamp(map.iY(py), ax.b[0], ax.b[1])]; sync(); setSeg(pre, ''); draw(); text();
+      const ax = AX[mode];
+      changePoint(rounded(clamp(map.iX(px), ...ax.a), 0), rounded(clamp(map.iY(py), ...ax.b), 1));
     });
-    presets(); sync(); text(); onLang(() => { presets(); text(); });
+    presets(); sync(); text(); onLang(() => { presets(); sync(); text(); });
     return () => { draw(); text(); };
   }
   const SUPS = n => String(n).replace(/[-\d]/g, c => SUP[c]);
@@ -1681,9 +1749,12 @@
   }
   function secMono() {
     const r = reader({ cv: '#mt-cv', x: '#mt-x', T: '#mt-T', info: '#mt-info', pre: '#mt-p', D: CUPB, more: (D, st, s) => {
+      if (D === CUPB && st.x >= 99.94 && st.T >= 326 && st.T <= 327.502) {
+        return `<p>${tx('The Pb-rich liquidus is interpolated between 99.94 wt% Pb at 326 °C and pure Pb at 327.502 °C. The full diagram cannot resolve this narrow field.', '富鉛端液相線以 326 °C 的 99.94 wt% Pb 和純鉛熔點 327.502 °C 內插。這段相區在全圖上很難分辨。')}</p>`;
+      }
       if (D !== MGNI) return '';
       if (Math.abs(st.x - 82.8) < 1e-6 && Math.abs(st.T - 1147) < 3) return `<p>${tx('MgNi₂ melts congruently at 1147 °C. Solid and liquid have the same composition.', 'MgNi₂ 在 1147 °C 一致熔融，固體與液體成分相同。')}</p>`;
-      if (Math.abs(st.x - 54.6) < 1e-6 && st.T > 760 && s.kind === 'two') return `<p>${tx('On heating through 760 °C, Mg₂Ni decomposes into MgNi₂ + L.', '加熱越過 760 °C，Mg₂Ni 分解成 MgNi₂ + L，屬於不一致熔融。')}</p>`;
+      if (Math.abs(st.x - 54.6) < 1e-6 && st.T >= 760 && s.kind === 'two') return `<p>${tx('On heating through 760 °C, Mg₂Ni decomposes into MgNi₂ + L.', '加熱越過 760 °C，Mg₂Ni 分解成 MgNi₂ + L，屬於不一致熔融。')}</p>`;
       return '';
     } });
     seg($('#mt-d'), v => r.setD(v === 'mgni' ? MGNI : CUPB));
@@ -1844,7 +1915,7 @@
   })();
   const PRIM = () => [COL.corner, COL.face, COL.plane];
   function ternaryScene(v, o = {}) {
-    let g, surf, plane, cont, labels = [];
+    let g, surf, plane, cont, structure, labels = [];
     const P3 = c => { const [x, y] = TER.xy(c); return V3(x, y, TER.z(TER.top(c)[0])); };
     function build() {
       v.clear(); g = new THREE.Group(); v.root.add(g); labels = [];
@@ -1863,6 +1934,7 @@
       ['A', 'B', 'C'].forEach((s, i) => labels.push(label(g, s, V3(V[i][0] * 1.13, V[i][1] * 1.13, -0.05), { size: 0.3 })));
       arrow(g, V3(V[0][0], V[0][1], Hh), V3(V[0][0], V[0][1], Hh + 0.45), 0.03, T.muted);
       label(g, 'T', V3(V[0][0] + 0.18, V[0][1], Hh + 0.42), { size: 0.24 });
+      structure = g.children.slice();
       if (o.slice) { plane = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false })); plane.renderOrder = 5; g.add(plane); cont = new THREE.Group(); g.add(cont); }
     }
     function setSlice(Ts, mode) {
@@ -1871,7 +1943,9 @@
       TER.verts.forEach(vt => { const [xx, yy] = TER.xy(vt), [t, i] = TER.top(vt); pos.push(xx, yy, zz); c.set(Ts < TER.TE ? T.muted : t > Ts ? cols[i] : COL.body); if (mode !== 'sec' && t > Ts) c.lerp(new THREE.Color(T.stage), 0.25); col.push(c.r, c.g, c.b); });
       plane.geometry.dispose(); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(TER.tris.flat()); geo.computeVertexNormals(); plane.geometry = geo;
       plane.material.opacity = mode === 'sec' ? 0.95 : 0.5; plane.material.depthWrite = mode === 'sec';
-      surf.visible = mode !== 'sec'; surf.material.opacity = 0.92;
+      structure.forEach(item => { item.visible = mode !== 'sec' || labels.includes(item); });
+      labels.forEach(item => { item.position.z = mode === 'sec' ? zz : -.05; });
+      if (mode === 'sec') v.frame(V3(0, .43, zz), 2);
       clearGroup(cont);
       const { corners } = TER.liquidRegion(Ts), segs = [];
       corners.forEach((point, index) => {
@@ -1891,11 +1965,139 @@
     v.rebuild = () => t.build();
     v.lazy(() => { v.rebuild(); v.frame(V3(0, 0, 0.7), 2.65); if (!REDUCED) v.setSpin(true); });
   }
+  function terminalSection(temp) {
+    const progress = (start, end) => clamp((temp - start) / (end - start), 0, 1);
+    const along = progress(300, 620), bend = along * (1 - along);
+    const edge = (base, fraction) => [base, (1 - base) * fraction];
+    const alpha = edge(.24 - .08 * along, along);
+    const beta = edge(.85 - .04 * along, along);
+    const liquid = edge(.5 - .08 * along, along - .85 * bend);
+    const side = progress(520, 940), left = progress(300, 520), right = progress(620, 940);
+    const nearB = progress(300, 780), farB = progress(620, 780);
+    const solidA = temp <= 520 ? [.24 * (1 - left), 0] : [0, side ** .75];
+    const meltA = temp <= 520 ? [.5 * (1 - left ** 1.5), 0] : [0, side ** 1.35];
+    const solidB = [.85 + .15 * nearB, 0], meltB = [.5 + .5 * nearB, 0];
+    const solidC = temp <= 620 ? alpha : edge(.16 * (1 - right), 1);
+    const meltC = temp <= 620 ? liquid : edge(.42 * (1 - right ** 1.5), 1);
+    const solidBC = temp <= 620 ? beta : edge(.81 + .19 * farB, 1);
+    const meltBC = temp <= 620 ? liquid : edge(.42 + .58 * farB, 1);
+    const lowA = [.06 + .18 * progress(0, 300), 0], lowB = [.96 - .11 * progress(0, 300), 0];
+    const highA = edge(.04 + .12 * progress(0, 620), 1), highB = edge(.96 - .15 * progress(0, 620), 1);
+    const startA = temp < 300 ? lowA : alpha, startB = temp < 300 ? lowB : beta;
+    const surfaces = [], fields = [];
+    const origin = [0, 0], cornerB = [1, 0], cornerC = [0, 1];
+    if (temp <= 620) {
+      surfaces.push(['solvusA', startA, highA], ['solvusB', startB, highB]);
+      fields.push(['α + β', [startA, startB, highB, highA]]);
+    }
+    if (temp >= 300 && temp <= 620) {
+      surfaces.push(['base', alpha, beta], ['wingA', alpha, liquid], ['wingB', beta, liquid]);
+      fields.push(['L + α + β', [alpha, liquid, beta]]);
+    }
+    if (temp <= 940) fields.push(['α', [cornerC, ...(temp < 520 ? [origin] : []),
+      ...(temp >= 300 ? [solidA, solidC] : [lowA]), ...(temp < 620 ? [highA] : [])]]);
+    if (temp <= 780) fields.push(['β', [cornerB, ...(temp >= 300 ? [solidB, solidBC] : [lowB]), ...(temp < 620 ? [highB] : [])]]);
+    if (temp >= 300) {
+      if (temp <= 940) {
+        surfaces.push(['liquidA', meltA, meltC], ['solidA', solidA, solidC]);
+        fields.push(['L + α', [solidA, meltA, meltC, solidC]]);
+      }
+      if (temp <= 780) {
+        surfaces.push(['liquidB', meltB, meltBC], ['solidB', solidB, solidBC]);
+        fields.push(['L + β', [solidB, meltB, meltBC, solidBC]]);
+      }
+      fields.push(['L', [meltA, ...(temp > 520 ? [origin] : []), meltB, meltBC, ...(temp > 620 ? [meltC] : [])]]);
+    }
+    return { surfaces, fields };
+  }
+  function terminalScene(viewer) {
+    const frame = new THREE.Group(), slice = new THREE.Group();
+    const point = ([base, third], temp) => V3(...TER.xy([1 - base - third, base, third]), TER.z(temp) * 1.5);
+    const colors = { 'α': COL.corner, 'β': COL.face, 'L': COL.body, 'α + β': COL.plane, 'L + α + β': T.hi,
+      'L + α': new THREE.Color(COL.corner).lerp(new THREE.Color(T.stage), .62),
+      'L + β': new THREE.Color(COL.face).lerp(new THREE.Color(T.stage), .62) };
+    function patch(group, vertices, color, opacity) {
+      const geometry = new THREE.BufferGeometry().setFromPoints(vertices);
+      group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity, depthWrite: false })));
+    }
+    function outline(group, vertices, color) {
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(vertices), new THREE.LineBasicMaterial({ color })));
+    }
+    function build() {
+      viewer.clear(); viewer.root.add(frame, slice);
+      const corners = [[0, 0], [1, 0], [0, 1]];
+      corners.forEach((corner, index) => {
+        outline(frame, [point(corners[(index + 1) % 3], 0), point(corner, 0), point(corner, 1000)], T.muted);
+        label(frame, 'ABC'[index], point(corner, 0).multiplyScalar(1.12), { size: .26 });
+      });
+      label(frame, 'T ↑', point(corners[2], 1050), { size: .23 });
+      const strips = new Map();
+      for (let temp = 0; temp <= 940; temp += 5) {
+        terminalSection(temp).surfaces.forEach(([name, first, second]) => {
+          if (!strips.has(name)) strips.set(name, [[], []]);
+          const [near, far] = strips.get(name);
+          near.push(point(first, temp)); far.push(point(second, temp));
+        });
+      }
+      strips.forEach(([near, far], name) => {
+        const color = name.startsWith('liquid') ? COL.body : name.startsWith('solvus') ? COL.plane :
+          name === 'solidA' ? COL.corner : name === 'solidB' ? COL.face : T.hi;
+        const vertices = [];
+        for (let index = 1; index < near.length; index++) {
+          vertices.push(near[index - 1], far[index - 1], near[index], near[index], far[index - 1], far[index]);
+        }
+        patch(frame, vertices, color, .36);
+        outline(frame, near, color); outline(frame, far, color);
+      });
+      label(frame, 'α', point([.04, .5], 150), { size: .26 });
+      label(frame, 'β', point([.94, .03], 160), { size: .26 });
+      label(frame, 'L', point([.4, .22], 860), { size: .27 });
+    }
+    function setSlice(temp, mode) {
+      clearGroup(slice);
+      frame.visible = mode !== 'sec';
+      terminalSection(temp).fields.forEach(([name, polygon]) => {
+        const vertices = polygon.map(vertex => point(vertex, temp));
+        const triangles = THREE.ShapeUtils.triangulateShape(vertices.map(vertex => new THREE.Vector2(vertex.x, vertex.y)), []);
+        if (!triangles.length) return;
+        patch(slice, triangles.flat().map(index => vertices[index]), colors[name], frame.visible ? .72 : 1);
+        slice.children[slice.children.length - 1].renderOrder = 4;
+        outline(slice, [...vertices, vertices[0]], T.ink);
+        if (!frame.visible) {
+          const center = vertices.reduce((sum, vertex) => sum.add(vertex), V3(0, 0, 0)).divideScalar(vertices.length);
+          const clearance = Math.min(...vertices.map((vertex, index) => {
+            const segment = new THREE.Line3(vertex, vertices[(index + 1) % vertices.length]);
+            return segment.closestPointToPoint(center, true, V3(0, 0, 0)).distanceTo(center);
+          }));
+          if (clearance > .055) label(slice, name.replaceAll(' ', ''), center, { size: .16 });
+        }
+      });
+      if (!frame.visible) {
+        TER.V.forEach(([horizontal, vertical], index) => label(slice, 'ABC'[index], V3(horizontal * 1.1, vertical * 1.1, TER.z(temp) * 1.5), { size: .24 }));
+        viewer.frame(V3(0, .43, TER.z(temp) * 1.5), 1.98);
+      }
+      viewer.dirty = true;
+    }
+    return { build, setSlice };
+  }
   function secTern() {
     const S = $('#tn-T'), info = $('#tn-info'); let mode = 'surf', t = null, v = null;
+    let terminal = true;
     const Tsl = () => +S.value;
     function text() {
-      const Ts = Tsl(); $('#tn-T-v').textContent = `${Math.round(Ts)} °C`;
+      const Ts = Tsl();
+      $('#tn-T-v').textContent = terminal ? `T* = ${(Ts / 1000).toFixed(3)}` : `${Ts} °C`;
+      $('#tn-ab-key').style.display = terminal ? '' : 'none';
+      $('#tn-eut-key').style.display = terminal ? 'none' : '';
+      if (terminal) {
+        const message = Ts < 300 ? tx('All solid. The solvus separates α and β from the α + β field.', '全部凝固。兩片固溶面把 α、β 單相區與 α + β 兩相區隔開。')
+          : Ts === 300 || Ts === 620 ? tx('The three-phase triangle collapses onto a binary edge.', '三相三角形縮成二元邊上的一條線。')
+          : Ts < 620 ? tx('The red triangle contains L + α + β. Its vertices give the three phase compositions at this temperature.', '紅色三角形內有 L + α + β 共存，三個頂點分別代表此溫度下三相的成分。')
+          : Ts > 940 ? tx('The entire section is liquid.', '整個截面都是液相。')
+          : tx('The three-phase field is absent. Follow the liquidus to find where freezing begins.', '這一層沒有三相區。沿液相面找出冷卻時開始凝固的成分。');
+        info.innerHTML = `<p>${message}</p><p>${tx('Try T* = 0.460, then 0.200. Pale blue and pale green denote L + α and L + β.', '試著從 T* = 0.460 降到 0.200。切片上淺藍、淺綠分別代表 L + α、L + β。')}</p>`;
+        return;
+      }
       const { fraction } = TER.liquidRegion(Ts);
       const area = fraction < 0.001 ? '&lt; 0.1%' : fraction > 0.999 ? '&gt; 99.9%' : pct(fraction);
       const head = `<p>${tx(`A melts at ${TER.Tm[0]} °C, B at ${TER.Tm[1]} °C, C at ${TER.Tm[2]} °C; the ternary eutectic is at ${TER.TE.toFixed(1)} °C, ${Math.round(100 * TER.cE[0])}% A, ${Math.round(100 * TER.cE[1])}% B, ${Math.round(100 * TER.cE[2])}% C.`, `A 的熔點 ${TER.Tm[0]} °C、B ${TER.Tm[1]} °C、C ${TER.Tm[2]} °C；三元共晶在 ${TER.TE.toFixed(1)} °C，${Math.round(100 * TER.cE[0])}% A、${Math.round(100 * TER.cE[1])}% B、${Math.round(100 * TER.cE[2])}% C。`)}</p>`;
@@ -1908,12 +2110,23 @@
     }
     if (GL) {
       v = new Viewer($('#v-tern'), { view: [0.4, -1, 0.95], label: () => tx('Ternary phase diagram prism with a movable isothermal slice', '可移動等溫切片的三元相圖三角柱') });
-      t = ternaryScene(v, { slice: true });
-      v.rebuild = () => { t.build(); t.setSlice(Tsl(), mode); };
-      v.lazy(() => { v.rebuild(); v.frame(V3(0, 0, 0.7), 2.35); });
+      v.rebuild = () => {
+        t = terminal ? terminalScene(v) : ternaryScene(v, { slice: true });
+        t.build(); t.setSlice(Tsl(), mode);
+      };
+      v.lazy(() => { orient(); v.rebuild(); });
     }
+    function orient() {
+      if (mode === 'sec') v.frame(V3(0, .43, TER.z(Tsl())), 2, [0, -.0001, 1]);
+      else v.frame(V3(0, 0, terminal ? 1.1 : .7), 2.35, terminal ? [-.38, 1, .56] : [.4, -1, .95]);
+    }
+    seg($('#tn-model'), model => {
+      terminal = model === 'ab';
+      if (v && !v.init) { orient(); v.rebuild(); }
+      text();
+    });
     S.addEventListener('input', () => { if (t && !v.init) t.setSlice(Tsl(), mode); text(); });
-    seg($('#tn-m'), m => { mode = m; if (t && !v.init) t.setSlice(Tsl(), mode); });
+    seg($('#tn-m'), m => { mode = m; if (t && !v.init) { orient(); t.setSlice(Tsl(), mode); } });
     text(); onLang(text);
   }
 
