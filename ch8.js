@@ -711,7 +711,7 @@
         { p: ['L'], T: [991, 1100], l: liq1, r: K(100), at: [60, 1050] },
         { p: ['L1'], T: [955, 991], l: liq1, r: domeL, at: [24, 975] },
         { p: ['L2'], T: [326, 991], l: pw(955, liq2, domeR), r: K(100), at: [95.5, 905] },
-        { p: ['L1', 'L2'], T: [955, 991], l: domeL, r: domeR, at: [62, 966] },
+        { p: ['L1', 'L2'], T: [955, 991], l: domeL, r: domeR, at: [66, 975], callout: [84, 1040] },
         { p: ['a', 'L1'], T: [955, 1084.5], l: K(0), r: liq1, at: [8, 975] },
         { p: ['a', 'L2'], T: [326, 955], l: K(0), r: liq2, at: [45, 650] },
         { p: ['a', 'b'], T: [200, 326], l: K(0), r: K(100), at: [45, 260] }
@@ -872,6 +872,53 @@
     x.strokeStyle = T.line; x.lineWidth = 1.2; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
   }
 
+  function plotText(ctx, text, left, top) {
+    ctx.save();
+    ctx.strokeStyle = T.stage; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.strokeText(text, left, top);
+    ctx.fillText(text, left, top);
+    ctx.restore();
+  }
+
+  function regionLabel(ctx, region, text, frame, box, options) {
+    const { X, Y, iY } = frame;
+    const width = ctx.measureText(text).width;
+    const vertical = options.showF && region.p.length === 1 && region.p[0] !== 'L';
+    const halfW = vertical ? 6 : width / 2 + 2, halfH = vertical ? width / 2 + 2 : 7;
+    const targetX = X(region.at[0]), targetY = Y(region.at[1]);
+    if (region.callout) {
+      const anchor = X(region.callout[0]), baseline = Y(region.callout[1]);
+      ctx.save(); ctx.strokeStyle = T.muted; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(targetX, targetY); ctx.lineTo(anchor, baseline + 4); ctx.stroke();
+      ctx.textAlign = 'center'; plotText(ctx, text, anchor, baseline);
+      ctx.restore();
+      return;
+    }
+    const first = Math.max(box[1], Y(region.T[1])) + halfH;
+    const last = Math.min(box[3] - (options.tie ? 28 : 14), Y(region.T[0])) - halfH;
+    let best = Infinity, left = clamp(targetX, box[0] + halfW, box[2] - halfW), top = (first + last) / 2;
+    for (let row = first; row <= last; row += 3) {
+      const temperatures = [iY(row - halfH), iY(row), iY(row + halfH)];
+      const start = Math.max(...temperatures.map(temp => X(region.l(temp)))) + halfW;
+      const end = Math.min(...temperatures.map(temp => X(region.r(temp)))) - halfW;
+      const center = start <= end ? clamp(targetX, start, end) : (start + end) / 2;
+      const column = clamp(center, box[0] + halfW, box[2] - halfW);
+      let cost = Math.abs(row - targetY) + Math.abs(column - targetX) + 6 * Math.max(0, start - end);
+      if (options.point) {
+        const [comp, temp] = options.point;
+        if (Math.abs(row - Y(temp)) < halfH + 7 && (options.tie || Math.abs(column - X(comp)) < halfW + 8)) cost += 500;
+        if (options.tie && row > Y(temp) && options.tie.some(value => Math.abs(column - X(value)) < halfW)) cost += 18;
+        if (options.alloy && Math.abs(column - X(comp)) < halfW) cost += 12;
+      }
+      if (cost < best) { best = cost; left = column; top = row; }
+    }
+    ctx.save(); ctx.translate(left, top);
+    if (vertical) ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    plotText(ctx, text, 0, 0);
+    ctx.restore();
+  }
+
   // Draw the fields and boundaries of a diagram into box; returns the mappers
   function drawDiagram(x, D, box, o = {}) {
     const xr = o.xr || D.xr, Tr = o.Tr || D.Tr;
@@ -899,7 +946,8 @@
       D.reg.forEach(R => {
         if (!R.at || R.at[0] < xr[0] || R.at[0] > xr[1] || R.at[1] < Tr[0] || R.at[1] > Tr[1]) return;
         const s = R.p.map(k => D.ph[k].n).join(' + ') + (o.showF ? ' · F = ' + (3 - R.p.length) : '');
-        x.fillStyle = R.p.length === 1 ? tint(PCOL(D.ph[R.p[0]].c), T.ink, 0.35) : T.muted; const lx = X(R.at[0]), w2 = x.measureText(s).width / 2; x.textAlign = lx + w2 > box[2] - 3 ? 'right' : lx - w2 < box[0] + 3 ? 'left' : 'center'; x.fillText(s, x.textAlign === 'right' ? box[2] - 3 : x.textAlign === 'left' ? box[0] + 3 : lx, Y(R.at[1]) + 4);
+        x.fillStyle = R.p.length === 1 ? tint(PCOL(D.ph[R.p[0]].c), T.ink, 0.35) : T.muted;
+        regionLabel(x, R, s, fr, box, o);
       });
       (D.comps || []).forEach(c => { x.save(); x.translate(X(c.x) - 5, Y(Tr[0]) - 8); x.rotate(-Math.PI / 2); x.font = FONT(600, 10.5); x.fillStyle = tint(PCOL(D.ph[c.p].c), T.ink, 0.3); x.textAlign = 'left'; x.fillText(D.ph[c.p].n, 0, 0); x.restore(); });
     }
@@ -982,8 +1030,9 @@
       const wide = W >= 380 && H < 600; let mc;
       if (wide) { const dw = Math.round(W * (W >= 600 ? 0.6 : 0.64)); box = [56, 16, dw, H - 98]; const cw = W - dw; mc = { R: Math.max(40, Math.min(cw / 2 - (W >= 600 ? 26 : 12), (H - 130) / 2)) }; mc.cx = dw + cw / 2 + 6; mc.cy = 52 + mc.R; }
       else { const dh = Math.round(H * 0.56); box = [50, 14, W - 14, dh]; mc = { R: Math.max(40, Math.min(W / 2 - 34, (H - dh - 140) / 2)) }; mc.cx = W / 2; mc.cy = dh + 104 + mc.R; }
-      map = drawDiagram(x, D, box, { showF: cfg.showF });
-      const { X, Y } = map, s = locate(D, st.x, st.T), Tl = s.nl ? s.nl.T : st.T;
+      const s = locate(D, st.x, st.T), Tl = s.nl ? s.nl.T : st.T;
+      map = drawDiagram(x, D, box, { showF: cfg.showF, point: [st.x, st.T], alloy: true, tie: s.kind === 'two' && s.w });
+      const { X, Y } = map;
       // tie line
       if (s.kind === 'two') {
         const [a, b] = s.w, py = Y(st.T);
@@ -991,7 +1040,6 @@
         s.p.forEach((k, i) => {
           const px = X(s.w[i]); x.setLineDash([3, 3]); x.strokeStyle = T.muted; x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); x.lineTo(px, box[3]); x.stroke(); x.setLineDash([]);
           x.fillStyle = PCOL(D.ph[k].c); x.beginPath(); x.arc(px, py, 5, 0, 7); x.fill(); x.strokeStyle = T.stage; x.lineWidth = 1.5; x.stroke();
-          x.font = MFONT(600, 10); x.fillStyle = tint(PCOL(D.ph[k].c), T.ink, 0.3); const lab = `${D.ph[k].n} ${f1(s.w[i])}`, lw = x.measureText(lab).width; let right = !!i; if (right && px + 4 + lw > box[2] - 2) right = false; else if (!right && px - 4 - lw < box[0] + 2) right = true; x.textAlign = right ? 'left' : 'right'; x.fillText(lab, px + (right ? 4 : -4), box[3] - 18 - (i && right !== !!i ? 12 : 0));
         });
       } else if (s.kind === 'three') {
         const L = s.inv; x.strokeStyle = T.hi; x.lineWidth = 3; x.beginPath(); x.moveTo(X(L.x[0]), Y(L.T)); x.lineTo(X(L.x[1]), Y(L.T)); x.stroke();
@@ -1000,9 +1048,21 @@
       // vertical alloy line and the state point
       x.setLineDash([2, 4]); x.strokeStyle = T.hi; x.globalAlpha = 0.6; x.lineWidth = 1; x.beginPath(); x.moveTo(X(st.x), box[1]); x.lineTo(X(st.x), box[3]); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
       x.fillStyle = T.hi; x.beginPath(); x.arc(X(st.x), Y(st.T), 6, 0, 7); x.fill(); x.strokeStyle = T.stage; x.lineWidth = 2; x.stroke();
+      if (s.kind === 'two') {
+        x.font = MFONT(600, 10); x.textAlign = 'left';
+        let previousEnd = box[0];
+        s.p.forEach((key, index) => {
+          const label = `${D.ph[key].n} ${f1(s.w[index])}`, width = x.measureText(label).width;
+          const px = X(s.w[index]), left = clamp(index ? px + 5 : px - width - 5, box[0] + 3, box[2] - width - 3);
+          const baseline = box[3] - 17 - (left < previousEnd ? 14 : 0);
+          x.fillStyle = tint(PCOL(D.ph[key].c), T.ink, 0.3);
+          plotText(x, label, left, Math.abs(baseline - 4 - Y(st.T)) < 12 ? baseline - 24 : baseline);
+          previousEnd = left + width + 4;
+        });
+      }
       // lever
       if (s.kind === 'two') {
-        const yb = box[3] + 52, a = X(s.w[0]), b = X(s.w[1]), f = X(st.x);
+        const yb = box[3] + 43, a = X(s.w[0]), b = X(s.w[1]), f = X(st.x);
         x.strokeStyle = T.ink; x.lineWidth = 3; x.beginPath(); x.moveTo(a, yb); x.lineTo(b, yb); x.stroke();
         x.fillStyle = T.hi; x.beginPath(); x.moveTo(f, yb + 2); x.lineTo(f - 7, yb + 13); x.lineTo(f + 7, yb + 13); x.closePath(); x.fill();
         let lastR = -1e9;
@@ -1015,7 +1075,7 @@
           // beside the weight if there is room, otherwise under it
           let lx = i ? px + wdt / 2 + 4 : px - wdt / 2 - 4 - lw, ly = yb + 18;
           if (lx < 2 || lx + lw > W - 2) { lx = clamp(px - lw / 2, 2, W - lw - 2); ly = yb + 6 + hgt + 12; }
-          if (lx < lastR + 4 && i) ly += 12;
+          if (lx < lastR + 4 && i) lx = Math.min(lastR + 4, W - lw - 2);
           x.fillText(lab, lx, ly); lastR = lx + lw;
         });
         x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText(tx('lever', '槓桿'), box[0] - 50, yb + 4);
@@ -1115,12 +1175,12 @@
     const CK = k => ({ s: 'a', L: 'L', V: 'V', a: 'a', g: 'b', d: 'g', b: 'b' }[k]);
     function paint(x, Wd, H) {
       blank(x, Wd, H);
-      box = [62, 16, Wd - 18, H - 40];
-      if (mode === 'bin') { map = drawDiagram(x, SCHEM, box, { showF: true, xl: tx('Composition, % B', '成分，% B'), yl: tx('Temperature', '溫度'), Ts: 20 }); }
+      box = [62, 30, Wd - 18, H - 40];
+      if (mode === 'bin') { map = drawDiagram(x, SCHEM, box, { showF: true, point: st[mode], xl: tx('Composition, % B', '成分，% B'), yl: tx('Temperature', '溫度'), Ts: 20 }); }
       else {
         const ax = AX[mode];
         if (mode === 'w') map = frame2d(x, box, W.Tr, W.Pr, { xt: ticks(-40, 140, 20), yt: ticks(-1, 4, 1, v => '10' + SUPS(v)), xl: tx('Temperature of H₂O (°C)', 'H₂O 的溫度（°C）'), yl: tx('Pressure (torr)', '壓力（torr）'), ylOff: 44 });
-        else map = frame2d(x, box, FE.Pr, FE.Tr, { xt: ticks(-12, 4, 2, v => '10' + SUPS(v)), yt: ticks(400, 2000, 200), xl: tx('Pressure (atm)', '壓力（atm）'), yl: tx('Temperature (°C)', '溫度（°C）'), ylOff: 44 });
+        else map = frame2d(x, box, FE.Pr, FE.Tr, { xt: ticks(-12, 4, Wd < 340 ? 4 : 2, v => '10' + SUPS(v)), yt: ticks(400, 2000, 200), xl: tx('Pressure (atm)', '壓力（atm）'), yl: tx('Temperature (°C)', '溫度（°C）'), ylOff: 44 });
         const { X, Y } = map, N = 120;
         x.save(); x.beginPath(); x.rect(box[0], box[1], box[2] - box[0], box[3] - box[1]); x.clip();
         const fillPoly = (pts, k) => { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])))); x.closePath(); x.fillStyle = PCOL(k); x.globalAlpha = k === 'V' ? 0.1 : 0.16; x.fill(); x.globalAlpha = 1; };
@@ -1136,7 +1196,7 @@
           x.strokeStyle = T.ink; x.lineWidth = 1.7; line(sub); line(vap); line(mel);
           x.setLineDash([4, 4]); x.strokeStyle = T.muted; x.lineWidth = 1; line([[-40, Math.log10(760)], [140, Math.log10(760)]]); x.setLineDash([]);
           x.font = FONT(600, 11); x.textAlign = 'center';
-          [[-22, 3.5, 'a', tx('Solid (ice)', '固相（冰）')], [55, 3.3, 'L', tx('Liquid', '液相')], [80, 0, 'V', tx('Vapor', '氣相')]].forEach(([a, b, k, s]) => { x.fillStyle = tint(PCOL(k), T.ink, 0.35); x.fillText(s, X(a), Y(b)); });
+          [[-20, 3.5, 'a', tx('Solid (ice)', Wd < 350 ? '冰' : '固相（冰）')], [55, 3.3, 'L', tx('Liquid', '液相')], [80, 0, 'V', tx('Vapor', '氣相')]].forEach(([a, b, k, s]) => { x.fillStyle = tint(PCOL(k), T.ink, 0.35); x.fillText(s, X(a), Y(b), k === 'a' ? X(0) - X(-40) - 5 : 80); });
           x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText('760 torr', X(-38), Y(Math.log10(760)) - 4);
           x.fillText(tx('triple point 0.01 °C, 4.58 torr', '三相點 0.01 °C、4.58 torr'), X(tp[0]) + 8, Y(tp[1]) + 14);
         } else {
@@ -1146,10 +1206,10 @@
           fillPoly([[-12, 400], ...vp, [-12, 2000]], 'V');
           x.strokeStyle = T.ink; x.lineWidth = 1.7; line(vp);
           FE.lines.forEach(([t]) => line([[FE.lpv(t), t], [4, t]]));
-          x.font = FONT(600, 11); x.textAlign = 'center';
-          [[1, 650, 'a', 'α (BCC)'], [1, 1150, 'b', 'γ (FCC)'], [1, 1466, 'g', 'δ (BCC)'], [1, 1770, 'L', tx('Liquid', '液相')], [-9, 1700, 'V', tx('Vapor', '氣相')]].forEach(([a, b, k, s]) => { x.fillStyle = tint(PCOL(k), T.ink, 0.35); x.fillText(s, X(a), Y(b) + 4); });
-          x.font = MFONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'right'; FE.lines.forEach(([t]) => x.fillText(`${t} °C`, X(4) - 4, Y(t) - 4));
           x.setLineDash([4, 4]); x.strokeStyle = T.muted; x.lineWidth = 1; line([[0, 400], [0, 2000]]); x.setLineDash([]);
+          x.font = FONT(600, 11); x.textAlign = 'center';
+          [[1, 650, 'a', 'α (BCC)'], [1, 1150, 'b', 'γ (FCC)'], [1, 1466, 'g', 'δ (BCC)'], [1, 1770, 'L', tx('Liquid', '液相')], [-9, 1700, 'V', tx('Vapor', '氣相')]].forEach(([a, b, k, s]) => { x.fillStyle = tint(PCOL(k), T.ink, 0.35); plotText(x, s, k === 'V' ? X(a) : X(0) + 25, Y(b) + 4); });
+          x.font = MFONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'right'; FE.lines.forEach(([t]) => plotText(x, `${t} °C`, X(4) - 4, Y(t) + (t === 1394 ? 13 : -4)));
           x.font = FONT(500, 10); x.textAlign = 'left'; x.fillText('1 atm', X(0) + 4, Y(430));
         }
         x.restore();
@@ -1157,8 +1217,8 @@
       const [a, b] = st[mode], P = phases(a, b), { X, Y } = map;
       x.fillStyle = T.hi; x.beginPath(); x.arc(X(a), Y(b), 7, 0, 7); x.fill(); x.strokeStyle = T.stage; x.lineWidth = 2; x.stroke();
       const F = P.C - P.p.length + (mode === 'bin' ? 1 : 2);
-      x.font = FONT(700, 12); x.fillStyle = T.hi; x.textAlign = X(a) > (box[0] + box[2]) / 2 ? 'right' : 'left';
-      x.fillText(`P = ${P.p.length}, F = ${F}`, X(a) + (x.textAlign === 'left' ? 11 : -11), Y(b) - 9);
+      x.font = FONT(700, 12); x.fillStyle = T.hi; x.textAlign = 'center';
+      x.fillText(`P = ${P.p.length}, F = ${F}`, (box[0] + box[2]) / 2, 17);
     }
     const draw = canvas2d(cv, paint);
     function sync() {
@@ -1242,7 +1302,8 @@
       x.setLineDash([2, 3]); x.strokeStyle = T.hi; x.beginPath(); x.moveTo(m2.X(x0), m2.Y(1560)); x.lineTo(m2.X(x0), m2.Y(1000)); x.stroke(); x.setLineDash([]);
       x.beginPath(); x.arc(m2.X(x0), m2.Y(now[1]), 5, 0, 7); x.fill();
       x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left';
-      x.fillText(tx('liquidus', '液相線'), m2.X(14), m2.Y(1340)); x.fillText(tx('solidus', '固相線'), m2.X(52), m2.Y(1230));
+      plotText(x, tx('liquidus', '液相線'), b2[0] + 4, m2.Y(1420));
+      x.textAlign = 'right'; plotText(x, tx('solidus', '固相線'), b2[2] - 4, m2.Y(1150));
     }
     const draw = canvas2d($('#cc-cv'), paint);
     function text() {
@@ -1314,7 +1375,9 @@
       x.strokeStyle = COL.body; x.lineWidth = 2.2; x.beginPath(); for (let t = 40; t <= Tn; t += 0.5) { const px = m.X(t), py = m.Y(sig(t)); t > 40 ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
       x.fillStyle = T.hi; x.beginPath(); x.arc(m.X(Tn), m.Y(sig(Tn)), 5.5, 0, 7); x.fill();
       x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'center';
-      x.fillText(tx('glass transition 77.7 °C', '玻璃轉換 77.7 °C'), m.X(78), m.Y(0.22)); x.fillText(tx('exotherm ↑ crystallization', '放熱 ↑ 結晶'), m.X(137), m.Y(0.66)); x.fillText(tx('endotherm ↓ melting', '吸熱 ↓ 熔化'), m.X(225), m.Y(-0.85));
+      x.textAlign = 'left'; plotText(x, tx('glass transition 77.7 °C', '玻璃轉換 77.7 °C'), box[0] + 4, m.Y(0.18));
+      x.textAlign = 'center'; plotText(x, tx('exotherm ↑ crystallization', '放熱 ↑ 結晶'), m.X(137), m.Y(0.64));
+      x.textAlign = 'right'; plotText(x, tx('endotherm ↓ melting', '吸熱 ↓ 熔化'), m.X(238), m.Y(-0.78));
     }
     const draw = canvas2d($('#dsc-cv'), paint);
     function text() {
@@ -1446,8 +1509,9 @@
         if (mode === 'fast' && !done) { const k = CORE.atT(Tn); x.fillStyle = T.hi; x.beginPath(); x.arc(X(CORE.xb[k]), Y(Tn), 5, 0, 7); x.fill(); }
       }
       x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left';
-      x.fillText(tx('liquidus', '液相線'), X(50), Y(1352)); x.fillText(tx('solidus', '固相線'), X(78), Y(1330) + 14);
-      if (mode === 'fast') { x.fillStyle = T.hi; x.fillText(tx('non-equilibrium solidus', '非平衡固相線'), X(41), Y(1262)); }
+      plotText(x, tx('liquidus', '液相線'), X(48), Y(1380));
+      x.textAlign = 'right'; plotText(x, tx('solidus', '固相線'), X(96), Y(1340));
+      if (mode === 'fast') { x.fillStyle = T.hi; plotText(x, tx('non-equilibrium solidus', '非平衡固相線'), X(96), Y(1262)); }
       x.restore();
       // grains
       let pix;
@@ -1511,7 +1575,7 @@
       x.fillStyle = T.muted; x.globalAlpha = 0.16; x.fillRect(box[0], Y(Thi), box[2] - box[0], Y(Tlo) - Y(Thi)); x.globalAlpha = 1;
       x.fillStyle = T.muted; x.globalAlpha = 0.35; x.fillRect(X(lo) - (hi - lo < 0.3 ? 1.5 : 0), box[3] - 14, Math.max(3, X(hi) - X(lo)), 10); x.globalAlpha = 1;
       x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'center';
-      x.fillText(h >= 0.995 ? tx('uniform 70 wt% Ni', '均勻 70 wt% Ni') : tx('local compositions in the casting', '鑄件裡的局部成分'), clamp((X(lo) + X(hi)) / 2, box[0] + 68, box[2] - 68), box[3] - 18);
+      plotText(x, h >= 0.995 ? tx('uniform 70 wt% Ni', '均勻 70 wt% Ni') : tx('local compositions in the casting', '鑄件裡的局部成分'), X(70), box[3] - 18);
       x.strokeStyle = T.hi; x.lineWidth = 2; x.beginPath(); x.moveTo(box[0], Y(Tn)); x.lineTo(box[2], Y(Tn)); x.stroke();
       const xS = CUNI.sol(Tn), xL = CUNI.liq(Tn);
       if (mf > 0) {
@@ -1523,9 +1587,9 @@
         [[xL, T.hi], [xS, COL.corner]].forEach(([v, c]) => { x.fillStyle = c; x.beginPath(); x.arc(X(v), Y(Tn), 5, 0, 7); x.fill(); x.strokeStyle = T.stage; x.lineWidth = 1.4; x.stroke(); });
       }
       x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left';
-      x.fillText(tx('liquidus', '液相線'), X(62), Y(1388));
-      x.fillText(tx('solidus', '固相線'), X(78), Y(1330) + 14);
-      x.fillText(tx(`alloy solidus ${f1(CORE.TS)} °C`, `平衡固相線 ${f1(CORE.TS)} °C`), box[0] + 4, Y(CORE.TS) - 4);
+      plotText(x, tx('liquidus', '液相線'), X(48), Y(1395));
+      plotText(x, tx(`alloy solidus ${f1(CORE.TS)} °C`, `平衡固相線 ${f1(CORE.TS)} °C`), box[0] + 4, Y(CORE.TS) - 5);
+      x.textAlign = 'right'; plotText(x, tx('solidus', '固相線'), X(96), Y(1290));
       x.restore();
       const edge = rgbOf(tint(COL.corner, T.ink, 0.5)), red = rgbOf(T.hi);
       const pix = (r, s) => (mf > 0 && r * r > 1 - mf ? red : layered(q => loc(q, h), r, s));
@@ -1628,7 +1692,7 @@
     const PT = { x: { a: 40, b: 40 }, y: { a: 20, b: 30 } };
     function paint(x, W, H) {
       blank(x, W, H);
-      const side = Math.min(W - 90, (H - 60) / 0.866), cx = W / 2, top = 26, h = side * 0.866;
+      const side = Math.min(W - 70, (H - 86) / 0.866), cx = W / 2, top = 26, h = side * 0.866;
       const A = [cx, top], B = [cx - side / 2, top + h], C = [cx + side / 2, top + h];
       const P = (a, b) => { const c = 100 - a - b; return [(a * A[0] + b * B[0] + c * C[0]) / 100, (a * A[1] + b * B[1] + c * C[1]) / 100]; };
       geo = { A, B, C, side, h };
@@ -1639,12 +1703,12 @@
       x.strokeStyle = T.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(...A); x.lineTo(...B); x.lineTo(...C); x.closePath(); x.stroke();
       x.font = MFONT(400, 9.5); x.fillStyle = T.muted;
       for (let k = 20; k < 100; k += 20) {
-        let p = P(k, 100 - k); x.textAlign = 'right'; x.fillText(String(k), p[0] - 5, p[1] + 3);     // A along side AB
-        p = P(0, k); x.textAlign = 'center'; x.fillText(String(k), p[0], p[1] + 13);                  // B along side BC
-        p = P(100 - k, 0); x.textAlign = 'left'; x.fillText(String(k), p[0] + 5, p[1] + 3);           // C along side CA
+        let p = P(k, 100 - k); x.textAlign = 'right'; x.fillText(String(k), p[0] - 12, p[1] + 3);
+        p = P(0, k); x.textAlign = 'center'; x.fillText(String(k), p[0], p[1] + 17);
+        p = P(100 - k, 0); x.textAlign = 'left'; x.fillText(String(k), p[0] + 12, p[1] + 3);
       }
       x.font = FONT(700, 12); x.fillStyle = T.ink; x.textAlign = 'center'; x.fillText(tx('100% A', '100% A'), A[0], A[1] - 8);
-      x.textAlign = 'right'; x.fillText(tx('100% B', '100% B'), B[0] - 4, B[1] + 16); x.textAlign = 'left'; x.fillText(tx('100% C', '100% C'), C[0] + 4, C[1] + 16);
+      x.fillText('100% B', B[0], B[1] + 16); x.fillText('100% C', C[0], C[1] + 16);
       const { a, b } = st, c = 100 - a - b, p = P(a, b);
       // perpendicular from A to BC, ticked at the point's A level
       const foot = [(B[0] + C[0]) / 2, B[1]];
@@ -1653,8 +1717,15 @@
       [[COL.corner, P(a, 0), P(a, 100 - a)], [COL.face, P(0, b), P(100 - b, b)], [COL.plane, P(100 - c, 0), P(0, 100 - c)]].forEach(([col, s, e]) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(e[0], e[1]); x.stroke(); });
       x.fillStyle = COL.corner; const yA = A[1] + h * (1 - a / 100); x.beginPath(); x.arc(foot[0], yA, 4, 0, 7); x.fill();
       x.fillStyle = T.hi; x.beginPath(); x.arc(p[0], p[1], 7, 0, 7); x.fill(); x.strokeStyle = T.stage; x.lineWidth = 2; x.stroke();
-      x.font = MFONT(600, 10.5); x.textAlign = 'left'; x.fillStyle = T.ink; x.fillText(`(${a}, ${b}, ${c})`, p[0] + 10, p[1] - 8);
-      [['x', 40, 40], ['y', 20, 30]].forEach(([s, aa, bb]) => { const q = P(aa, bb); if (Math.abs(aa - a) + Math.abs(bb - b) < 0.5) return; x.fillStyle = T.muted; x.beginPath(); x.arc(q[0], q[1], 3.5, 0, 7); x.fill(); x.font = FONT(600, 11); x.fillText(s, q[0] + 6, q[1] + 4); });
+      x.font = MFONT(600, 11); x.textAlign = 'center'; x.fillStyle = T.hi; x.fillText(`(A, B, C) = (${a}, ${b}, ${c})`, cx, B[1] + 40);
+      x.textAlign = 'left';
+      [['x', 40, 40], ['y', 20, 30]].forEach(([s, aa, bb]) => {
+        const q = P(aa, bb);
+        if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 10) return;
+        x.fillStyle = T.muted; x.beginPath(); x.arc(q[0], q[1], 3.5, 0, 7); x.fill();
+        x.font = FONT(600, 11); x.textAlign = q[0] < p[0] ? 'right' : 'left';
+        plotText(x, s, q[0] + (q[0] < p[0] ? -6 : 6), q[1] + 4);
+      });
     }
     const draw = canvas2d($('#tr-cv'), paint);
     function text() {
@@ -1747,7 +1818,7 @@
     const v = new Viewer($('#v-hero'), { view: [0.4, -1, 0.95], label: () => tx('A ternary eutectic phase diagram drawn as a prism with three liquidus surfaces', '畫成三角柱的三元共晶相圖，有三片液相面'), clear: 0 });
     const t = ternaryScene(v);
     v.rebuild = () => t.build();
-    v.lazy(() => { v.rebuild(); v.frame(V3(0, 0, 0.7), 2.35); if (!REDUCED) v.setSpin(true); });
+    v.lazy(() => { v.rebuild(); v.frame(V3(0, 0, 0.7), 2.65); if (!REDUCED) v.setSpin(true); });
   }
   function secTern() {
     const S = $('#tn-T'), info = $('#tn-info'); let mode = 'surf', t = null, v = null;
@@ -1795,9 +1866,6 @@
       if (mode === 'glob') for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(GEO.sphere, mb), s = 0.06 + 0.05 * r(); m.scale.setScalar(s); m.position.set(lerp(X0 + 0.1, X1 - 0.1, r()), lerp(-0.95, 0.95, r()), lerp(-0.56, 0.56, r())); m.userData = { kind: 'pt', s }; g.add(m); items.push(m); }
       if (mode === 'acic') for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(GEO.cyl, mb), L = 0.35 + 0.3 * r(); m.scale.set(0.025, L, 0.025); m.position.set(lerp(X0 + 0.2, X1 - 0.2, r()), lerp(-0.9, 0.9, r()), lerp(-0.5, 0.5, r())); m.quaternion.setFromUnitVectors(UP, V3(r() - 0.5, r() - 0.5, r() - 0.5).normalize()); m.userData = { kind: 'pt', s: L / 2 }; g.add(m); items.push(m); }
       arrow(g, V3(X1 + 0.3, 0, Hz + 0.25), V3(X1 + 1.1, 0, Hz + 0.25), 0.035, T.hi);
-      label(g, tx('growth', '成長方向'), V3(X1 + 0.7, 0, Hz + 0.55), { size: 0.22, color: T.hi });
-      label(g, tx('solid α + β', '固體 α + β'), V3(X0 + 0.9, 0, Hz + 0.45), { size: 0.22 });
-      label(g, tx('liquid', '液體'), V3(X1 - 0.35, 0, Hz + 0.45), { size: 0.22 });
       upd();
     }
     function upd() {
@@ -1821,13 +1889,13 @@
       glob: ['Globular: β as small, roughly spherical particles. Interfacial energy wins: a sphere has the least area for its volume.', '球狀：β 是小小的、接近球形的顆粒。界面能勝出：同樣體積下，球的面積最小。'],
       acic: ['Acicular: β as needles in random directions. Strain energy from the lattice mismatch wins over interfacial energy.', '針狀：β 是方向雜亂的針。晶格不匹配的應變能勝過界面能。']
     };
-    const leg = () => { $('#eu-legend').innerHTML = `<span><i class="sq" style="background:var(--c-corner)"></i>${tx('α (matrix)', 'α（基地）')}</span><span><i class="sq" style="background:var(--c-face)"></i>β</span><span><i class="sq" style="background:var(--c-body)"></i>${tx('Liquid', '液體')}</span><span><i style="background:var(--hi)"></i>${tx('Growth direction', '成長方向')}</span>`; };
+    const leg = () => { $('#eu-legend').innerHTML = `<span><i class="sq" style="background:var(--c-corner)"></i>${tx('Solid α (matrix)', '固相 α（基地）')}</span><span><i class="sq" style="background:var(--c-face)"></i>${tx('Solid β', '固相 β')}</span><span><i class="sq" style="background:var(--c-body)"></i>${tx('Liquid', '液體')}</span><span><i style="background:var(--hi)"></i>${tx('Growth direction', '成長方向')}</span>`; };
     const text = () => { $('#eu-info').innerHTML = `<p>${tx(...TXT[mode])}</p>`; leg(); };
     v.rebuild = build;
     seg($('#eu-m'), m => { mode = m; if (!v.init) build(); text(); });
     onLang(() => { if (!v.init) build(); text(); });
     text();
-    v.lazy(() => { build(); v.frame(V3(0.4, 0, 0.1), 2.55); });
+    v.lazy(() => { build(); v.frame(V3(0.4, 0, 0.1), 3.05); });
   }
 
   /* =====================================================================
@@ -1852,20 +1920,30 @@
     function paint(x, W, H) {
       blank(x, W, H);
       const H1 = Math.round(H * 0.45), mm = mis() ** 2, lr = Math.log10(rN());
-      const b1 = [44, 14, W - 46, H1 - 34];
+      const b1 = [44, 38, W - 24, H1 - 34];
       const m1 = frame2d(x, b1, [-1.3, 1], [-3, 3], { xt: [[-1, '0.1'], [0, '1'], [1, '10']], yt: [[-2, '0.01'], [0, '1'], [2, '100']], xl: tx('particle size r (log scale)', '顆粒大小 r（對數刻度）'), yl: tx('energy (log)', '能量（對數）'), ylOff: 30 });
       x.save(); x.beginPath(); x.rect(b1[0], b1[1], b1[2] - b1[0], b1[3] - b1[1]); x.clip();
       const curve = (f, col, dash) => { x.strokeStyle = col; x.lineWidth = 2; x.setLineDash(dash || []); x.beginPath(); for (let l = -1.3, i = 0; l <= 1.0001; l += 0.02, i++) { const px = m1.X(l), py = m1.Y(f(l)); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); x.setLineDash([]); };
       curve(l => 2 * l, COL.corner);
       if (mm > 0) curve(l => Math.log10(mm) + 3 * l, COL.face);
       curve(l => Math.log10(10 ** (2 * l) + mm * 10 ** (3 * l)), COL.body, [5, 3]);
-      if (mm > 0) { const lc = -Math.log10(mm); x.strokeStyle = T.muted; x.lineWidth = 1; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(m1.X(lc), b1[1]); x.lineTo(m1.X(lc), b1[3]); x.stroke(); x.setLineDash([]); x.font = FONT(500, 10); x.fillStyle = T.muted; x.textAlign = 'left'; x.fillText(tx('critical size', '臨界尺寸'), m1.X(lc) + 4, b1[3] - 6); }
+      const critical = mm > 0 ? m1.X(-Math.log10(mm)) : Infinity;
+      if (critical <= b1[2]) {
+        x.strokeStyle = T.muted; x.lineWidth = 1; x.setLineDash([3, 3]);
+        x.beginPath(); x.moveTo(critical, b1[1]); x.lineTo(critical, b1[3]); x.stroke(); x.setLineDash([]);
+      }
       x.strokeStyle = T.hi; x.lineWidth = 1.5; x.beginPath(); x.moveTo(m1.X(lr), b1[1]); x.lineTo(m1.X(lr), b1[3]); x.stroke();
       x.restore();
-      x.font = FONT(500, 10); x.textAlign = 'left'; x.fillStyle = COL.corner; x.fillText(tx('interface ∝ r²', '界面能 ∝ r²'), b1[0] + 6, b1[1] + 14);
-      x.fillStyle = COL.face; x.fillText(mm > 0 ? tx('strain ∝ ε²r³', '應變能 ∝ ε²r³') : tx('strain = 0 (no misfit)', '應變能 = 0（沒有錯配）'), b1[0] + 6, b1[1] + 28);
-      x.fillStyle = COL.body; x.fillText(tx('total', '總和'), b1[0] + 6, b1[1] + 42);
-      const box = [44, H1 + 6, W - 46, H - 36], R = Rk(), ly = +yS.value;
+      x.font = FONT(500, 10); x.textAlign = 'left';
+      if (critical <= b1[2]) {
+        const caption = tx('critical size', '臨界尺寸');
+        x.fillStyle = T.muted;
+        plotText(x, caption, Math.min(critical + 5, b1[2] - x.measureText(caption).width - 4), b1[3] - 6);
+      }
+      x.fillStyle = COL.corner; x.fillText(tx('interface ∝ r²', '界面能 ∝ r²'), b1[0], 14);
+      x.fillStyle = COL.face; x.fillText(mm > 0 ? tx('strain ∝ ε²r³', '應變能 ∝ ε²r³') : tx('strain = 0 (no misfit)', '應變能 = 0（沒有錯配）'), b1[0], 28);
+      x.fillStyle = COL.body; x.fillText(tx('total', '總和'), b1[0] + 94, 14);
+      const box = [44, H1 + 56, W - 24, H - 36], R = Rk(), ly = +yS.value;
       const m = frame2d(x, box, [-1.3, 1.3], [0, 1.08], { xt: [[-1, '0.1'], [Math.log10(0.3), '0.3'], [0, '1'], [Math.log10(3), '3'], [1, '10']], yt: [[0, '0'], [0.5, '0.5'], [1, '1']], xl: tx('c/a (disc ← 1 = sphere → needle)', 'c/a（圓盤 ← 1 = 球 → 針）'), yl: 'E(c/a)', ylOff: 30 });
       const ls = []; for (let l = -1.3; l <= 1.3001; l += 0.01) ls.push(l);
       const Gs = ls.map(l => G(10 ** l, R)), gmin = Math.min(...Gs), gmax = Math.max(...Gs);
@@ -1874,9 +1952,9 @@
       const lb = best(R); x.fillStyle = COL.body; x.beginPath(); x.arc(m.X(lb), m.Y(0.05), 5, 0, 7); x.fill();
       x.strokeStyle = T.hi; x.lineWidth = 1.5; x.beginPath(); x.moveTo(m.X(ly), box[1]); x.lineTo(m.X(ly), box[3]); x.stroke();
       x.fillStyle = T.hi; x.beginPath(); x.arc(m.X(ly), m.Y(Ecurve(10 ** ly)), 5, 0, 7); x.fill();
-      x.font = FONT(500, 10); x.textAlign = 'right'; x.fillStyle = COL.face; x.fillText(tx('E(c/a): strain-energy shape factor', 'E(c/a)：應變能形狀因子'), box[2] - 4, m.Y(0.84));
-      x.fillStyle = COL.body; x.fillText(tx('total ΔG at this size (scaled)', '這個大小的總 ΔG（縮放）'), box[2] - 4, m.Y(0.7));
-      ['Disc', 'Sphere', 'Needle'].forEach((s, i) => { x.font = FONT(500, 9.5); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText(tx(s, ['圓盤', '球', '針'][i]), m.X([-1.15, 0, 1.15][i]), box[1] + 12); });
+      x.font = FONT(500, 10); x.textAlign = 'left'; x.fillStyle = COL.face; x.fillText(tx('E(c/a): strain-energy shape factor', 'E(c/a)：應變能形狀因子'), box[0], H1 + 15);
+      x.fillStyle = COL.body; x.fillText(tx('total ΔG at this size (scaled)', '這個大小的總 ΔG（縮放）'), box[0], H1 + 29);
+      ['Disc', 'Sphere', 'Needle'].forEach((s, i) => { x.font = FONT(500, 9.5); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText(tx(s, ['圓盤', '球', '針'][i]), m.X([-1.15, 0, 1.15][i]), box[1] - 6); });
     }
     const draw = canvas2d($('#pp-cv'), paint);
     function upd3() {
