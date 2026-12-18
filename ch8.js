@@ -780,12 +780,14 @@
 
   const phaseTolerance = 1e-8;
   const fractionUnits = fraction => Math.round(1000 * fraction + 1e-9);
+  const crosses = (line, composition) => composition > line.x[0] + phaseTolerance && composition < line.x[1] - phaseTolerance;
+  const coolingLines = (diagram, composition) => diagram.inv.filter(line => crosses(line, composition)).sort((first, second) => second.T - first.T);
   function locate(D, x, T, side = 0) {
     const same = (first, second) => Math.abs(first - second) < phaseTolerance;
     const pure = same(x, 0) || same(x, 100);
     const transition = D.transitions.find(([composition, temp]) => same(composition, x) && same(temp, T));
     if (transition) return { kind: 'transition', pure, p: transition.slice(2), w: [x, x] };
-    const line = D.inv.find(item => same(T, item.T) && x > item.x[0] + phaseTolerance && x < item.x[1] - phaseTolerance);
+    const line = D.inv.find(item => same(T, item.T) && crosses(item, x));
     if (line && !side) return { kind: 'three', inv: line, p: line.p, w: line.w };
     const near = line && side ? (side > 0 ? 'above' : 'below') : null;
     const limit = { near, nl: line };
@@ -819,40 +821,39 @@
     return single || { kind: 'out' };
   }
 
-  // Equilibrium microstructure as a matrix and blobs (the minority). A eutectic constituent is a striped fill.
+  function peritecticSnapshot(diagram, composition, line) {
+    const [core, liquid, shell] = line.p;
+    const before = locate(diagram, composition, line.T, 1);
+    const after = locate(diagram, composition, line.T, -1);
+    const halfway = phase => ((before.f[before.p.indexOf(phase)] ?? 0) + (after.f[after.p.indexOf(phase)] ?? 0)) / 2;
+    return { m: { p: liquid }, g: { p: shell }, f: 1 - halfway(liquid), core: { p: core, f: halfway(core) } };
+  }
+
   function microOf(D, x, T, st) {
     if (!st || st.kind === 'out') return null;
     if (st.kind === 'one') return { m: { p: st.p[0] } };
-    if (st.kind === 'three' || st.kind === 'transition') return null;
+    if (st.kind === 'three') return st.inv.kind === 'pe' ? peritecticSnapshot(D, x, st.inv) : null;
+    if (st.kind === 'transition') return null;
     const [p0, p1] = st.p;
-    if (!isLiq(p0) && !isLiq(p1)) {
-      const E = D.inv.find(L => L.kind === 'eu' && (L.T > T || st.near === 'below' && L === st.nl) && x > L.x[0] && x < L.x[1] && L.p[1] === p0 && L.p[2] === p1);
-      if (E) {
-        const [x1, x2] = E.x, xm = E.xm;
-        const second = composition => clamp((composition - st.w[0]) / (st.w[1] - st.w[0]), 0, 1);
-        const lam = { lam: [p0, p1, second(xm)] };
-        if (Math.abs(x - xm) < phaseTolerance) return { m: lam, prim: null };
-        const left = x < xm, fp = left ? (xm - x) / (xm - x1) : (x - xm) / (x2 - xm), pp = left ? p0 : p1;
-        // The proeutectic grains are the ones grown above the line (same nuclei, same fraction); only the liquid around them turns eutectic
-        const fraction = left ? second(x1) : 1 - second(x2);
-        return { m: lam, g: { p: pp, precipitate: left ? p1 : p0, fraction }, f: fp, prim: [pp, fp] };
-      }
-      if (D === PBSN) {
-        const minor = st.f[0] < st.f[1] ? 0 : 1;
-        return { m: { p: st.p[1 - minor], precipitate: st.p[minor], fraction: st.f[minor] } };
-      }
+    const grains = index => ({ m: { p: st.p[1 - index] }, g: { p: st.p[index] }, f: st.f[index] });
+    if (isLiq(p0) && isLiq(p1)) return { ...grains(x < st.R.l(st.R.T[1]) ? 1 : 0), shape: 'drop' };
+    if (isLiq(p0) || isLiq(p1)) return { ...grains(isLiq(p0) ? 1 : 0), shape: D === PBSN ? 'dendrite' : 'grain' };
+    const eutectic = D.inv.find(line => line.kind === 'eu' && crosses(line, x) && line.p[1] === p0 && line.p[2] === p1);
+    if (eutectic) {
+      const [x1, x2] = eutectic.x, xm = eutectic.xm;
+      const second = composition => clamp((composition - st.w[0]) / (st.w[1] - st.w[0]), 0, 1);
+      const lam = { lam: [p0, p1, second(xm)] };
+      if (Math.abs(x - xm) < phaseTolerance) return { m: lam, prim: null };
+      const left = x < xm, fp = left ? (xm - x) / (xm - x1) : (x - xm) / (x2 - xm), pp = left ? p0 : p1;
+      const fraction = left ? second(x1) : 1 - second(x2);
+      return { m: lam, g: { p: pp, precipitate: left ? p1 : p0, fraction }, f: fp, prim: [pp, fp], shape: D === PBSN ? 'dendrite' : 'grain' };
     }
-    // Grains of one phase grow from fixed nuclei into the other. The growing phase is fixed for the whole region,
-    // so the picture changes smoothly from one side of the region to the other instead of flipping at 50%:
-    // the solid when the other phase is a liquid, otherwise the minority at the region's label point.
-    let gi;
-    if (isLiq(p0) !== isLiq(p1)) gi = isLiq(p0) ? 1 : 0;
-    else {
-      const R = st.R;
-      if (R && R.gi === undefined) { const q = R.at ? locate(D, R.at[0], R.at[1]) : null; R.gi = q && q.kind === 'two' && q.R === R && q.f[0] > q.f[1] ? 1 : 0; }
-      gi = R ? R.gi : (st.f[0] >= st.f[1] ? 1 : 0);
+    const reaction = D.inv.find(line => line.kind === 'pe' && st.p.includes(line.p[0]) && st.p.includes(line.p[2]));
+    if (reaction && (D === FENI || (crosses(reaction, x) && (x - reaction.xm) * (reaction.w[0] - reaction.xm) > 0))) {
+      return grains(st.p.indexOf(reaction.p[0]));
     }
-    return { m: { p: st.p[1 - gi] }, g: { p: st.p[gi] }, f: st.f[gi] };
+    const parent = reaction ? (x <= reaction.x[0] ? 0 : 1) : (st.f[0] >= st.f[1] ? 0 : 1);
+    return { m: { p: st.p[parent], precipitate: st.p[1 - parent], fraction: st.f[1 - parent] } };
   }
 
   // Fixed seeds for the microstructure circles (unit radius)
@@ -863,28 +864,39 @@
     const gs = []; n = 0;
     while (gs.length < 11 && n++ < 5000) { const a = r() * 2 * Math.PI, d = 1.05 * Math.sqrt(r()), x = d * Math.cos(a), y = d * Math.sin(a); if (gs.every(o => Math.hypot(o[0] - x, o[1] - y) > 0.42)) gs.push([x, y]); }
     const cs = [[-0.45, -0.3], [0.5, -0.4], [0.05, 0.55], [-0.6, 0.5]];
-    // Growing grains: nucleus k grows a wobbly disc of radius r·wob_k(θ), clipped to its cell, so at full size the
-    // cells are exactly the grains of the one-phase picture. q holds, for points spread over the circle, the r at
-    // which each point is reached, sorted: the r that covers an area fraction f is the f-quantile.
-    const wob = gs.map(() => [r() * 6, r() * 6]), W = (k, t) => 1 + 0.12 * Math.sin(3 * t + wob[k][0]) + 0.06 * Math.sin(5 * t + wob[k][1]);
-    const q = [];
+    const wob = gs.map(() => [r() * 6, r() * 6]);
+    const profiles = {
+      grain: (index, angle) => 1 + 0.12 * Math.sin(3 * angle + wob[index][0]) + 0.06 * Math.sin(5 * angle + wob[index][1]),
+      drop: () => 1,
+      dendrite: (index, angle) => {
+        const axis = angle + wob[index][0];
+        const arm = Math.pow(Math.cos(2 * axis), 6);
+        return 0.72 + 0.78 * arm + 0.14 * Math.cos(16 * axis) + 0.06 * Math.sin(5 * angle + wob[index][1]);
+      }
+    };
+    const sizes = Object.keys(profiles).map(shape => ({ shape, distances: [] }));
     for (let i = -60; i <= 60; i++) for (let j = -60; j <= 60; j++) {
       const x = i / 60, y = j / 60; if (x * x + y * y > 1) continue;
       let k = 0, d = 1e9; gs.forEach((g, n) => { const e = Math.hypot(x - g[0], y - g[1]); if (e < d) { d = e; k = n; } });
-      q.push(d / W(k, Math.atan2(y - gs[k][1], x - gs[k][0])));
+      const angle = Math.atan2(y - gs[k][1], x - gs[k][0]);
+      for (const {shape, distances} of sizes) distances.push(d / profiles[shape](k, angle));
     }
-    q.sort((a, b) => a - b);
-    const grow = f => (f <= 0 ? 0 : f >= 1 ? 9 : q[Math.min(q.length - 1, Math.floor(f * q.length))]);
-    return { grains: voronoi(gs, 1.3), seeds: gs, W, grow, colonies: voronoi(cs, 1.3).map((p, i) => ({ p, ang: [0.5, -0.7, 1.3, 2.2][i] })) };
+    const growth = {};
+    for (const {shape, distances} of sizes) {
+      distances.sort((first, second) => first - second);
+      growth[shape] = fraction => distances[Math.min(distances.length - 1, Math.floor(fraction * distances.length))];
+    }
+    return { grains: voronoi(gs, 1.3), seeds: gs, profiles, growth, colonies: voronoi(cs, 1.3).map((p, i) => ({ p, ang: [0.5, -0.7, 1.3, 2.2][i] })) };
   })();
-  const phaseFill = k => isLiq(k) ? tint(PCOL(k), T.stage, 0.35) : tint(PCOL(k), T.stage, 0.12);
-  function drawMicro(x, cx, cy, R, desc) {
+  function drawMicro(x, cx, cy, R, desc, diagram) {
+    const color = phase => PCOL(diagram.ph[phase].c);
+    const phaseFill = phase => tint(color(phase), T.stage, isLiq(phase) ? 0.35 : 0.12);
     x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip();
     const polyPath = (pts, s = R, ox = cx, oy = cy) => { x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(ox + q[0] * s, oy + q[1] * s) : x.moveTo(ox + q[0] * s, oy + q[1] * s))); x.closePath(); };
     function stripes(c1, c2, f2) {
       MIC.colonies.forEach(c => {
         x.save(); polyPath(c.p); x.clip(); x.fillStyle = phaseFill(c1); x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-        x.translate(cx, cy); x.rotate(c.ang); x.fillStyle = tint(PCOL(c2), T.ink, 0.15); const per = 5.5;
+        x.translate(cx, cy); x.rotate(c.ang); x.fillStyle = tint(color(c2), T.ink, 0.15); const per = 5.5;
         for (let k = -R * 1.5; k < R * 1.5; k += per) x.fillRect(k, -R * 1.5, per * f2, R * 3);
         x.restore();
       });
@@ -909,18 +921,33 @@
     }
     const whole = () => { x.beginPath(); x.rect(cx - R, cy - R, 2 * R, 2 * R); };
     fillStyle(desc.m, whole);
-    if (desc.m.p && !isLiq(desc.m.p)) { x.strokeStyle = tint(PCOL(desc.m.p), T.ink, 0.45); x.lineWidth = 1; MIC.grains.forEach(g => { polyPath(g); x.stroke(); }); }
-    if (desc.g && desc.f > 0.002) {
-      const rg = MIC.grow(desc.f), solid = !isLiq(desc.g.p), edge = tint(PCOL(desc.g.p), T.ink, 0.45);
+    if (desc.m.p && !isLiq(desc.m.p)) { x.strokeStyle = tint(color(desc.m.p), T.ink, 0.45); x.lineWidth = 1; MIC.grains.forEach(g => { polyPath(g); x.stroke(); }); }
+    function grow(region, fraction, shape = 'grain') {
+      if (!region || !(fraction > 0)) return;
+      const radius = Math.max(1 / R, MIC.growth[shape](fraction));
+      const solid = !isLiq(region.p), edge = tint(color(region.p), T.ink, 0.45);
+      const steps = shape === 'dendrite' ? 128 : 48;
       MIC.seeds.forEach((g, k) => {
-        const disc = () => { x.beginPath(); for (let i = 0; i <= 48; i++) { const t = i / 48 * 2 * Math.PI, rr = Math.min(3, rg * MIC.W(k, t)); const px = cx + (g[0] + rr * Math.cos(t)) * R, py = cy + (g[1] + rr * Math.sin(t)) * R; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); };
+        const disc = () => {
+          x.beginPath();
+          for (let step = 0; step <= steps; step++) {
+            const angle = step / steps * 2 * Math.PI;
+            const distance = radius * MIC.profiles[shape](k, angle);
+            const px = cx + (g[0] + distance * Math.cos(angle)) * R;
+            const py = cy + (g[1] + distance * Math.sin(angle)) * R;
+            if (step) x.lineTo(px, py); else x.moveTo(px, py);
+          }
+          x.closePath();
+        };
         x.save(); polyPath(MIC.grains[k]); x.clip();
-        fillStyle(desc.g, disc);
+        fillStyle(region, disc);
         x.strokeStyle = edge; x.lineWidth = 1; x.globalAlpha = 0.7; disc(); x.stroke();
         if (solid) { disc(); x.clip(); polyPath(MIC.grains[k]); x.stroke(); }   // grain boundaries where two grains meet
         x.globalAlpha = 1; x.restore();
       });
     }
+    grow(desc.g, desc.f, desc.shape);
+    if (desc.core) grow(desc.core, desc.core.f);
     x.restore();
     x.strokeStyle = T.line; x.lineWidth = 1.2; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
   }
@@ -1016,7 +1043,12 @@
   // A phase name as TeX: α → \alpha, Mg₂Ni → Mg_2Ni, upright
   const GREEK = { α: '\\alpha ', β: '\\beta ', γ: '\\gamma ', δ: '\\delta ' };
   const texPh = n => `\\mathrm{${n.replace(/[αβγδ]/g, c => GREEK[c]).replace(/[₀-₉]/g, c => '_' + (c.charCodeAt(0) - 0x2080))}}`;
-  const pctT = v => (100 * v).toFixed(1) + '\\%';
+  const phasePct = value => {
+    const smallest = Math.min(value, 1 - value);
+    const digits = smallest > 0 && smallest < 0.0005 ? Math.ceil(-Math.log10(smallest)) - 2 : 1;
+    return (100 * value).toFixed(digits) + '%';
+  };
+  const pctT = value => phasePct(value).replace('%', '\\%');
   function reactionText(D, L) {
     const n = k => nm(D, k), w = L.w.map(value => value.toFixed(D === CUPB && L.T === 326 ? 2 : 1));
     return L.kind === 'pe' ? `${n(L.p[0])} (${w[0]}) + ${n(L.p[1])} (${w[1]}) → ${n(L.p[2])} (${w[2]})` : `${n(L.p[0])} (${w[0]}) → ${n(L.p[1])} (${w[1]}) + ${n(L.p[2])} (${w[2]})`;
@@ -1026,7 +1058,48 @@
   function shownF(st) {
     if (st.kind !== 'two') return st.f;
     const q = fractionUnits(st.f[1]) / 1000;
+    if (q === 0 || q === 1) return st.f;
     return [1 - q, q];
+  }
+
+  function coolingText(diagram, composition, state, micro) {
+    const lines = coolingLines(diagram, composition);
+    const eutectic = lines.find(line => line.kind === 'eu');
+    const peritectic = lines.find(line => line.kind === 'pe');
+    const notes = [];
+    if (eutectic) {
+      const exact = Math.abs(composition - eutectic.xm) < phaseTolerance;
+      const lean = composition < eutectic.xm;
+      const type = exact ? tx('Eutectic', '共晶成分') : lean ? tx('Hypoeutectic', '亞共晶') : tx('Hypereutectic', '過共晶');
+      const solid = nm(diagram, eutectic.p[lean ? 1 : 2]);
+      const label = peritectic ? tx('Solid before the eutectic', '共晶反應前的固相') : tx('Proeutectic', '初晶');
+      const prefix = `<b>${type}</b> · `;
+      if (exact) notes.push(prefix + tx(`No primary solid. All liquid freezes at ${eutectic.T} °C.`, `沒有初晶，液相在 ${eutectic.T} °C 全部凝固成共晶組織。`));
+      else if (micro?.prim) {
+        const fraction = micro.prim[1];
+        notes.push(prefix + `${label} ${solid} ${phasePct(fraction)} · ${tx('Eutectic constituent', '共晶組織')} ${phasePct(1 - fraction)}`);
+        notes.push(tx(`These amounts follow from the solid and liquid just above ${eutectic.T} °C. The table counts each phase at the selected temperature.`, `這兩個比例取自 ${eutectic.T} °C 正上方的固相與液相。表格列出目前溫度下各相的總量。`));
+      } else {
+        notes.push(prefix + `${label} ${solid} · ` + tx(`Remaining liquid freezes at ${eutectic.T} °C.`, `剩餘液相在 ${eutectic.T} °C 凝固成共晶組織。`));
+      }
+    } else if (diagram === PBSN && !state.pure) {
+      const matrix = composition < diagram.inv[0].xm ? 'α' : 'β';
+      notes.push(tx(`Solidification ends as ${matrix}. No eutectic forms.`, `凝固完成時只有 ${matrix}，沒有共晶組織。`));
+    }
+    if (peritectic) {
+      const [core, liquid, shell] = peritectic.p.map(phase => nm(diagram, phase));
+      const remaining = Math.abs(composition - peritectic.xm) < phaseTolerance ? null
+        : (composition - peritectic.xm) * (peritectic.w[0] - peritectic.xm) > 0 ? core : liquid;
+      const end = remaining ? tx(`${remaining} remains just after the reaction.`, `反應剛結束時還有 ${remaining}。`) : tx(`Only ${shell} remains just after the reaction.`, `反應剛結束時只剩 ${shell}。`);
+      notes.unshift(tx(`${core} forms first. At ${peritectic.T} °C, ${shell} grows around ${core} at the liquid interface. `, `最先形成的是 ${core}。在 ${peritectic.T} °C，${shell} 從固液界面開始包覆 ${core}。`) + end);
+    }
+    if (micro?.shape === 'drop') {
+      const drop = nm(diagram, micro.g.p), parent = nm(diagram, micro.m.p);
+      notes.unshift(tx(`Two liquids. ${drop} droplets separate from ${parent}.`, `兩相都是液體。${drop} 從 ${parent} 中分離成液滴。`));
+    } else if (lines.some(line => line.kind === 'mo')) {
+      notes.unshift(tx('At 955 °C, L₁ transforms into α and L₂. On further cooling, α grows in L₂.', '在 955 °C，L₁ 轉變成 α 和 L₂。繼續降溫，α 在 L₂ 中長大。'));
+    }
+    return notes.map(note => `<p>${note}</p>`).join('');
   }
 
   // The reading as text: phases, compositions, amounts, lever arithmetic
@@ -1039,11 +1112,13 @@
       const subject = st.pure ? D.comp[x === 0 ? 0 : 1] : N(st.p[0]);
       return `<h4>${subject} · ${title} · ${T} °C</h4><p><b>${st.p.map(N).join(' + ')}</b> · F = 0</p><p>${tx('At fixed pressure both phases can coexist here. They have the same composition, so the lever rule cannot determine their amounts.', '固定壓力下，兩相可以在這個溫度共存。兩相的成分相同，無法用槓桿法則決定各相比例。')}</p>`;
     }
+    const path = coolingText(D, x, st, mic);
     let near = '';
     if (st.near) near = `<p>${st.near === 'above' ? tx(`Just above the ${st.nl.T} °C ${KIND[st.nl.kind]()} line (+ΔT): read at the line itself.`, `剛好在 ${st.nl.T} °C ${KIND[st.nl.kind]()}線上方（+ΔT）：在線上讀。`) : tx(`Just below the ${st.nl.T} °C ${KIND[st.nl.kind]()} line (−ΔT): the reaction has finished.`, `剛好在 ${st.nl.T} °C ${KIND[st.nl.kind]()}線下方（−ΔT）：反應已經完成。`)}</p>`;
     if (st.kind === 'three') {
       const L = st.inv;
-      return `<h4>${tx(`On the ${KIND[L.kind]()} line, ${L.T} °C`, `在 ${L.T} °C 的${KIND[L.kind]()}線上`)}</h4><p>${tx('Three phases coexist, P = 3: ', '三相共存，P = 3：')}${TeX`F = C - P + 1 = 2 - 3 + 1 = 0`}${tx('. On cooling:', '。冷卻時：')}</p><p><b>${reactionText(D, L)}</b></p><p>${tx(`Numbers are wt% ${B}. The amounts change while the reaction runs; read them a little above (+ΔT) or below (−ΔT).`, `數字是 wt% ${B}。反應進行時各相的量一直在變；在稍上方（+ΔT）或稍下方（−ΔT）讀。`)}</p>`;
+      const example = mic?.core ? `<p>${tx('The sketch assumes 50% reaction progress. Temperature and composition alone do not fix the amounts.', '圖中假設包晶反應進行到一半。單靠溫度與成分無法決定三相比例。')}</p>` : '';
+      return `<h4>${tx(`On the ${KIND[L.kind]()} line, ${L.T} °C`, `在 ${L.T} °C 的${KIND[L.kind]()}線上`)}</h4>${path}${example}<p>${tx('Three phases coexist, P = 3: ', '三相共存，P = 3：')}${TeX`F = C - P + 1 = 2 - 3 + 1 = 0`}${tx('. On cooling:', '。冷卻時：')}</p><p><b>${reactionText(D, L)}</b></p><p>${tx(`Numbers are wt% ${B}. The amounts change while the reaction runs; read them a little above (+ΔT) or below (−ΔT).`, `數字是 wt% ${B}。反應進行時各相的量一直在變；在稍上方（+ΔT）或稍下方（−ΔT）讀。`)}</p>`;
     }
     const H = k => N(k).replace(/[₀-₉]/g, c => `<sub>${c.charCodeAt(0) - 0x2080}</sub>`); // the heading font has no ₂
     const fixed = D.comps?.some(compound => compound.p === st.p[0]);
@@ -1055,7 +1130,7 @@
     const fr = shownF(st);
     let rows;
     if (st.kind === 'one') rows = `<tr><td>${N(st.p[0])}</td><td class="num">${wt(st.w[0] ?? x)}</td><td class="num">100%</td></tr>`;
-    else rows = st.p.map((k, i) => `<tr><td>${N(k)}</td><td class="num">${wt(st.w[i])}</td><td class="num">${pct(fr[i])}</td></tr>`).join('');
+    else rows = st.p.map((k, i) => `<tr><td>${N(k)}</td><td class="num">${wt(st.w[i])}</td><td class="num">${phasePct(fr[i])}</td></tr>`).join('');
     const tbl = `<table><thead><tr><th>${tx('Phase', '相')}</th><th>${tx('Composition', '成分')}</th><th>${tx('Amount (wt%)', '量（wt%）')}</th></tr></thead><tbody>${rows}</tbody></table>`;
     let lever = '';
     if (st.kind === 'two') {
@@ -1065,14 +1140,13 @@
       lever = `<p>${tx(`Lever: each phase gets the arm on the far side, over the whole tie line (${A} to ${Bv}).`, `槓桿：每一相的比例 = 對側臂長 ÷ 連結線全長（${A} 到 ${Bv}）。`)}</p><div class="eq calc">${tex(`\\begin{aligned}${line(s0, Bv, X0, fr[0])} \\\\[10pt] ${line(s1, X0, A, fr[1])}\\end{aligned}`, true)}</div>`;
     }
     let micro = '';
-    if (mic && mic.prim) micro = `<p>${tx('Microconstituents: ', '顯微組成：')}${tx('proeutectic', '初晶')} ${N(mic.prim[0])} ${pct(mic.prim[1])}${tx(', ', '，')}${tx('eutectic', '共晶組織')} ${pct(1 - mic.prim[1])}${tx('. ', '。')}${tx('These are read with the lever just above the eutectic line and do not change on further cooling.', '這兩個量用共晶線正上方的槓桿算，之後繼續冷卻也不會變。')}</p>`;
-    else if (mic && mic.m.lam && !mic.b) micro = `<p>${tx('Microconstituent: 100% eutectic, fine layers of the two phases.', '顯微組成：100% 共晶組織，兩相細密交錯的層狀組織。')}</p>`;
+    if (mic?.m.lam && !mic.prim) micro = `<p>${tx('100% eutectic constituent, shown as fine layers of both phases.', '100% 共晶組織，圖中以兩相交錯的細層片表示。')}</p>`;
     const region = mic?.g?.fraction ? mic.g : mic?.m;
-    if (region?.fraction > 0.001) {
+    if (region?.fraction > 0) {
       const phase = N(region.precipitate), matrix = N(region.p);
       micro += `<p>${tx(`The fine particles show ${phase} precipitating from ${matrix} as solubility falls. The table includes all ${phase}.`, `固溶度隨降溫降低，${matrix} 內的細小顆粒是析出的 ${phase}。表格已把這些 ${phase} 算進去。`)}</p>`;
     }
-    return head + near + tbl + lever + micro;
+    return head + path + near + micro + tbl + lever;
   }
 
   // An interactive diagram: sliders, draggable point, tie line, lever and microstructure
@@ -1081,6 +1155,33 @@
     let D = cfg.D, map = null, box = null;
     const st = { x: +xS.value, T: +TS.value, side: 0 };
     let examples = [];
+    const jumps = document.createElement('div');
+    jumps.className = 'ctl';
+    TS.parentElement.after(jumps);
+    function reactionButtons() {
+      const lines = coolingLines(D, st.x);
+      const key = lines.map(line => `${KIND[line.kind]()}-${line.T}`).join(',');
+      if (jumps.dataset.lines !== key) {
+        jumps.dataset.lines = key;
+        jumps.style.display = lines.length ? '' : 'none';
+        jumps.innerHTML = lines.map(line => {
+          const kind = KIND[line.kind]();
+          const title = `${kind[0].toUpperCase()}${kind.slice(1)} · ${line.T} °C`;
+          const buttons = [1, 0, -1].map(side => {
+            const caption = side === 1 ? tx('Before +ΔT', '反應前 +ΔT') : side === -1 ? tx('After −ΔT', '反應後 −ΔT') : tx('On line', '反應中');
+            return `<button type="button" data-v="${line.T}/${side}">${caption}</button>`;
+          }).join('');
+          return `<div class="row"><span class="ctl-label">${title}</span><div class="seg" role="group" aria-label="${title}">${buttons}</div></div>`;
+        }).join('');
+      }
+      setSeg(jumps, `${st.T}/${st.side}`);
+    }
+    seg(jumps, value => {
+      [st.T, st.side] = value.split('/').map(Number);
+      TS.value = st.T;
+      presets();
+      upd();
+    });
     function setD(nd, keep) {
       D = nd; xS.min = D.xr[0]; xS.max = D.xr[1]; xS.step = D.xstep; TS.min = D.Tr[0]; TS.max = D.Tr[1]; TS.step = D.Tstep;
       examples = [...D.pre, ...D.transitions.map(([composition, temp, solid, product]) => {
@@ -1089,6 +1190,8 @@
         return { x: composition, T: temp, l: [`${label} · ${temp} °C (${pair})`, `${label} · ${temp} °C（${pair}）`] };
       })];
       if (D === CUPB) examples.push({ x: 99.99, T: 326.5, l: ['99.99% Pb, 326.5 °C', '99.99% Pb，326.5 °C'] });
+      if (D === PBSN) examples.push({ x: 80, T: 183, side: -1, l: ['Hypereutectic 80% Sn', '過共晶 80% Sn'] });
+      if (D === MGNI) examples.push({ x: 52, T: 760, side: 1, l: ['52% Ni · two reactions', '52% Ni · 包晶再共晶'] });
       if (!keep || D === CUPB) { st.x = examples[0].x; st.T = examples[0].T; st.side = examples[0].side || 0; }
       xS.value = st.x; TS.value = st.T; presets();
     }
@@ -1150,7 +1253,7 @@
           x.strokeStyle = T.muted; x.lineWidth = 1; x.beginPath(); x.moveTo(px, yb); x.lineTo(px, yb + 6); x.stroke();
           x.fillStyle = PCOL(D.ph[k].c); x.globalAlpha = 0.85; x.fillRect(px - wdt / 2, yb + 6, wdt, hgt); x.globalAlpha = 1;
           x.font = MFONT(600, 10); x.fillStyle = T.ink; x.textAlign = 'left';
-          const lab = `${D.ph[k].n} ${pct(shownF(s)[i])}`, lw = x.measureText(lab).width;
+          const lab = `${D.ph[k].n} ${phasePct(shownF(s)[i])}`, lw = x.measureText(lab).width;
           // beside the weight if there is room, otherwise under it
           let lx = i ? px + wdt / 2 + 4 : px - wdt / 2 - 4 - lw, ly = yb + 18;
           if (lx < 2 || lx + lw > W - 2) { lx = clamp(px - lw / 2, 2, W - lw - 2); ly = yb + 6 + hgt + 12; }
@@ -1166,8 +1269,10 @@
       }
       // microstructure
       const mic = microOf(D, st.x, st.T, s);
-      x.font = FONT(600, 11); x.fillStyle = T.muted; x.textAlign = 'center'; if (2 * mc.R + 30 > x.measureText(tx('Microstructure (equilibrium)', '顯微組織（平衡）')).width) x.fillText(tx('Microstructure (equilibrium)', '顯微組織（平衡）'), mc.cx, mc.cy - mc.R - 10); else { x.fillText(tx('Microstructure', '顯微組織'), mc.cx, mc.cy - mc.R - 22); x.fillText(tx('(equilibrium)', '（平衡）'), mc.cx, mc.cy - mc.R - 8); }
-      if (mic) drawMicro(x, mc.cx, mc.cy, mc.R, mic);
+      const title = mic?.core ? tx('Peritectic · halfway', '包晶反應一半（示意）') : tx('Microstructure (schematic)', '顯微組織（示意）');
+      x.font = FONT(600, 11); x.fillStyle = T.muted; x.textAlign = 'center';
+      x.fillText(title, mc.cx, mc.cy - mc.R - 10, 2 * mc.R + 24);
+      if (mic) drawMicro(x, mc.cx, mc.cy, mc.R, mic, D);
       else if (s.kind === 'three' || s.kind === 'transition') {
         x.fillText(s.kind === 'three' ? tx('Three phases', '三相共存') : tx('Coexistence', '兩相共存'), mc.cx, mc.cy - 16);
         x.fillText(s.p.map(key => D.ph[key].n).join(' + '), mc.cx, mc.cy);
@@ -1178,6 +1283,7 @@
     }
     const draw = canvas2d(cv, paint);
     function text() {
+      reactionButtons();
       $(cfg.x + '-v').textContent = `${D.xstep < 0.1 ? st.x.toFixed(2) : f1(st.x)} wt% ${D.comp[1]}`;
       $(cfg.T + '-v').textContent = Ttxt();
       const s = locate(D, st.x, st.T, st.side); info.innerHTML = readText(D, st.x, st.T, s, microOf(D, st.x, st.T, s)) + (cfg.more ? cfg.more(D, st, s) : '');
@@ -2385,7 +2491,7 @@
     function text() {
       const u = st.u, [ra] = radii(u);
       const s = mode === 'eq'
-        ? (u < 0.1 ? tx('α particles in the liquid, just above the peritectic temperature.', '包晶溫度正上方，液體裡的 α 顆粒。') : ra > 0.02 ? tx('β forms where L touches α. With time, B atoms from the liquid and A atoms from the α keep diffusing through the thin shell, and the α shrinks.', 'β 在 L 和 α 接觸的地方生成。只要時間夠，液體的 B 原子和 α 的 A 原子會持續穿過薄殼擴散，α 越縮越小。') : tx('Given enough time the α is used up: the particle is all β, as the phase diagram predicts.', '時間足夠，α 被用完：顆粒全變成 β，和相圖預測的一樣。'))
+        ? (u < 0.1 ? tx('Pt–55 wt% Ag, just above 1186 °C. An α grain sits in the liquid.', 'Pt–55 wt% Ag 在 1186 °C 正上方，液相中有 α 晶粒。') : ra > 0.02 ? tx('β forms where L touches α. Atoms diffuse through the shell as the α core shrinks.', 'β 在液相與 α 接觸處生成。原子穿過 β 殼擴散，α 核逐漸縮小。') : tx('At 55 wt% Ag the α core is consumed and liquid remains around β. At 25 wt% Ag, liquid runs out first and some α remains.', '55 wt% Ag 的 α 核耗盡後，β 周圍還有液相。換成 25 wt% Ag，液相先耗盡，仍有 α 核。'))
         : (u < 0.1 ? tx('α particles in the liquid, just above the peritectic temperature.', '包晶溫度正上方，液體裡的 α 顆粒。') : u < 0.55 ? tx('β forms as a shell around the α: surrounding. Every further atom must cross the shell, so the reaction slows as the shell thickens.', 'β 在 α 外面形成一層殼：包覆。之後每個原子都得穿過殼，殼越厚反應越慢。') : tx('Cooled too fast for diffusion through β: the reaction stalls. A cored α core is left inside cored β, the encasement seen in cast Ag–Pt.', '冷得太快，來不及穿過 β 擴散：反應停住。留下有偏析的 α 核包在有偏析的 β 裡，就是鑄造 Ag–Pt 看到的包覆組織。'));
       $('#en-info').innerHTML = `<p>${s}</p>`;
     }

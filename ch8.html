@@ -701,7 +701,8 @@ footer p{grid-column:2;max-width:56em}
   <div class="prose" data-t="73">    <p>Pb and Sn dissolve each other only a little in the solid. Each end has its own solid solution, α (Pb-rich) and β (Sn-rich), and each one's liquidus falls from its melting point (327 °C and 232 °C) until the two meet at the <span class="term">eutectic point</span>, 61.9 wt% Sn and 183 °C. There the liquid turns into two solids at one temperature, on cooling:</p>
     <p class="eq big">\(L \xrightarrow{\text{cooling}} \alpha\ (19.2\%\ \text{Sn}) + \beta\ (97.5\%\ \text{Sn})\)</p>
     <p>The <span class="term">solvus</span> lines under α and β show the solubility shrinking as it cools: further cooling lowers the Sn content in α and the Pb content in β.</p>
-    <p>Follow 40 wt% Sn (alloy 2) down. At 245 °C the first α appears. Between there and 183 °C more α grows, and the liquid moves along the liquidus toward 61.9%. Just above 183 °C, the lever gives 51% α and 49% liquid. At 183 °C that liquid, now exactly eutectic, freezes into fine α + β layers. The α that formed above 183 °C is <span class="term">proeutectic α</span>. Its cooling curve has a bend at 245 °C and a flat arrest at 183 °C. An alloy left of 61.9% is <span class="term">hypoeutectic</span>, right of it <span class="term">hypereutectic</span> with proeutectic β.</p>
+    <p>Let C₀ be the alloy composition in wt% Sn. On equilibrium cooling, <span class="term">hypoeutectic</span> alloys (19.2 &lt; C₀ &lt; 61.9) form primary α first, and <span class="term">hypereutectic</span> alloys (61.9 &lt; C₀ &lt; 97.5) form primary β first. At 183 °C the remaining liquid forms the eutectic (α + β). At 61.9%, the entire alloy freezes as eutectic. At C₀ ≤ 19.2 or C₀ ≥ 97.5, no liquid remains for the eutectic reaction.</p>
+    <p>At 40 wt% Sn (alloy 2), the cooling curve bends at 245 °C as <span class="term">proeutectic α</span> first forms. Just above the 183 °C plateau, the lever rule gives 51% α and 49% liquid. All that liquid freezes into eutectic layers, which make up 49% of the alloy by mass. Just below 183 °C, counting α in both the primary grains and the eutectic gives 73% α and 27% β overall.</p>
     <p class="note">Slides pp. 20–23. Cool 10 wt% Sn from 165 to 50 °C to see β precipitate inside α. At 40 wt% Sn, compare the fine particles with the eutectic lamellae. The sketch shows one possible morphology. Use the table for mass fractions.</p>
   </div>
   <div class="lab wide">
@@ -807,7 +808,7 @@ footer p{grid-column:2;max-width:56em}
   <div class="key" data-t="99"><span class="key-tag">KEY POINTS</span>
     <ul>
       <li>Eutectic: L → α + β at one temperature and composition (F = 0); the cooling curve has a flat arrest.</li>
-      <li>Hypoeutectic alloys get proeutectic α plus eutectic; read the proeutectic amount with the lever just above the eutectic line.</li>
+      <li>The liquid fraction just above 183 °C gives the eutectic fraction. Use the α–β tie line at the temperature of interest for the two phase fractions.</li>
       <li>Interface energy ∝ r², strain energy ∝ ε²r³. Compare their sum at fixed volume to find the preferred shape.</li>
     </ul>
   </div>
@@ -850,7 +851,7 @@ footer p{grid-column:2;max-width:56em}
     </div>
   </div>
   <h3 data-t="108"><span class="h3-no">6-1</span><span>Rapid solidification: β encases α</span></h3>
-  <div class="prose" data-t="109">    <p>The reaction L + α → β happens where liquid touches α, so the first β forms as a shell around each α particle. This is <span class="term">surrounding</span>, or encasement. From then on the two reactants are kept apart by the product: B atoms from the liquid and A atoms from the α must diffuse through the β shell to meet. The β becomes a <span class="term">diffusion barrier</span>. Cooled slowly, the shell eats inward until the α is gone. Cooled fast, the reaction stops halfway: a cored α core survives inside the β, and the β itself is cored. In a cast 60 Ag–40 Pt alloy you can see α islands, each ringed by β.</p>
+  <div class="prose" data-t="109">    <p>β can form a shell around α at the α–liquid interface. This <span class="term">encasement</span> creates a <span class="term">diffusion barrier</span> as atoms must cross the β shell. Rapid cooling can leave α cores inside β, as in cast Pt–60 wt% Ag. The slow-cooling animation follows one α particle in Pt–55 wt% Ag. At 1186 °C the reaction consumes the particle, leaving β + liquid. At 25 wt% Ag the liquid runs out first, leaving α + β even at equilibrium.</p>
     <p class="note">Slides p. 30–31 (Figures 8.20, 8.22, 8.23; Exercise Problem 15).</p>
   </div>
   <div class="lab wide">
@@ -883,7 +884,7 @@ footer p{grid-column:2;max-width:56em}
     <ul>
       <li>Peritectic: L + α → β on cooling, at one temperature; β lies between α and L in composition.</li>
       <li>Read the two sides separately: just above, L + α with the lever; just below, the new phase β (plus whichever reactant was in excess).</li>
-      <li>β forms as a shell on α and blocks diffusion, so fast cooling leaves α cores inside β.</li>
+      <li>The β shell slows diffusion, so rapid cooling can leave an α core. Check the alloy composition to see whether α also remains at equilibrium.</li>
     </ul>
   </div>
 </section>
@@ -893,6 +894,7 @@ footer p{grid-column:2;max-width:56em}
   <header class="unit-head" data-t="116"><p class="unit-no">07</p><h2>Monotectic, invariant reactions and intermetallic compounds</h2><p class="unit-tag">L₁ → α + L₂ · Mg₂Ni melts incongruently, MgNi₂ congruently</p></header>
   <div class="prose" data-t="117">    <p>Two liquids coexist inside the dome between 955 and 991 °C. The dome peaks at 63 wt% Pb. On cooling through 955 °C the <span class="term">monotectic</span> reaction converts L₁ (36% Pb) into α (Cu) and L₂ (87% Pb).</p>
     <p>Between the two ends some systems form <span class="term">intermediate phases</span>. If one has a fixed composition, it appears as a vertical line: an <span class="term">intermetallic compound</span> (stoichiometric). In Mg–Ni, MgNi₂ melts <span class="term">congruently</span>: at 1147 °C the solid turns into a liquid of the same composition, and the diagram peaks there as if MgNi₂ were a pure metal. Mg₂Ni melts <span class="term">incongruently</span>: at 760 °C it falls apart into a different solid and a liquid, Mg₂Ni → MgNi₂ + L. Read on cooling, that is a peritectic.</p>
+    <p>Cool Mg–52 wt% Ni at equilibrium. Primary MgNi₂ forms first. At 760 °C the peritectic reaction MgNi₂ + L → Mg₂Ni consumes all the MgNi₂. More Mg₂Ni grows until the remaining liquid reaches 23.5 wt% Ni at 506 °C and freezes as a eutectic, L → α + Mg₂Ni.</p>
     <p class="note">Slides p. 32 and 35 (Exercise Problems 20 and 32).</p>
   </div>
   <div class="lab wide">
@@ -1155,7 +1157,7 @@ window.XI18N=(function(){
 "70":"重新加熱到",
 "71":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>冷太快：固體來不及回到平衡，晶粒出現偏析（中心富 Ni、邊緣富 Cu），而且要在平衡固相線以下才凝固完。<\/li>\n      <li>用均質化消除偏析，溫度要低於局部最低熔點。<\/li>\n      <li>有偏析的鑄件一過熱，富 Cu 的晶界先熔化（局部熔化），強度跟著消失。<\/li>\n    <\/ul>\n  ",
 "72":"<p class=\"unit-no\">05<\/p><h2>二元共晶 Pb–Sn<\/h2><p class=\"unit-tag\">L → α + β，183 °C、61.9 wt% Sn<\/p>",
-"73":"    <p>Pb 和 Sn 在固態只能互溶一點點。兩端各有自己的固溶體，α（富 Pb）和 β（富 Sn），兩條液相線分別從熔點（327 °C 和 232 °C）往下降，交在<span class=\"term\">共晶點<\/span>：61.9 wt% Sn、183 °C。在那裡，液體冷卻時在同一個溫度變成兩種固體：<\/p>\n    <p class=\"eq big\">\\(L \\xrightarrow{\\text{冷卻}\\,} \\alpha\\ (19.2\\%\\ \\text{Sn}) + \\beta\\ (97.5\\%\\ \\text{Sn})\\)<\/p>\n    <p>α 和 β 下方的<span class=\"term\">固溶線<\/span>（solvus）表示溶解度隨降溫縮小：繼續冷卻，α 裡的 Sn 和 β 裡的 Pb 都會變少。<\/p>\n    <p>跟著 40 wt% Sn（合金 2）往下走。245 °C 出現第一顆 α。從那裡到 183 °C，α 越長越多，液體沿液相線往 61.9% 走。剛好在 183 °C 之上，槓桿算出 51% α、49% 液體。到 183 °C，那些剛好是共晶成分的液體凝固成細密的 α + β 層狀組織。在 183 °C 以上形成的 α 叫<span class=\"term\">初晶 α<\/span>（proeutectic α）。它的冷卻曲線在 245 °C 轉折、在 183 °C 有一段平的停滯。成分在 61.9% 左邊的合金叫<span class=\"term\">亞共晶<\/span>，右邊叫<span class=\"term\">過共晶<\/span>，初晶是 β。<\/p>\n    <p class=\"note\">投影片第 20–23 頁。固定 10 wt% Sn，從 165 °C 降到 50 °C，觀察 α 晶粒內析出的 β。再換成 40 wt% Sn，比較細小析出物與共晶層片。顯微圖只示意一種可能的形貌，重量比例請看表格。<\/p>\n  ",
+"73":"    <p>Pb 和 Sn 在固態只能互溶一點點。兩端各有自己的固溶體，α（富 Pb）和 β（富 Sn），兩條液相線分別從熔點（327 °C 和 232 °C）往下降，交在<span class=\"term\">共晶點<\/span>：61.9 wt% Sn、183 °C。在那裡，液體冷卻時在同一個溫度變成兩種固體：<\/p>\n    <p class=\"eq big\">\\(L \\xrightarrow{\\text{冷卻}\\,} \\alpha\\ (19.2\\%\\ \\text{Sn}) + \\beta\\ (97.5\\%\\ \\text{Sn})\\)<\/p>\n    <p>α 和 β 下方的<span class=\"term\">固溶線<\/span>（solvus）表示溶解度隨降溫縮小：繼續冷卻，α 裡的 Sn 和 β 裡的 Pb 都會變少。<\/p>\n    <p>以 C₀ 表示合金的含錫量（wt% Sn）。平衡冷卻時，<span class=\"term\">亞共晶<\/span>合金（19.2 &lt; C₀ &lt; 61.9）先長出初晶 α，<span class=\"term\">過共晶<\/span>合金（61.9 &lt; C₀ &lt; 97.5）先長出初晶 β。到 183 °C，剩餘液相凝固成共晶組織（α + β）。含錫量為 61.9% 時，整個合金都形成共晶組織。C₀ ≤ 19.2 或 C₀ ≥ 97.5 時，已無液相可發生共晶反應。<\/p>\n    <p>以 40 wt% Sn（合金 2）為例，245 °C 開始長出<span class=\"term\">初晶 α<\/span>（proeutectic α），冷卻曲線在此轉折。進入 183 °C 平台前，用槓桿法則算得 51% α、49% 液相。這些液相全凝固成層狀共晶組織，佔合金重量的 49%。剛降到 183 °C 以下，把初晶 α 和共晶組織中的 α 一起算，整體相分率為 73% α、27% β。<\/p>\n    <p class=\"note\">投影片第 20–23 頁。固定 10 wt% Sn，從 165 °C 降到 50 °C，觀察 α 晶粒內析出的 β。再換成 40 wt% Sn，比較細小析出物與共晶層片。顯微圖只示意一種可能的形貌，重量比例請看表格。<\/p>\n  ",
 "74":"合金成分",
 "75":"溫度",
 "76":"例題",
@@ -1181,7 +1183,7 @@ window.XI18N=(function(){
 "96":"顆粒大小",
 "97":"錯配 ε = (a<sub>p<\/sub> − a<sub>m<\/sub>)/a<sub>m<\/sub>",
 "98":"跳到能量最低點",
-"99":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>共晶：L → α + β，溫度和成分都固定（F = 0）；冷卻曲線有一段平台。<\/li>\n      <li>亞共晶合金得到初晶 α 加共晶組織；初晶的量用共晶線正上方的槓桿算。<\/li>\n      <li>界面能 ∝ r²，應變能 ∝ ε²r³。固定體積，找出兩項能量總和最低的形狀。<\/li>\n    <\/ul>\n  ",
+"99":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>共晶：L → α + β，溫度和成分都固定（F = 0）；冷卻曲線有一段平台。<\/li>\n      <li>共晶組織的比例等於 183 °C 正上方的液相分率。求 α、β 相分率時，用指定溫度的 α–β 連結線。<\/li>\n      <li>界面能 ∝ r²，應變能 ∝ ε²r³。固定體積，找出兩項能量總和最低的形狀。<\/li>\n    <\/ul>\n  ",
 "100":"<p class=\"unit-no\">06<\/p><h2>二元包晶：L + α → β<\/h2><p class=\"unit-tag\">Pt–Ag 在 1186 °C・Fe–Ni 在 1517 °C<\/p>",
 "101":"    <p><span class=\"term\">包晶<\/span>反應是液體和一種固體在冷卻時反應成另一種固體：L + α → β。β 生成的那一點，成分介於另外兩者之間，叫<span class=\"term\">包晶點<\/span>。Pt–Ag 的包晶點在 42.4 wt% Ag、1186 °C，α 是 10.5%，液體是 66.3% Ag。Fe–Ni 的富 Fe 角在 1517 °C 有同樣的形狀：L（5.4 wt% Ni）+ δ（4.0 wt% Ni）→ γ（4.3 wt% Ni）。<\/p>\n    <p>跟著 42.4 wt% Ag 往下走。1400 °C 時 L 是 55% Ag、α 是 7% Ag；剛好在 1186 °C 之上，L 是 66.3%、α 是 10.5%。兩個溫度的液體比例：<\/p>\n    <p class=\"eq\">\\(1400\\ ^\\circ\\mathrm{C}:\\ X_L = \\dfrac{42.4 - 7}{55 - 7} = \\dfrac{35.4}{48} = 74\\%\\)<br>\\(1186\\ ^\\circ\\mathrm{C} + \\Delta T:\\ X_L = \\dfrac{42.4 - 10.5}{66.3 - 10.5} = \\dfrac{31.9}{55.8} = 57\\%,\\ X_\\alpha = 43\\%\\)<\/p>\n    <p>剛好在 1186 °C 之下：只有 β，42.4% Ag，100%。液體和 α 完全反應掉了。<\/p>\n    <p class=\"note\">投影片第 28–29 頁（習題 36：Fe–4.2 wt% Ni，1517 °C + ΔT）。<\/p>\n  ",
 "102":"系統",
@@ -1191,15 +1193,15 @@ window.XI18N=(function(){
 "106":"溫度",
 "107":"例題",
 "108":"<span class=\"h3-no\">6-1<\/span><span>快速凝固：β 把 α 包起來<\/span>",
-"109":"    <p>L + α → β 這個反應發生在液體碰到 α 的地方，所以最早的 β 在每顆 α 外面形成一層殼。這叫<span class=\"term\">包覆<\/span>（surrounding，或 encasement）。從此反應物被生成物隔開：液體裡的 B 原子和 α 裡的 A 原子必須穿過 β 殼才能相遇。β 成了<span class=\"term\">擴散障礙<\/span>。慢慢冷，殼一路往內吃，直到 α 消失。冷得快，反應做到一半就停：β 裡留下一顆有偏析的 α 核，β 本身也有偏析。鑄造的 60 Ag–40 Pt 合金裡，可以看到一顆顆 α 島，外面各圍著一圈 β。<\/p>\n    <p class=\"note\">投影片第 30–31 頁（圖 8.20、8.22、8.23；習題 15）。<\/p>\n  ",
+"109":"    <p>β 在 α 與液相的界面形成，可<span class=\"term\">包覆<\/span>（encasement）α 顆粒。原子必須穿過 β 殼，這層殼就成了<span class=\"term\">擴散障礙<\/span>。快冷時，β 殼內可能留下 α 核，鑄造的 Pt–60 wt% Ag 就是一例。慢冷動畫只呈現 Pt–55 wt% Ag 中的一顆 α 顆粒。1186 °C 的包晶反應耗盡 α，留下 β 和液相。若改為 25 wt% Ag，液相先耗盡，平衡時仍有 α 和 β。<\/p>\n    <p class=\"note\">投影片第 30–31 頁（圖 8.20、8.22、8.23；習題 15）。<\/p>\n  ",
 "110":"        <span><i class=\"sq\" style=\"background:var(--c-corner)\"><\/i>α 核<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-face)\"><\/i>β 殼<\/span>\n        <span><i class=\"sq\" style=\"background:var(--c-body)\"><\/i>液相<\/span>\n        <span><i style=\"background:var(--hi)\"><\/i>來自液體的 B 原子<\/span>\n        <span><i style=\"background:var(--c-plane)\"><\/i>來自 α 的 A 原子<\/span>\n      ",
 "111":"冷卻方式",
 "112":"緩慢（平衡）",
 "113":"快速",
 "114":"動畫",
-"115":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>包晶：冷卻時 L + α → β，溫度固定；β 的成分介於 α 和 L 之間。<\/li>\n      <li>上下兩側分開讀：正上方是 L + α，用槓桿算；正下方是新相 β（加上過量的那個反應物）。<\/li>\n      <li>β 在 α 外面長成殼、擋住擴散，所以冷得快會在 β 裡留下 α 核。<\/li>\n    <\/ul>\n  ",
+"115":" <span class=\"key-tag\">重點<\/span>\n    <ul>\n      <li>包晶：冷卻時 L + α → β，溫度固定；β 的成分介於 α 和 L 之間。<\/li>\n      <li>上下兩側分開讀：正上方是 L + α，用槓桿算；正下方是新相 β（加上過量的那個反應物）。<\/li>\n      <li>β 殼使擴散變慢，快冷時可能留下 α 核。平衡時是否仍有 α，要看合金成分。<\/li>\n    <\/ul>\n  ",
 "116":"<p class=\"unit-no\">07<\/p><h2>偏晶、不變反應與介金屬化合物<\/h2><p class=\"unit-tag\">L₁ → α + L₂・Mg₂Ni 不一致熔融，MgNi₂ 一致熔融<\/p>",
-"117":"    <p>在 955 到 991 °C 之間，落在圓頂內的成分會分成兩種液相。圓頂的最高點在 63 wt% Pb。冷卻到 955 °C 時發生<span class=\"term\">偏晶<\/span>（monotectic）反應，L₁（36% Pb）→ α（Cu）+ L₂（87% Pb）。<\/p>\n    <p>兩端之間，有些系統會形成<span class=\"term\">中間相<\/span>。如果它的成分固定，在相圖上就是一條垂直線：<span class=\"term\">介金屬化合物<\/span>（化學計量）。在 Mg–Ni 裡，MgNi₂ <span class=\"term\">一致熔融<\/span>：1147 °C 時固體變成同成分的液體，相圖在那裡出現一個頂點，好像 MgNi₂ 是一種純金屬。Mg₂Ni <span class=\"term\">不一致熔融<\/span>：760 °C 時分解成另一種固體和液體，Mg₂Ni → MgNi₂ + L。反過來從冷卻的方向讀，就是包晶。<\/p>\n    <p class=\"note\">投影片第 32、35 頁（習題 20、32）。<\/p>\n  ",
+"117":"    <p>在 955 到 991 °C 之間，落在圓頂內的成分會分成兩種液相。圓頂的最高點在 63 wt% Pb。冷卻到 955 °C 時發生<span class=\"term\">偏晶<\/span>（monotectic）反應，L₁（36% Pb）→ α（Cu）+ L₂（87% Pb）。<\/p>\n    <p>兩端之間，有些系統會形成<span class=\"term\">中間相<\/span>。如果它的成分固定，在相圖上就是一條垂直線：<span class=\"term\">介金屬化合物<\/span>（化學計量）。在 Mg–Ni 裡，MgNi₂ <span class=\"term\">一致熔融<\/span>：1147 °C 時固體變成同成分的液體，相圖在那裡出現一個頂點，好像 MgNi₂ 是一種純金屬。Mg₂Ni <span class=\"term\">不一致熔融<\/span>：760 °C 時分解成另一種固體和液體，Mg₂Ni → MgNi₂ + L。反過來從冷卻的方向讀，就是包晶。<\/p>\n    <p>Mg–52 wt% Ni 平衡冷卻時，先長出初晶 MgNi₂。760 °C 時，包晶反應 MgNi₂ + L → Mg₂Ni 耗盡 MgNi₂。隨著 Mg₂Ni 繼續長大，剩餘液相的含鎳量降到 23.5 wt% Ni，在 506 °C 發生共晶反應 L → α + Mg₂Ni。<\/p>\n    <p class=\"note\">投影片第 32、35 頁（習題 20、32）。<\/p>\n  ",
 "118":"系統",
 "119":"Cu–Pb（偏晶）",
 "120":"Mg–Ni（化合物）",
@@ -1301,6 +1303,6 @@ window.XI18N=(function(){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="ch8.js?v=202612181240"></script>
+<script src="ch8.js?v=202612181455"></script>
 
 </body></html>
