@@ -1622,7 +1622,13 @@
   /* =====================================================================
      05–07 readers
      ===================================================================== */
-  function secPbSn() { return reader({ cv: '#ps-cv', x: '#ps-x', T: '#ps-T', info: '#ps-info', pre: '#ps-p', D: PBSN }).draw; }
+  function secPbSn() {
+    const note = $('#ps-note');
+    return reader({ cv: '#ps-cv', x: '#ps-x', T: '#ps-T', info: '#ps-info', pre: '#ps-p', D: PBSN, more: (diagram, state) => {
+      note.hidden = Math.abs(state.x - 41.2) > 1e-6 || state.T !== 50;
+      return '';
+    } }).draw;
+  }
   function secPeri() {
     const r = reader({ cv: '#pt-cv', x: '#pt-x', T: '#pt-T', info: '#pt-info', pre: '#pt-p', D: PTAG });
     seg($('#pt-d'), v => r.setD(v === 'feni' ? FENI : PTAG));
@@ -1915,48 +1921,93 @@
     const rN = () => 0.4 * 10 ** (+sS.value / 50) / RC;               // size r, in units of r_crit at the reference misfit
     const Rk = () => rN() * RC * mis() ** 2;                          // strain / interface ratio: grows with r and with ε²
     const G = (y, R) => R * Ecurve(y) + areaUnitV(y);                 // per γV^(2/3), unit volume
-    const best = R => { let b = [1e9, 1]; for (let l = -1.3; l <= 1.3001; l += 0.005) { const y = 10 ** l, gg = G(y, R); if (gg < b[0]) b = [gg, l]; } return b[1]; };
+    const shapes = Array.from({ length: 521 }, (_, index) => (index - 260) / 200);
+    const best = ratio => shapes.reduce((lowest, value) => G(10 ** value, ratio) < G(10 ** lowest, ratio) ? value : lowest, 0);
     let mesh = null, ghost = null, v = null, ga = null;
-    function paint(x, W, H) {
-      blank(x, W, H);
-      const H1 = Math.round(H * 0.45), mm = mis() ** 2, lr = Math.log10(rN());
-      const b1 = [44, 38, W - 24, H1 - 34];
-      const m1 = frame2d(x, b1, [-1.3, 1], [-3, 3], { xt: [[-1, '0.1'], [0, '1'], [1, '10']], yt: [[-2, '0.01'], [0, '1'], [2, '100']], xl: tx('particle size r (log scale)', '顆粒大小 r（對數刻度）'), yl: tx('energy (log)', '能量（對數）'), ylOff: 30 });
-      x.save(); x.beginPath(); x.rect(b1[0], b1[1], b1[2] - b1[0], b1[3] - b1[1]); x.clip();
-      const curve = (f, col, dash) => { x.strokeStyle = col; x.lineWidth = 2; x.setLineDash(dash || []); x.beginPath(); for (let l = -1.3, i = 0; l <= 1.0001; l += 0.02, i++) { const px = m1.X(l), py = m1.Y(f(l)); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); x.setLineDash([]); };
-      curve(l => 2 * l, COL.corner);
-      if (mm > 0) curve(l => Math.log10(mm) + 3 * l, COL.face);
-      curve(l => Math.log10(10 ** (2 * l) + mm * 10 ** (3 * l)), COL.body, [5, 3]);
-      const critical = mm > 0 ? m1.X(-Math.log10(mm)) : Infinity;
-      if (critical <= b1[2]) {
-        x.strokeStyle = T.muted; x.lineWidth = 1; x.setLineDash([3, 3]);
-        x.beginPath(); x.moveTo(critical, b1[1]); x.lineTo(critical, b1[3]); x.stroke(); x.setLineDash([]);
-      }
-      x.strokeStyle = T.hi; x.lineWidth = 1.5; x.beginPath(); x.moveTo(m1.X(lr), b1[1]); x.lineTo(m1.X(lr), b1[3]); x.stroke();
-      x.restore();
-      x.font = FONT(500, 10); x.textAlign = 'left';
-      if (critical <= b1[2]) {
-        const caption = tx('critical size', '臨界尺寸');
-        x.fillStyle = T.muted;
-        plotText(x, caption, Math.min(critical + 5, b1[2] - x.measureText(caption).width - 4), b1[3] - 6);
-      }
-      x.fillStyle = COL.corner; x.fillText(tx('interface ∝ r²', '界面能 ∝ r²'), b1[0], 14);
-      x.fillStyle = COL.face; x.fillText(mm > 0 ? tx('strain ∝ ε²r³', '應變能 ∝ ε²r³') : tx('strain = 0 (no misfit)', '應變能 = 0（沒有錯配）'), b1[0], 28);
-      x.fillStyle = COL.body; x.fillText(tx('total', '總和'), b1[0] + 94, 14);
-      const box = [44, H1 + 56, W - 24, H - 36], R = Rk(), ly = +yS.value;
-      const m = frame2d(x, box, [-1.3, 1.3], [0, 1.08], { xt: [[-1, '0.1'], [Math.log10(0.3), '0.3'], [0, '1'], [Math.log10(3), '3'], [1, '10']], yt: [[0, '0'], [0.5, '0.5'], [1, '1']], xl: tx('c/a (disc ← 1 = sphere → needle)', 'c/a（圓盤 ← 1 = 球 → 針）'), yl: 'E(c/a)', ylOff: 30 });
-      const ls = []; for (let l = -1.3; l <= 1.3001; l += 0.01) ls.push(l);
-      const Gs = ls.map(l => G(10 ** l, R)), gmin = Math.min(...Gs), gmax = Math.max(...Gs);
-      x.strokeStyle = COL.face; x.lineWidth = 2.2; x.beginPath(); ls.forEach((l, i) => { const px = m.X(l), py = m.Y(Ecurve(10 ** l)); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
-      x.strokeStyle = COL.body; x.lineWidth = 2; x.setLineDash([5, 3]); x.beginPath(); ls.forEach((l, i) => { const px = m.X(l), py = m.Y(0.05 + 0.98 * (Gs[i] - gmin) / (gmax - gmin + 1e-9)); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.setLineDash([]);
-      const lb = best(R); x.fillStyle = COL.body; x.beginPath(); x.arc(m.X(lb), m.Y(0.05), 5, 0, 7); x.fill();
-      x.strokeStyle = T.hi; x.lineWidth = 1.5; x.beginPath(); x.moveTo(m.X(ly), box[1]); x.lineTo(m.X(ly), box[3]); x.stroke();
-      x.fillStyle = T.hi; x.beginPath(); x.arc(m.X(ly), m.Y(Ecurve(10 ** ly)), 5, 0, 7); x.fill();
-      x.font = FONT(500, 10); x.textAlign = 'left'; x.fillStyle = COL.face; x.fillText(tx('E(c/a): strain-energy shape factor', 'E(c/a)：應變能形狀因子'), box[0], H1 + 15);
-      x.fillStyle = COL.body; x.fillText(tx('total ΔG at this size (scaled)', '這個大小的總 ΔG（縮放）'), box[0], H1 + 29);
-      ['Disc', 'Sphere', 'Needle'].forEach((s, i) => { x.font = FONT(500, 9.5); x.fillStyle = T.muted; x.textAlign = 'center'; x.fillText(tx(s, ['圓盤', '球', '針'][i]), m.X([-1.15, 0, 1.15][i]), box[1] - 6); });
+    let logarithmic = false, factor = false;
+    function legend(ctx, width, sizePlot) {
+      const labels = sizePlot ? [tx('Interface ∝ r²', '界面能 ∝ r²'), tx('Strain ∝ ε²r³', '應變能 ∝ ε²r³'), tx('Total', '總和')]
+        : [tx('Interface', '界面能'), tx('Strain', '應變能'), tx('Total', '總和')];
+      ctx.font = FONT(600, 10); ctx.textAlign = 'center';
+      labels.forEach((label, index) => {
+        ctx.fillStyle = [COL.corner, COL.face, COL.body][index];
+        ctx.fillText(label, width * [0.22, 0.56, 0.86][index], 14);
+      });
     }
-    const draw = canvas2d($('#pp-cv'), paint);
+    function curve(ctx, frame, samples, energy, color, dashed = false) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      samples.forEach((value, index) => {
+        const px = frame.X(value), py = frame.Y(energy(value));
+        if (index) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      });
+      ctx.stroke(); ctx.restore();
+    }
+    function marker(ctx, box, column, color, dashed = false) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      if (dashed) ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(column, box[1]); ctx.lineTo(column, box[3]); ctx.stroke(); ctx.restore();
+    }
+    const levels = maximum => [0, maximum / 2, maximum].map(value => [value, String(+value.toPrecision(3))]);
+    const drawSize = canvas2d($('#pp-cv'), (ctx, width, height) => {
+      blank(ctx, width, height); legend(ctx, width, true);
+      const box = [52, 26, width - 18, height - 36], weight = mis() ** 2;
+      const limit = Math.max(2, Math.ceil(rN() * 1.15));
+      const maximum = limit ** 2 + weight * limit ** 3;
+      const range = logarithmic ? [-1.3, 1] : [0, limit];
+      const frame = frame2d(ctx, box, range, logarithmic ? [-4, 4] : [0, maximum], {
+        xt: logarithmic ? [[-1, '0.1'], [0, '1'], [1, '10']] : levels(limit),
+        yt: logarithmic ? [[-4, '10⁻⁴'], [-2, '10⁻²'], [0, '1'], [2, '10²'], [4, '10⁴']] : levels(maximum),
+        xl: tx('Sphere radius r (relative)', '球半徑 r（相對值）'), yl: tx('Energy', '能量'), ylOff: 40
+      });
+      const samples = Array.from({ length: 181 }, (_, index) => lerp(range[0], range[1], index / 180));
+      const scale = value => logarithmic ? Math.log10(value) : value;
+      const radius = value => logarithmic ? 10 ** value : value;
+      ctx.save(); ctx.beginPath(); ctx.rect(box[0], box[1], box[2] - box[0], box[3] - box[1]); ctx.clip();
+      curve(ctx, frame, samples, value => scale(radius(value) ** 2), COL.corner);
+      if (weight || !logarithmic) curve(ctx, frame, samples, value => scale(weight * radius(value) ** 3), COL.face);
+      curve(ctx, frame, samples, value => scale(radius(value) ** 2 + weight * radius(value) ** 3), COL.body, true);
+      marker(ctx, box, frame.X(scale(rN())), T.hi);
+      ctx.restore();
+      if (weight && scale(1 / weight) <= range[1]) {
+        const position = frame.X(scale(1 / weight));
+        marker(ctx, box, position, T.muted, true);
+        ctx.font = FONT(600, 10); ctx.fillStyle = T.muted; ctx.textAlign = 'center';
+        plotText(ctx, tx('Equal energies', '兩項相等'), clamp(position, box[0] + 39, box[2] - 39), box[1] + 12);
+      }
+    });
+    const drawShape = canvas2d($('#pp-shape'), (ctx, width, height) => {
+      blank(ctx, width, height);
+      const ratio = Rk(), current = +yS.value, minimum = best(ratio);
+      const box = [52, 34, width - 18, height - 36];
+      const total = value => G(10 ** value, ratio) / RC;
+      const maximum = factor ? 1 : Math.max(...shapes.map(total)) * 1.05;
+      const frame = frame2d(ctx, box, [-1.3, 1.3], [0, maximum], {
+        xt: [[-1, '0.1'], [Math.log10(0.3), '0.3'], [0, '1'], [Math.log10(3), '3'], [1, '10']], yt: levels(maximum),
+        xl: tx('c/a (log scale)', 'c/a（對數刻度）'), yl: factor ? 'E(c/a)' : tx('Relative energy', '相對能量'), ylOff: 40
+      });
+      ctx.textAlign = 'center'; ctx.font = FONT(600, 10); ctx.fillStyle = T.muted;
+      if (factor) {
+        ctx.fillText(tx('Strain-energy shape factor', '應變能形狀因子'), width / 2, 13);
+        curve(ctx, frame, shapes, value => Ecurve(10 ** value), COL.face);
+      } else {
+        legend(ctx, width, false);
+        curve(ctx, frame, shapes, value => areaUnitV(10 ** value) / RC, COL.corner);
+        curve(ctx, frame, shapes, value => ratio * Ecurve(10 ** value) / RC, COL.face);
+        curve(ctx, frame, shapes, total, COL.body, true);
+      }
+      ctx.fillStyle = T.muted; ctx.font = FONT(500, 10);
+      [tx('Disc', '圓盤'), tx('Sphere', '球'), tx('Needle', '針')].forEach((label, index) => ctx.fillText(label, frame.X(index - 1), 28));
+      marker(ctx, box, frame.X(current), T.hi);
+      ctx.fillStyle = T.hi; ctx.beginPath(); ctx.arc(frame.X(current), frame.Y(factor ? Ecurve(10 ** current) : total(current)), 3.5, 0, 7); ctx.fill();
+      if (!factor) {
+        ctx.strokeStyle = COL.body; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(frame.X(minimum), frame.Y(total(minimum)), 5.5, 0, 7); ctx.stroke();
+      }
+    });
+    const draw = () => { drawSize(); drawShape(); };
+    seg($('#pp-scale'), value => { logarithmic = value === 'log'; drawSize(); });
+    seg($('#pp-mode'), value => { factor = value === 'factor'; drawShape(); });
     function upd3() {
       if (!mesh) return; const y = 10 ** +yS.value, a = Math.cbrt(1 / y), c = y * a, k = Math.min(1, 1.6 / Math.max(a, c));
       mesh.scale.set(a * k, a * k, c * k); ghost.scale.setScalar(k);
@@ -1971,18 +2022,35 @@
       $('#pp-e-v').textContent = (+eS.value).toFixed(1) + '%';
       const shape = q => (q < 0.7 ? tx('a flattened disc (plate)', '扁平的圓盤（片狀）') : q > 1.4 ? tx('an elongated needle', '細長的針') : tx('close to a sphere', '接近球形'));
       const Es = R * Ecurve(y), As = areaUnitV(y);
-      info.innerHTML = `<table><tbody><tr><th>E(c/a)</th><td class="num">${Ecurve(y).toFixed(2)}</td></tr><tr><th>${tx('Strain share of ΔG', '應變能佔 ΔG')}</th><td class="num">${pct(Es / (Es + As))}</td></tr><tr><th>r / r<sub>crit</sub></th><td class="num">${R > 0 ? rr.toFixed(2) : '—'}</td></tr></tbody></table><p>${tx(`Now: ${shape(y)}. At this size the lowest total energy is at c/a ≈ ${yb.toFixed(2)}, ${shape(yb)}.`, `目前：${shape(y)}。這個大小下，總能量最低的是 c/a ≈ ${yb.toFixed(2)}，${shape(yb)}。`)}${tx(' ', '')}${R === 0 ? tx('No misfit: there is no strain field, so the sphere wins at any size.', '沒有錯配：沒有應變場，多大都是球形勝出。') : rr < 1 ? tx('Below r<sub>crit</sub>: the interface term dominates, so the sphere (least area) wins.', '小於 r<sub>crit</sub>：界面項主導，面積最小的球勝出。') : tx('Above r<sub>crit</sub>: the interface costs less per volume, strain dominates, and an anisotropic shape pays.', '大於 r<sub>crit</sub>：每單位體積的界面能變少，應變能主導，有方向性的形狀比較划算。')}</p>`;
+      const result = tx(`Lowest total energy at c/a ≈ ${yb.toFixed(2)} (${shape(yb)}).`, `總能量最低時，c/a ≈ ${yb.toFixed(2)}，呈${shape(yb)}。`);
+      const explanation = R === 0 ? tx('Zero misfit leaves only interfacial energy. The sphere has the least area.', '零錯配時只剩界面能，球形的表面積最小。')
+        : tx('For a sphere the two energies are equal at r / r<sub>crit</sub> = 1.', '球形的兩項能量在 r / r<sub>crit</sub> = 1 時相等。');
+      info.innerHTML = `<table><tbody><tr><th>E(c/a)</th><td class="num">${Ecurve(y).toFixed(2)}</td></tr><tr><th>${tx('Strain share of ΔG', '應變能佔 ΔG')}</th><td class="num">${pct(Es / (Es + As))}</td></tr><tr><th>r / r<sub>crit</sub></th><td class="num">${R > 0 ? rr.toFixed(2) : '—'}</td></tr></tbody></table><p><b>${result}</b> ${explanation}</p>`;
     }
     // Jump to the minimum: ease the shape there over 0.6 s; touching a slider stops the move.
     let tw = 0;
+    const showEnergy = () => { factor = false; setSeg($('#pp-mode'), 'energy'); };
+    seg($('#pp-demo'), value => {
+      tw++;
+      showEnergy();
+      yS.value = value === 'zero' ? -0.5 : 0;
+      sS.value = value === 'small' ? 10 : 70;
+      eS.value = value === 'zero' ? 0 : 1.5;
+      draw(); upd3(); text();
+    });
     $('#pp-min').addEventListener('click', () => {
-      const y0 = +yS.value, y1 = +best(Rk()).toFixed(2), id = ++tw;
+      showEnergy();
+      const y0 = +yS.value, y1 = best(Rk()), id = ++tw;
       if (REDUCED || Math.abs(y1 - y0) < 0.005) { yS.value = y1; draw(); upd3(); text(); return; }
       const t0 = performance.now();
-      const step = now => { if (id !== tw) return; const k = smooth(0, 1, (now - t0) / 600); yS.value = (y0 + (y1 - y0) * k).toFixed(2); draw(); upd3(); text(); if (k < 1) requestAnimationFrame(step); };
+      const step = now => { if (id !== tw) return; const k = smooth(0, 1, (now - t0) / 600); yS.value = (y0 + (y1 - y0) * k).toFixed(3); draw(); upd3(); text(); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     });
-    [yS, sS, eS].forEach(s => s.addEventListener('input', () => { tw++; draw(); upd3(); text(); }));
+    [yS, sS, eS].forEach(slider => slider.addEventListener('input', () => {
+      tw++;
+      if (slider !== yS) setSeg($('#pp-demo'), '');
+      draw(); upd3(); text();
+    }));
     if (GL) {
       v = new Viewer($('#v-ppt'), { view: [0.8, -1, 0.5], label: () => tx('A precipitate drawn as a spheroid whose aspect ratio follows the slider; the faint sphere has the same volume', '依滑桿改變長寬比的旋轉橢球析出物；淡色的球體積相同') });
       v.rebuild = () => { v.clear(); mesh = new THREE.Mesh(GEO.sphere, mStd(COL.face, { rough: 0.4 })); v.root.add(mesh); ghost = new THREE.Mesh(GEO.sphere, mStd(T.muted, { opacity: 0.14 })); ghost.renderOrder = 3; v.root.add(ghost); ga = new THREE.Group(); v.root.add(ga); upd3(); };
