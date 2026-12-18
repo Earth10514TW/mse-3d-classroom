@@ -837,7 +837,7 @@
     const [p0, p1] = st.p;
     const grains = index => ({ m: { p: st.p[1 - index] }, g: { p: st.p[index] }, f: st.f[index] });
     if (isLiq(p0) && isLiq(p1)) return { ...grains(x < st.R.l(st.R.T[1]) ? 1 : 0), shape: 'drop' };
-    if (isLiq(p0) || isLiq(p1)) return { ...grains(isLiq(p0) ? 1 : 0), shape: D === PBSN ? 'dendrite' : 'grain' };
+    if (isLiq(p0) || isLiq(p1)) return grains(isLiq(p0) ? 1 : 0);
     const eutectic = D.inv.find(line => line.kind === 'eu' && crosses(line, x) && line.p[1] === p0 && line.p[2] === p1);
     if (eutectic) {
       const [x1, x2] = eutectic.x, xm = eutectic.xm;
@@ -846,7 +846,7 @@
       if (Math.abs(x - xm) < phaseTolerance) return { m: lam, prim: null };
       const left = x < xm, fp = left ? (xm - x) / (xm - x1) : (x - xm) / (x2 - xm), pp = left ? p0 : p1;
       const fraction = left ? second(x1) : 1 - second(x2);
-      return { m: lam, g: { p: pp, precipitate: left ? p1 : p0, fraction }, f: fp, prim: [pp, fp], shape: D === PBSN ? 'dendrite' : 'grain' };
+      return { m: lam, g: { p: pp, precipitate: left ? p1 : p0, fraction }, f: fp, prim: [pp, fp] };
     }
     const reaction = D.inv.find(line => line.kind === 'pe' && st.p.includes(line.p[0]) && st.p.includes(line.p[2]));
     if (reaction && (D === FENI || (crosses(reaction, x) && (x - reaction.xm) * (reaction.w[0] - reaction.xm) > 0))) {
@@ -865,28 +865,44 @@
     while (gs.length < 11 && n++ < 5000) { const a = r() * 2 * Math.PI, d = 1.05 * Math.sqrt(r()), x = d * Math.cos(a), y = d * Math.sin(a); if (gs.every(o => Math.hypot(o[0] - x, o[1] - y) > 0.42)) gs.push([x, y]); }
     const cs = [[-0.45, -0.3], [0.5, -0.4], [0.05, 0.55], [-0.6, 0.5]];
     const wob = gs.map(() => [r() * 6, r() * 6]);
-    const profiles = {
-      grain: (index, angle) => 1 + 0.12 * Math.sin(3 * angle + wob[index][0]) + 0.06 * Math.sin(5 * angle + wob[index][1]),
-      drop: () => 1,
-      dendrite: (index, angle) => {
-        const axis = angle + wob[index][0];
-        const arm = Math.pow(Math.cos(2 * axis), 6);
-        return 0.72 + 0.78 * arm + 0.14 * Math.cos(16 * axis) + 0.06 * Math.sin(5 * angle + wob[index][1]);
-      }
+    const grain = (index, angle) => 1 + 0.12 * Math.sin(3 * angle + wob[index][0]) + 0.06 * Math.sin(5 * angle + wob[index][1]);
+    const alpha = [[-0.52, -0.35], [0.06, -0.59], [0.56, -0.17], [-0.08, 0.02], [-0.45, 0.47], [0.27, 0.55]];
+    const beta = [[-0.82, 0.08], [-0.55, -0.45], [-0.48, 0.58], [-0.22, 0.1], [0.07, -0.58], [0.12, 0.48], [0.4, -0.12], [0.67, 0.48], [0.77, -0.35]];
+    const rounded = (index, angle) => {
+      const [tilt, offset] = wob[index];
+      return (0.85 + 0.05 * offset) * (1 + 0.15 * Math.sin(2 * angle + tilt)
+        + 0.11 * Math.cos(3 * angle + offset) + 0.05 * Math.sin(5 * angle - tilt));
     };
-    const sizes = Object.keys(profiles).map(shape => ({ shape, distances: [] }));
-    for (let i = -60; i <= 60; i++) for (let j = -60; j <= 60; j++) {
-      const x = i / 60, y = j / 60; if (x * x + y * y > 1) continue;
-      let k = 0, d = 1e9; gs.forEach((g, n) => { const e = Math.hypot(x - g[0], y - g[1]); if (e < d) { d = e; k = n; } });
-      const angle = Math.atan2(y - gs[k][1], x - gs[k][0]);
-      for (const {shape, distances} of sizes) distances.push(d / profiles[shape](k, angle));
-    }
-    const growth = {};
-    for (const {shape, distances} of sizes) {
+    const elongated = (index, angle) => {
+      const [tilt, offset] = wob[index];
+      const axis = angle - (tilt - 3) * 0.045;
+      const width = 1 + 0.08 * Math.cos(3 * angle + offset) + 0.05 * Math.sin(7 * angle + tilt);
+      return width / Math.hypot(Math.cos(axis), Math.sin(axis) / (2.5 + 0.32 * offset));
+    };
+    function field(seeds, profile, stretch = 1) {
+      const compressed = seeds.map(([left, top]) => [left, top / stretch]);
+      const grains = voronoi(compressed, 1.3).map(cell => cell.map(([left, top]) => [left, top * stretch]));
+      const distances = [];
+      for (let row = -60; row <= 60; row++) for (let column = -60; column <= 60; column++) {
+        const left = column / 60, top = row / 60;
+        if (left * left + top * top > 1) continue;
+        let nearest = 0, shortest = Infinity;
+        compressed.forEach(([horizontal, vertical], index) => {
+          const distance = (left - horizontal) ** 2 + (top / stretch - vertical) ** 2;
+          if (distance < shortest) { shortest = distance; nearest = index; }
+        });
+        const dx = left - seeds[nearest][0], dy = top - seeds[nearest][1];
+        distances.push(Math.hypot(dx, dy) / profile(nearest, Math.atan2(dy, dx)));
+      }
       distances.sort((first, second) => first - second);
-      growth[shape] = fraction => distances[Math.min(distances.length - 1, Math.floor(fraction * distances.length))];
+      const growth = fraction => distances[Math.min(distances.length - 1, Math.floor(fraction * distances.length))];
+      return { seeds, grains, profile, growth };
     }
-    return { grains: voronoi(gs, 1.3), seeds: gs, profiles, growth, colonies: voronoi(cs, 1.3).map((p, i) => ({ p, ang: [0.5, -0.7, 1.3, 2.2][i] })) };
+    return {
+      grain: field(gs, grain), drop: field(gs, () => 1),
+      lead: field(alpha, rounded), tin: field(beta, elongated, 3),
+      colonies: voronoi(cs, 1.3).map((p, i) => ({ p, ang: [0.5, -0.7, 1.3, 2.2][i] }))
+    };
   })();
   function drawMicro(x, cx, cy, R, desc, diagram) {
     const color = phase => PCOL(diagram.ph[phase].c);
@@ -921,32 +937,34 @@
     }
     const whole = () => { x.beginPath(); x.rect(cx - R, cy - R, 2 * R, 2 * R); };
     fillStyle(desc.m, whole);
-    if (desc.m.p && !isLiq(desc.m.p)) { x.strokeStyle = tint(color(desc.m.p), T.ink, 0.45); x.lineWidth = 1; MIC.grains.forEach(g => { polyPath(g); x.stroke(); }); }
-    function grow(region, fraction, shape = 'grain') {
+    const primary = desc.g?.p ?? desc.m.p;
+    const field = diagram === PBSN ? (primary === 'b' ? MIC.tin : MIC.lead) : MIC[desc.shape ?? 'grain'];
+    if (desc.m.p && !isLiq(desc.m.p)) { x.strokeStyle = tint(color(desc.m.p), T.ink, 0.45); x.lineWidth = 1; field.grains.forEach(g => { polyPath(g); x.stroke(); }); }
+    function grow(region, fraction) {
       if (!region || !(fraction > 0)) return;
-      const radius = Math.max(1 / R, MIC.growth[shape](fraction));
+      const radius = Math.max(1 / R, field.growth(fraction));
       const solid = !isLiq(region.p), edge = tint(color(region.p), T.ink, 0.45);
-      const steps = shape === 'dendrite' ? 128 : 48;
-      MIC.seeds.forEach((g, k) => {
+      const steps = field === MIC.tin ? 96 : 48;
+      field.seeds.forEach((g, k) => {
         const disc = () => {
           x.beginPath();
           for (let step = 0; step <= steps; step++) {
             const angle = step / steps * 2 * Math.PI;
-            const distance = radius * MIC.profiles[shape](k, angle);
+            const distance = radius * field.profile(k, angle);
             const px = cx + (g[0] + distance * Math.cos(angle)) * R;
             const py = cy + (g[1] + distance * Math.sin(angle)) * R;
             if (step) x.lineTo(px, py); else x.moveTo(px, py);
           }
           x.closePath();
         };
-        x.save(); polyPath(MIC.grains[k]); x.clip();
+        x.save(); polyPath(field.grains[k]); x.clip();
         fillStyle(region, disc);
         x.strokeStyle = edge; x.lineWidth = 1; x.globalAlpha = 0.7; disc(); x.stroke();
-        if (solid) { disc(); x.clip(); polyPath(MIC.grains[k]); x.stroke(); }   // grain boundaries where two grains meet
+        if (solid) { disc(); x.clip(); polyPath(field.grains[k]); x.stroke(); }   // grain boundaries where two grains meet
         x.globalAlpha = 1; x.restore();
       });
     }
-    grow(desc.g, desc.f, desc.shape);
+    grow(desc.g, desc.f);
     if (desc.core) grow(desc.core, desc.core.f);
     x.restore();
     x.strokeStyle = T.line; x.lineWidth = 1.2; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
