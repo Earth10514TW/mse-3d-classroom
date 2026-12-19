@@ -1689,6 +1689,188 @@
   }
 
   /* =====================================================================
+     07-1 Dislocation climb in 3D: vacancies reach the line one site at a time, jogs run along it
+     x = glide direction (Burgers vector), y = along the dislocation line, z = up.
+     Rows below the core hold N sites per row at (k + ½)B; rows above hold N + 1 (the extra half-plane),
+     squeezed by a sigmoid around the core, so far from the core both halves line up column for column.
+     ===================================================================== */
+  function secClimb() {
+    const B = 0.5, KMIN = -5, KMAX = 5, RMIN = -4, RMAX = 3, NY = 7, Y0 = -(NY - 1) / 2 * B;
+    const KC = 0, XS = -4 * B, XE = 4.5 * B;            // the core stops at x = KC·B, one column before the precipitate
+    const PRE = [1.5 * B, 2.5 * B], PROWS = [-1, 0]; const PC = 2.5 * B;    // precipitate: two columns straddling the starting slip plane
+    const QRT = 18, TREF = 0.55;                         // Q ≈ 18 RT_m (Ch 5); the climb window is calibrated at 0.55 T_m
+    const ORDER = [0, 1, 2, 3, 4, 5, 6], EVL = 0.34, STEP = (1 - EVL) / (NY - 1);
+    const U1 = 0.15, UC = 0.2, CW = 0.52;                // glide ends, climb starts, climb window at the reference rate
+    const tS = $('#cl-T'), info = $('#cl-info');
+    let mode = 'pos', grp = null, latM, extM, preM, latF, extF, preF, lines = null, slipP = null, slipL = null, vacM, hz = [], vt = [], env = null, jogL = null, perpL = null, shown = '';
+    const v = new Viewer($('#v-clb'), { view: [0.22, -1, 0.14], label: () => tx('A block of atoms with an edge dislocation running through it. It glides to a precipitate, climbs one plane as vacancies reach it site by site, then glides on', '含一條刃差排的原子塊。差排滑移到析出物前，空位一個個來到差排線上讓它攀移一層，再繼續滑移') });
+    const sig = (q, w) => 1 / (1 + Math.exp(-q / w));
+    const rate = () => Math.exp(-QRT * (1 / +tS.value - 1 / TREF));
+    const lev = () => (mode === 'pos' ? 0 : -1);          // the row whose climb event we animate (positive event lev → lev + 1)
+    const isPre = (row, refx) => PROWS.includes(row) && PRE.some(p => Math.abs(p - refx) < 1e-6);
+    // Vacancy path for slice j: from just outside the bottom face to the site below-left of the half-plane edge
+    let paths = [];
+    function makePaths() {
+      const L = lev(), tr = L - 1, tc = KC - 1, OFF = [-2, 1, -3, 0, -1, 1, -2];
+      paths = Array.from({ length: NY }, (_, j) => {
+        const r = rng(700 + 13 * j + 50 * (L + 2)); let c = tc + OFF[j], row = RMIN - 1; const P = [[row, c]];
+        while (row !== tr || c !== tc) { if (c !== tc && (row === tr || r() < 0.45)) c += Math.sign(tc - c); else row++; P.push([row, c]); }
+        return P;
+      });
+    }
+    // Site positions for one slice: xc = core x, zc = core z
+    const lower = (row, k, xc, zc) => {
+      const x0 = (k + 0.5) * B, q = (x0 - xc) / (0.8 * B), dz = Math.max(0, zc - row * B);
+      return x0 + 0.3 * B * q * Math.exp(-q * q / 2) * Math.exp(-dz / (1.5 * B));
+    };
+    const upper = (row, k, xc, zc) => { const w = B * (0.42 + 0.55 * Math.max(0.5, row - zc / B)); return k * B - B * (sig(k * B - xc, w) - 0.5); };
+    function build() {
+      grp = new THREE.Group(); v.root.add(grp);
+      // the front slice is drawn solid with lattice lines (the slide's picture); the slices behind it are faint
+      latF = dots(grp, 200, 0.085, COL.corner); extF = dots(grp, 30, 0.095, COL.body); preF = dots(grp, 30, 0.095, COL.plane);
+      latM = dots(grp, 1000, 0.07, COL.corner, { opacity: 0.22 }); extM = dots(grp, 120, 0.08, COL.body, { opacity: 0.45 }); preM = dots(grp, 120, 0.08, COL.plane, { opacity: 0.3 });
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 2 * 600), 3));
+      lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: T.muted, transparent: true, opacity: 0.75 })); lines.frustumCulled = false; grp.add(lines);
+      vacM = dots(grp, NY, 0.12, COL.face, { opacity: 0.6 });
+      const lm = mStd(T.hi);
+      hz = Array.from({ length: NY }, () => { const m = new THREE.Mesh(GEO.cyl, lm); grp.add(m); return m; });
+      vt = Array.from({ length: NY - 1 }, () => { const m = new THREE.Mesh(GEO.cyl, lm); m.rotation.x = Math.PI / 2; grp.add(m); return m; });
+      env = new THREE.Mesh(GEO.cyl, mStd(COL.plane, { opacity: 0.16 })); env.renderOrder = 2; grp.add(env);
+      // the active slip plane, drawn while the whole line sits on one plane
+      const sw = (KMAX - KMIN + 1.6) * B, sd = NY * B + 0.2;
+      slipP = new THREE.Mesh(new THREE.PlaneGeometry(sw, sd), mBasic(T.hi, { opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })); slipP.position.x = (KMIN + KMAX + 1) * B / 2; slipP.renderOrder = 4; grp.add(slipP);
+      slipL = label(grp, tx('slip plane', '滑移面'), V3(0, 0, 0), { size: 0.16, color: T.hi });
+      perpL = label(grp, '⊥', V3(0, 0, 0), { size: 0.3, color: T.hi });
+      jogL = label(grp, tx('jog', '割階'), V3(0, 0, 0), { size: 0.2, color: T.hi });
+      label(grp, tx('precipitate', '析出物'), V3(2 * B, Y0 - 0.55, -0.5 * B - 0.62), { size: 0.2, color: COL.plane });
+      const yF = Y0 - 0.45, zT = RMAX * B + 0.42, zB = RMIN * B - 0.42;
+      arrow(grp, V3(0.9, yF, zT), V3(2.4, yF, zT), 0.035, T.muted); arrow(grp, V3(-0.9, yF, zB), V3(-2.4, yF, zB), 0.035, T.muted);
+      label(grp, 'τ', V3(2.65, yF, zT), { size: 0.26, color: T.muted }); label(grp, 'τ', V3(-2.65, yF, zB), { size: 0.26, color: T.muted });
+      makePaths();
+    }
+    // Timeline → state
+    function state(u) {
+      const rr = rate(), rc = Math.min(rr, 2.5), pMax = Math.min(1, rr);
+      const p = clamp((u - UC) * rc / CW, 0, pMax), uE = UC + CW / rc, done = rr >= 1;
+      let xc;
+      if (u < UC) xc = XS + (KC * B - XS) * smooth(0, U1, u);
+      else if (done && u > uE + 0.02) xc = KC * B + (XE - KC * B) * smooth(uE + 0.02, Math.max(uE + 0.1, 0.96), u);
+      else xc = KC * B;
+      const eP = Array.from({ length: NY }, (_, j) => clamp((p - ORDER.indexOf(j) * STEP) / EVL, 0, 1));
+      const nUp = eP.filter(e => e >= 1).length;
+      const stage = u < U1 ? 0 : p <= 0 ? 1 : (done && u > uE + 0.02) ? 3 : (!done && u >= UC + CW) ? 4 : 2;
+      return { rr, xc, eP, nUp, stage, glide: u < UC || (done && u > uE + 0.02) };
+    }
+    function update() {
+      if (!grp) return;
+      const S = state(st.u), L = lev(), neg = mode === 'neg';
+      let ni = 0, ne = 0, np = 0, nv = 0, fi = 0, fe = 0, fp = 0, j = 0; const preSum = [0, 0, 0], front = [];
+      const put = (kind, x, y, z, s = 1, still = true) => {
+        if (j === 0) {
+          if (kind === 'e') extF.put(fe++, x, y, z, s); else if (kind === 'p') preF.put(fp++, x, y, z, s); else latF.put(fi++, x, y, z, s);
+          if (still && s > 0.5) front.push([x, z]);
+        } else if (kind === 'e') extM.put(ne++, x, y, z, s);
+        else if (kind === 'p') preM.put(np++, x, y, z, s);
+        else latM.put(ni++, x, y, z, s);
+        if (kind === 'p') { preSum[0] += x; preSum[1] += z; preSum[2]++; }
+      };
+      const zcs = [];
+      for (j = 0; j < NY; j++) {
+        const y = Y0 + j * B, e = neg ? 1 - S.eP[j] : S.eP[j], g = smooth(0.8, 1, e), zc = (L - 0.5 + g) * B, xc = S.xc;
+        zcs.push(zc);
+        const started = e > 0 || neg; // once a slice has an event under way (or done), its extra atom is the one at KC
+        const kx = started ? KC : Math.round(xc / B), kGl = Math.round(xc / B);
+        const P = paths[j], n = P.length - 1, hp = clamp(e / 0.7, 0, 1) * n;
+        const onPath = new Set(P.slice(1).map(q => q[0] + ',' + q[1]));
+        for (let row = RMIN; row <= RMAX; row++) {
+          const z = row * B;
+          if (row > L) {
+            for (let k = KMIN; k <= KMAX + 1; k++) { // the precipitate is hard: it moves as one block, by the displacement at its centre, instead of being spread by the half-plane
+              if (isPre(row, (k - 0.5) * B)) { const wP = B * (0.42 + 0.55 * Math.max(0.5, -zc / B)); put('p', (k - 0.5) * B + B * (1 - sig(PC - xc, wP)), y, z); }
+              else put(k === kGl ? 'e' : 'l', upper(row, k, xc, zc), y, z);
+            }
+          } else if (row === L) {
+            for (let k = KMIN; k <= KMAX + 1; k++) {
+              if (k === kx && e > 0) continue; // the edge atom is drawn by the event below
+              const kl = k < kx ? k : k - 1, x = upper(row, k, xc, zc) * (1 - g) + lower(row, kl, xc, zc) * g;
+              put(isPre(row, (kl + 0.5) * B) ? 'p' : g < 0.5 && k === kGl ? 'e' : 'l', x, y, z);
+            }
+          } else {
+            for (let k = KMIN; k <= KMAX; k++) { if (onPath.has(row + ',' + k)) continue; put(isPre(row, (k + 0.5) * B) ? 'p' : 'l', lower(row, k, xc, zc), y, z); }
+          }
+        }
+        // path atoms: hop i (0-based) moves the atom on P[i+1] into the vacancy on P[i]
+        const site = q => [lower(q[0], q[1], xc, zc), q[0] * B];
+        for (let m = 1; m <= n; m++) {
+          const f = smooth(0, 1, clamp(hp - (m - 1), 0, 1)), a = site(P[m]), b = site(P[m - 1]);
+          const s = m === 1 ? 1 - smooth(0.4, 1, f) : 1;
+          if (s > 0.02) put('l', a[0] + (b[0] - a[0]) * f, y, a[1] + (b[1] - a[1]) * f, s, f <= 0 || f >= 1);
+        }
+        // the edge atom of the half-plane and the vacancy
+        if (e > 0) {
+          const top = [upper(L, KC, xc, zc), L * B], bot = site(P[n]), f = smooth(0.7, 0.8, e);
+          put(e < 0.8 ? 'e' : 'l', top[0] + (bot[0] - top[0]) * f, y, top[1] + (bot[1] - top[1]) * f, 1, f <= 0 || f >= 1);
+          if (e < 0.9) {
+            let vp, vs = 1;
+            if (e < 0.7) { const i = Math.min(n - 1, Math.floor(hp)), t = smooth(0, 1, hp - i), a = site(P[i]), b = site(P[i + 1]); vp = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; vs = smooth(0, 0.5, hp); }
+            else { vp = [bot[0] + (top[0] - bot[0]) * f, bot[1] + (top[1] - bot[1]) * f]; vs = 1 - smooth(0.8, 0.9, e); }
+            if (vs > 0.02) vacM.put(nv++, vp[0], y, vp[1], vs);
+          }
+        }
+        // dislocation line: one piece per slice, end pieces run a little past the block
+        const ext = j === 0 || j === NY - 1 ? 0.3 : 0, yc = y + (j === 0 ? -ext / 2 : j === NY - 1 ? ext / 2 : 0);
+        hz[j].position.set(xc, yc, zc); hz[j].scale.set(0.04, B + ext, 0.04);
+      }
+      latM.done(ni); extM.done(ne); preM.done(np); vacM.done(nv); latF.done(fi); extF.done(fe); preF.done(fp);
+      // lattice lines on the front slice: along each row, and from every atom up to the nearest atom in the row above.
+      // The bottom atom of the extra half-plane has nothing below it, which is the ⊥.
+      const rows = new Map();
+      front.forEach(q => { const r = Math.round(q[1] / B); if (Math.abs(q[1] - r * B) < 0.04) { if (!rows.has(r)) rows.set(r, []); rows.get(r).push(q[0]); } });
+      const LP = lines.geometry.attributes.position.array, yL = Y0 - 0.01; let nl = 0;
+      const seg2 = (x1, z1, x2, z2) => { if (nl >= 600) return; LP.set([x1, yL, z1, x2, yL, z2], nl * 6); nl++; };
+      rows.forEach((xs, r) => {
+        xs.sort((p1, p2) => p1 - p2);
+        for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] < 1.5 * B) seg2(xs[i - 1], r * B, xs[i], r * B);
+        const up = rows.get(r + 1); if (!up) return;
+        xs.forEach(x => { let best = null; up.forEach(u => { if (best === null || Math.abs(u - x) < Math.abs(best - x)) best = u; }); if (best !== null && Math.abs(best - x) < 0.6 * B) seg2(x, r * B, best, (r + 1) * B); });
+      });
+      lines.geometry.setDrawRange(0, nl * 2); lines.geometry.attributes.position.needsUpdate = true;
+      let jogAt = -1;
+      for (let j = 0; j < NY - 1; j++) {
+        const d = zcs[j + 1] - zcs[j], m = vt[j]; m.visible = Math.abs(d) > 0.02;
+        if (m.visible) { m.position.set(S.xc, Y0 + (j + 0.5) * B, (zcs[j] + zcs[j + 1]) / 2); m.scale.set(0.05, Math.abs(d), 0.05); if (jogAt < 0 || Math.abs(j - 2.5) > Math.abs(jogAt - 2.5)) jogAt = j; }
+      }
+      jogL.visible = jogAt >= 0;
+      if (jogAt >= 0) jogL.position.set(S.xc + 0.45, Y0 + (jogAt + 0.5) * B, Math.max(zcs[jogAt], zcs[jogAt + 1]) + 0.25);
+      perpL.position.set(S.xc, Y0 - 0.5, zcs[0] - 0.05);
+      const flat = Math.max(...zcs) - Math.min(...zcs) < 0.01;
+      slipP.visible = slipL.visible = flat; slipP.position.z = zcs[0]; slipL.position.set((KMIN - 1.3) * B, Y0 - 0.3, zcs[0]);
+      if (preSum[2]) { env.position.set(preSum[0] / preSum[2], 0, preSum[1] / preSum[2]); env.scale.set(0.8 * B, NY * B + 0.1, 0.8 * B); }
+      v.dirty = true; text(S);
+    }
+    function text(S) {
+      const neg = mode === 'neg', rs = S.rr >= 100 ? Math.round(S.rr).toLocaleString('en-US') : S.rr >= 0.01 ? S.rr.toPrecision(2) : sci(S.rr, 1);
+      $('#cl-T-v').textContent = (+tS.value).toFixed(2);
+      const key = [mode, S.stage, S.nUp, rs, LANG].join('|'); if (key === shown) return; shown = key;
+      const T0 = [
+        [tx('Glide', '滑移'), tx('The shear stress τ pushes the edge dislocation along its slip plane. The line (red) runs through the whole block, into the screen.', '剪應力 τ 推著刃差排沿滑移面前進。差排線（紅色）貫穿整個原子塊，往螢幕裡面延伸。')],
+        [tx('Blocked by the precipitate', '被析出物擋住'), tx('The slip plane (red sheet) runs straight through a precipitate (purple), one atom layer above it and one below, along the whole line. The dislocation would have to cut the particle, so it stops.', '滑移面（紅色薄片）正好穿過析出物（紫色），析出物在滑移面上下各佔一層原子，沿整條差排線都有。差排要過去就得把析出物切開，所以停住了。')],
+        neg ? [tx('Climbing down, site by site', '一點一點往下攀移'), tx('An atom from the crystal below jumps onto the edge of the extra half-plane, and the vacancy it leaves (green) diffuses away. That spot of the line steps one plane down. The step between the moved and unmoved parts is a jog, and it runs back along the line.', '下方晶體的一顆原子跳到多餘半原子面的邊緣，留下的空位（綠色）擴散離開。差排線上這一點就往下移一層。移過和還沒移的部分之間的台階就是割階，它沿著差排線往後推進。')]
+          : [tx('Climbing up, site by site', '一點一點往上攀移'), tx('A vacancy (green) diffuses in from below. When it reaches the line, the bottom atom of the extra half-plane jumps into it, and that spot of the line steps one plane up. The step between the climbed and unclimbed parts is a jog, and it runs back along the line as more vacancies arrive.', '空位（綠色）從下方擴散過來。它一碰到差排線，多餘半原子面最下面那顆原子就跳進去，差排線上這一點就往上爬一層。爬上去和還沒爬的部分之間的台階就是割階；空位陸續來到，割階沿著差排線往後推進。')],
+        [tx('Glide on', '繼續滑移'), neg ? tx('The whole line is one plane lower. Its new slip plane (red sheet) runs just under the precipitate and never crosses it, so it glides on. The precipitate sits in the crystal above the plane: as the line passes underneath, the whole particle shifts one b with that crystal and is never cut.', '整條線低了一層。新的滑移面（紅色薄片）剛好從析出物下面經過，不和它相交，所以差排可以繼續滑。析出物整個在滑移面上方的晶體裡：差排從底下經過時，析出物跟著上方晶體整塊移動一個 b，沒有被切開。') : tx('The whole line is one plane higher. Its new slip plane (red sheet) runs just over the precipitate and never crosses it, so it glides on. The precipitate stays in the crystal below the plane and is never cut.', '整條線高了一層。新的滑移面（紅色薄片）剛好從析出物上面經過，不和它相交，所以差排可以繼續滑。析出物留在滑移面下方的晶體裡，沒有被切開。')],
+        [tx('Stuck: vacancies too slow', '卡住了：空位來得太慢'), tx(`In the time that is enough at 0.55 T<sub>m</sub>, ${S.nUp ? `only ${S.nUp} of the ${NY} sites along the line have moved. The rest of the line is` : `not one of the ${NY} sites along the line has moved. The whole line is`} still held by the precipitate, so the dislocation cannot glide on and this creep mechanism stalls. Raise the temperature.`, `在 0.55 T<sub>m</sub> 時足夠移完的時間裡，${S.nUp ? `差排線上 ${NY} 個位置只移了 ${S.nUp} 個，其餘部分` : `差排線上 ${NY} 個位置一個都還沒移，整條線`}還被析出物擋著。差排沒辦法繼續滑，這種潛變機制就停了。把溫度調高試試。`)]
+      ][S.stage];
+      info.innerHTML = `<p><b>${T0[0]}</b></p><p>${T0[1]}</p><dl class="stats"><dt>${tx('Vacancy jump rate', '空位跳躍頻率')}</dt><dd>${tx(`${rs} × the rate at 0.55 T<sub>m</sub>`, `0.55 T<sub>m</sub> 時的 ${rs} 倍`)}</dd><dt>${neg ? tx('Moved down', '已往下移') : tx('Climbed', '已攀移')}</dt><dd>${S.nUp} / ${NY} ${tx('sites along the line', '個位置')}</dd></dl>`;
+    }
+    v.rebuild = () => { v.clear(); grp = null; build(); update(); };
+    const st = timeline(v, { play: '#cl-play', u: '#cl-u' }, () => 22, update);
+    tS.addEventListener('input', () => { shown = ''; update(); });
+    seg($('#cl-m'), m => { mode = m; st.u = REDUCED ? 0.92 : 0; shown = ''; v.rebuild(); st.sync(); });
+    v.lazy(() => { v.rebuild(); v.frame(V3(0, 0, -0.3), 3.2, [0.22, -1, 0.14]); });
+    onLang(() => { shown = ''; v.rebuild(); });
+  }
+
+  /* =====================================================================
      08 Deformation map (2D) and Larson–Miller (2D)
      ===================================================================== */
   function secMap() {
@@ -2580,15 +2762,16 @@
     { q: tx('4340 steel: K<sub>IC</sub> = 60.4 MPa√m, σ<sub>y</sub> = 1515 MPa, Y = 1. Below what edge crack does it yield before it fractures?', '4340 鋼：K<sub>IC</sub> = 60.4 MPa√m，σ<sub>y</sub> = 1515 MPa，Y = 1。邊緣裂紋短於多少時，它會先降伏而不是先斷？'), o: [tx('0.51 mm', '0.51 mm'), tx('1.6 mm', '1.6 mm'), tx('12.7 mm', '12.7 mm'), tx('0.16 mm', '0.16 mm')], a: 0, e: tx('The transition crack length is where σ<sub>f</sub> = K<sub>IC</sub>/(Y√(πa)) falls to σ<sub>y</sub>: \\(a_t = \\frac{1}{\\pi}(60.4/1515)^2 = 5.1\\times10^{-4}\\) m. A strong, less tough steel is flaw-sensitive at half a millimetre. 1.6 mm forgets the 1/π (slide 19).', '轉換裂紋長度是 σ<sub>f</sub> = K<sub>IC</sub>/(Y√(πa)) 降到 σ<sub>y</sub> 的地方：\\(a_t = \\frac{1}{\\pi}(60.4/1515)^2 = 5.1\\times10^{-4}\\) m。強度高、韌性低的鋼，半公釐的缺陷就有影響。1.6 mm 是漏了 1/π（投影片第 19 頁）。') },
     { q: tx('A broken shaft shows a flat, bright surface with chevron marks. What does it tell you?', '斷掉的軸，斷面平整、明亮，上面有人字紋。這代表什麼？'), o: [tx('Brittle fracture; the chevrons point back to the origin', '脆性斷裂；人字紋指回裂紋起點'), tx('Ductile fracture; the chevrons mark the 45° shear lip', '延性斷裂；人字紋標出 45° 剪切唇'), tx('Fatigue fracture; the chevrons are the beach marks', '疲勞斷裂；人字紋就是海灘紋'), tx('Creep rupture; the chevrons are boundary voids', '潛變破斷；人字紋是晶界孔洞')], a: 0, e: tx('Flat, bright and granular with no shear lip is brittle cleavage at 90° to the load; the chevrons fan out from the flaw where the crack started (slides 6–7).', '平整、明亮、顆粒狀而且沒有剪切唇，是垂直負載的脆性劈裂；人字紋從裂紋起頭的缺陷呈扇形展開（投影片第 6–7 頁）。') },
     { q: tx('An Al 7075-T651 plate (K<sub>IC</sub> = 24.2 MPa√m, Y = 1) at 300 MPa has an <i>internal</i> crack 4.0 mm long, tip to tip. What happens?', 'Al 7075-T651 板（K<sub>IC</sub> = 24.2 MPa√m，Y = 1）承受 300 MPa，裡面有一條<i>內部</i>裂紋，兩端尖端相距 4.0 mm。結果會怎樣？'), o: [tx('K ≈ 23.8 MPa√m, it holds', 'K ≈ 23.8 MPa√m，撐得住'), tx('K ≈ 33.6 MPa√m, it breaks', 'K ≈ 33.6 MPa√m，會斷裂'), tx('K ≈ 16.8 MPa√m, it holds', 'K ≈ 16.8 MPa√m，撐得住'), tx('K ≈ 47.6 MPa√m, it breaks', 'K ≈ 47.6 MPa√m，會斷裂')], a: 0, e: tx('An internal crack of total length 2a enters the formula as a, half its length: a = 2.0 mm, \\(K_I = 300\\sqrt{\\pi \\times 0.002} = 23.8\\) MPa√m, just below K<sub>IC</sub>. Putting in the whole 4.0 mm gives 33.6 MPa√m and a wrong "fracture" (slides p. 13–15).', '總長 2a 的內部裂紋，代進公式的是一半 a：a = 2.0 mm，\\(K_I = 300\\sqrt{\\pi \\times 0.002} = 23.8\\) MPa√m，剛好低於 K<sub>IC</sub>。把 4.0 mm 整條代進去會得到 33.6 MPa√m，誤判成「會斷」（投影片第 13–15 頁）。') },
-    { q: tx('Halve the grain size. Coble creep and Nabarro–Herring creep speed up by', '把晶粒尺寸減半。Coble 潛變和 Nabarro–Herring 潛變分別加快'), o: [tx('8 times and 4 times', '8 倍和 4 倍'), tx('4 times and 8 times', '4 倍和 8 倍'), tx('2 times and 2 times', '2 倍和 2 倍'), tx('8 times and 8 times', '8 倍和 8 倍')], a: 0, e: tx('Coble creep runs along grain boundaries, ε̇ ∝ σd<sup>−3</sup>, so 2<sup>3</sup> = 8. Nabarro–Herring runs through the lattice, ε̇ ∝ σd<sup>−2</sup>, so 2<sup>2</sup> = 4. Boundary diffusion is hit harder by grain size because finer grains add both more boundary and shorter paths (slide 43).', 'Coble 潛變沿晶界，ε̇ ∝ σd<sup>−3</sup>，所以 2<sup>3</sup> = 8。Nabarro–Herring 穿過晶格，ε̇ ∝ σd<sup>−2</sup>，所以 2<sup>2</sup> = 4。晶粒變細時，晶界擴散受的影響更大，因為晶界變多、路徑也變短（投影片第 43 頁）。') }
+    { q: tx('Halve the grain size. Coble creep and Nabarro–Herring creep speed up by', '把晶粒尺寸減半。Coble 潛變和 Nabarro–Herring 潛變分別加快'), o: [tx('8 times and 4 times', '8 倍和 4 倍'), tx('4 times and 8 times', '4 倍和 8 倍'), tx('2 times and 2 times', '2 倍和 2 倍'), tx('8 times and 8 times', '8 倍和 8 倍')], a: 0, e: tx('Coble creep runs along grain boundaries, ε̇ ∝ σd<sup>−3</sup>, so 2<sup>3</sup> = 8. Nabarro–Herring runs through the lattice, ε̇ ∝ σd<sup>−2</sup>, so 2<sup>2</sup> = 4. Boundary diffusion is hit harder by grain size because finer grains add both more boundary and shorter paths (slide 43).', 'Coble 潛變沿晶界，ε̇ ∝ σd<sup>−3</sup>，所以 2<sup>3</sup> = 8。Nabarro–Herring 穿過晶格，ε̇ ∝ σd<sup>−2</sup>，所以 2<sup>2</sup> = 4。晶粒變細時，晶界擴散受的影響更大，因為晶界變多、路徑也變短（投影片第 43 頁）。') },
+    { q: tx('Under the same creep load, an edge dislocation stuck at a precipitate at 0.4 T<sub>m</sub> gets past it at 0.6 T<sub>m</sub>. Why?', '同樣的潛變負載下，刃差排在 0.4 T<sub>m</sub> 卡在析出物前，到 0.6 T<sub>m</sub> 就能越過。為什麼？'), o: [tx('Vacancies now reach the line fast enough for it to climb', '空位來得夠快，差排可以攀移'), tx('The precipitate softens enough for the line to cut it', '析出物軟到差排可以切過去'), tx('The shear stress on the slip plane rises with heat', '滑移面上的剪應力隨溫度升高'), tx('The extra half-plane melts and reforms one plane up', '多餘半原子面熔掉，在上一層重新長出')], a: 0, e: tx('Climb moves the half-plane edge one atom at a time, and every step needs a vacancy to arrive (or leave) by diffusion. The vacancy jump rate goes as e<sup>−Q/RT</sup>; with Q ≈ 18 RT<sub>m</sub>, going from 0.4 to 0.6 T<sub>m</sub> speeds it up about e<sup>15</sup> ≈ 3 × 10<sup>6</sup> times. The load and the precipitate stay the same (slides 42–43).', '攀移一次只移動半原子面邊緣的一顆原子，每一步都要等空位靠擴散過來（或離開）。空位跳躍頻率隨 e<sup>−Q/RT</sup> 變化；取 Q ≈ 18 RT<sub>m</sub>，從 0.4 升到 0.6 T<sub>m</sub> 約快 e<sup>15</sup> ≈ 3 × 10<sup>6</sup> 倍。負載和析出物都沒變（投影片第 42–43 頁）。') }
   ]; });
-  const QUIZ_N = 17;
+  const QUIZ_N = 18;
   const QPERM = (() => { const r = rng(20261204); return Array.from({ length: QUIZ_N }, () => { const p = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; }); })();
   dataset(() => { QUIZ.forEach((q, i) => { const p = QPERM[i], o = q.o.slice(); q.o = p.map(k => o[k]); q.a = p.indexOf(q.a); }); });
 
   function boot() {
     if (GL) {
-      [heroScene, secFrac, secCharpy, secKIC, secKICTest, secFat, secRotFat, secFCGR, secCrpTest, secCreep, secLMTest].forEach(f => { try { f(); } catch (e) { console.error(e); } });
+      [heroScene, secFrac, secCharpy, secKIC, secKICTest, secFat, secRotFat, secFCGR, secCrpTest, secCreep, secClimb, secLMTest].forEach(f => { try { f(); } catch (e) { console.error(e); } });
       requestAnimationFrame(loop);
     } else {
       const fallback = () => $$('.stage').forEach(s => { s.innerHTML = tx('<div class="stage-fallback">This browser cannot show 3D (WebGL). Please use a recent version of Chrome, Safari, Edge or Firefox.</div>', '<div class="stage-fallback">這個瀏覽器無法顯示 3D（WebGL）。請改用新版 Chrome、Safari、Edge 或 Firefox。</div>'); });
